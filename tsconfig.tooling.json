@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/tooling",
+    "types": ["node"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "references": [
+    { "path": "packages/contracts" },
+    { "path": "packages/core" },
+    { "path": "packages/runtime" },
+    { "path": "apps/cli" },
+    { "path": "apps/web" }
+  ],
+  "include": ["tests/**/*.ts", "vitest.config.ts"]
+}

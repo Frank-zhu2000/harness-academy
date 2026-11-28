@@ -1,0 +1,61 @@
+# Harness Academy
+
+> 状态：T01 的工具链与轨迹契约已实现并通过本地验证，等待确认保存 `course-v1-base` Git 里程碑；T02—T14 尚未开始。
+> 更新：2026-11-28；由当前 Codex 单执行者实施，未启动子 Agent 或其他模型。
+
+## 项目定位
+
+一套面向中文开发者的 Coding Agent / Harness 教学项目：**六课渐进代码 + 原创教程 + 可检查的运行轨迹**。
+
+读者在浏览器直接阅读与回放，下载代码后可用确定性模型复现，无需先准备 API Key。网站采用 TypeScript strict、Next.js 静态导出，计划部署到 GitHub Project Pages 的 `/harness-academy/` 子路径。
+
+## 文档入口
+
+| 文档 | 说明 |
+| --- | --- |
+| [Codex 交接入口](CODEX_HANDOFF.md) | 用户决策、当前状态、接手顺序与操作边界；Codex 先读此文件 |
+| [第一版设计](docs/superpowers/specs/2026-11-28-harness-academy-v1-design.md) | 范围、六课、案例、架构、数据真实性、安全与验收 |
+| [实施计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md) | 14 个顺序任务、文件、Interface、测试与授权门槛 |
+| [T01 验证记录](docs/verification/2026-11-28-t01.md) | 依赖版本、失败与修复、干净安装、80 项测试和待确认的 Git 检查点 |
+| [可见会话归档](docs/handoff/2026-11-28-session-conversation.md) | 从本地会话日志导出的用户与助手发言，不含内部推理或工具日志 |
+
+## 本地开发（当前为 T01）
+
+已核验环境为 Node.js `22.22.2`、npm `10.9.7`。五个 npm workspace 已建立，业务类型从 Zod Schema 推导，TypeScript 启用 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`。
+
+```bash
+npm ci --cache .npm-cache --registry https://registry.npmjs.org
+npm run typecheck
+npm run lint
+npm test
+```
+
+当前可以验证模型消息、工具参数、15 种事件、轨迹因果关系与课程清单。CLI 将在 T02 提供，静态网站与第一课回放在 T03 提供；本次尚未构建或发布课程站。
+
+`packages/contracts` 提供 `parseTrace()`、`parseCurriculum()` 与对应的 Schema 和推导类型。`tests/helpers/trace.ts` 的数据仅用于测试，不是课程录制。完整课程验收仍按实施计划逐项推进。
+
+## 六课
+
+1. 最小 Agent Loop。
+2. 工具系统与结构化事件。
+3. 权限、写入与计划模式。
+4. 上下文管理与不可变请求快照。
+5. Skills 与 Hooks。
+6. 只读子 Agent 与确认后的持久记忆。
+
+两个案例：生成第一个文件；调查并修复演示仓库的文档链接。
+
+## 实施顺序
+
+1. **先闭环第一课：** CLI → 执行记录 → 静态网页回放。
+2. **再逐课推进：** 固定每课真实代码里程碑，避免六套重复源码。
+3. **最后完整验收：** 文章、Diff、案例、真实录制、移动端和 GitHub 子路径。
+4. **获授权后发布：** 单独确认 Git 操作、真实模型调用、许可、CI/CD 与公开部署。
+
+## 不混称
+
+- `scripted`：固定模型响应，但真实执行教学循环、工具、审批和记录；界面标明“确定性演示”。
+- `live`：用户授权后的真实模型运行录制，记录模型、时间与代码版本；不能保证重跑逐字相同。
+- 计划中的静态资源与源码包尚未生成；文档测试样例不是已经通过的软件测试。
+
+首版不做在线执行、浏览器 API Key、账号数据库、任意 shell 或生产级隔离平台。
