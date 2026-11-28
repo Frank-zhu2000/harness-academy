@@ -271,7 +271,7 @@ Run: `npm test -- tests/contracts/trace.test.ts`。先确认失败来自解析�
 
 **执行记录（2026-11-28）：** 本地实现与验证完成。根目录 typecheck、lint、80 项测试通过；干净目录离线 `npm ci` 安装 276 个包后，同一份源码的 typecheck、lint 与 80 项测试再次全部通过。锁文件 SHA-256 与验证副本一致。依赖版本、红绿验证与环境修复见 [T01 验证记录](../../verification/2026-11-28-t01.md)。
 
-- [ ] **基础 Git 里程碑：等待用户确认。** 尚未初始化 Git、创建基础提交或添加 `course-v1-base`；此处获授权并保存里程碑后才开始 T02。
+- [x] **基础 Git 里程碑：已获授权并验证。** 本地 Git 初始化完成，基础提交为 `5bf5a03ff394e9ae4e0acf6019a54337c2dc0760`，`course-v1-base` 指向同一提交；提交前 typecheck、lint、80 项测试通过，提交后工作区干净。此后开始 T02。
 
 ## 3. T02：第一课——本地循环、只读工具与模型 seam
 
@@ -350,7 +350,7 @@ export function runAgent(input: string, deps: RunDependencies): Promise<RunResul
 - `createRuntime(options: RuntimeOptions): Runtime`，其中 `RuntimeOptions = {workspace: string; stateDir: string; lessonId: string; model: ModelPort; approval?: ApprovalPort; signal?: AbortSignal}`，`Runtime = {run(input: string, mode?: RunMode): Promise<RunResult>; recording(): RecordedRun}`。`ApprovalPort` 在本节先定义，T05 接入实际审批；此前不提供写工具。
 - `createLiveModel(config: LiveModelConfig): ModelPort`，`LiveModelConfig = {baseURL: string; model: string; apiKey: string; fetch?: typeof globalThis.fetch}`。
 
-- [ ] **步骤 1：写循环行为测试。** 用内联模型与执行器，不依赖尚未实现的磁盘工具。
+- [x] **步骤 1：写循环行为测试。** 用内联模型与执行器，不依赖尚未实现的磁盘工具。
 
 ```typescript
 import { expect, it } from "vitest";
@@ -393,7 +393,7 @@ it("把工具结果传回下一轮请求", async () => {
 
 Run: `npm test -- tests/core/loop.test.ts`，确认目标行为红灯。
 
-- [ ] **步骤 2：实现循环与最小记录。** 每次请求前克隆快照，记录请求和响应；工具逐个执行，写回正确 `toolCallId`；`refusal`、`limit`、异常、取消、预算耗尽均写终止事件。`scope.budget.remaining` 在每次模型请求前减一。`prepare` 从本课起保留默认恒等行为，T06 才启用压缩。
+- [x] **步骤 2：实现循环与最小记录。** 每次请求前克隆快照，记录请求和响应；工具逐个执行，写回正确 `toolCallId`；`refusal`、`limit`、异常、取消、预算耗尽均写终止事件。`scope.budget.remaining` 在每次模型请求前减一。`prepare` 从本课起保留默认恒等行为，T06 才启用压缩。
 
 ```typescript
 if (deps.signal.aborted) {
@@ -409,15 +409,15 @@ deps.scope.budget.remaining -= 1;
 
 从本任务起在源码加入 `// @anchor model-request：发出模型请求` 与 `// @anchor tool-execute：执行受控工具` 等稳定标记，供 T09 从旧版本提取；不能到最终版本才补标记并假定旧标签也有。
 
-- [ ] **步骤 3：实现工作区读工具。** `resolveWorkspacePath(root: string, relative: string, access: "read" | "write"): Promise<string>` 只接受相对路径，校验 `realpath` 后仍位于真实 root。`write` 参数先用于路径测试，写工具到 T05 才登记。文件超过 256 KiB 返回 `FILE_TOO_LARGE`，输出超过 16 KiB 明确截断。创建测试专用临时目录，不读用户真实文档。
+- [x] **步骤 3：实现工作区读工具。** `resolveWorkspacePath(root: string, relative: string, access: "read" | "write"): Promise<string>` 只接受相对路径，校验 `realpath` 后仍位于真实 root。`write` 参数先用于路径测试，写工具到 T05 才登记。文件超过 256 KiB 返回 `FILE_TOO_LARGE`，输出超过 16 KiB 明确截断。创建测试专用临时目录，不读用户真实文档。
 
-- [ ] **步骤 4：实现真实模型 Adapter，但只用 stub 测试。** Node 侧使用官方 `openai` SDK，可配置 OpenAI 兼容 endpoint；SDK 类型留在 Adapter 文件。将标准化消息映射为 SDK 消息，`tool` 保留 `tool_call_id`，assistant 工具调用保留 ID 与 JSON 参数，完整映射拒绝、长度终止和缺失 usage。工具参数必须先 `JSON.parse` 再按工具 Schema 检查，不能匹配原始字符串。
+- [x] **步骤 4：实现真实模型 Adapter，但只用 stub 测试。** Node 侧使用官方 `openai` SDK，可配置 OpenAI 兼容 endpoint；SDK 类型留在 Adapter 文件。将标准化消息映射为 SDK 消息，`tool` 保留 `tool_call_id`，assistant 工具调用保留 ID 与 JSON 参数，完整映射拒绝、长度终止和缺失 usage。工具参数必须先 `JSON.parse` 再按工具 Schema 检查，不能匹配原始字符串。
 
 初始化固定 `timeout: 30_000`、`maxRetries: 2`，传入 `AbortSignal`。只从 CLI 读取 `MODEL_BASE_URL`、`MODEL_ID`、`MODEL_API_KEY`；任一缺失时拒绝 `--model live`，不回退到测试凭证或默认收费模型。`LiveModelConfig.fetch` 注入本地 HTTP stub，测试超时、429、拒绝、错误 JSON 与多工具结果配对，测试不访问外网。
 
 官方依据：[SDK README](https://github.com/openai/openai-node#readme)、[Chat Completions](https://platform.openai.com/docs/api-reference/chat)。不把 OpenAI 兼容等同于所有供应商能力一致。
 
-- [ ] **步骤 5：实现 CLI 与脚本模型。** `main(argv: readonly string[]): Promise<number>` 解析 `run --lesson --workspace --model scripted|live`，缺少参数显示中文帮助。默认 scripted，只有显式 live 才创建 SDK Client。例：
+- [x] **步骤 5：实现 CLI 与脚本模型。** `main(argv: readonly string[]): Promise<number>` 解析 `run --lesson --workspace --model scripted|live`，缺少参数显示中文帮助。默认 scripted，只有显式 live 才创建 SDK Client。例：
 
 ```bash
 npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --model scripted
@@ -430,6 +430,8 @@ npm run typecheck
 从第一课就提供 `run --record <new-private-file>`，将 `Runtime.recording()`、模式、时间和案例 ID 写到仓库外的新文件，使用独占创建，拒绝覆盖。后续每课都保留该参数；T12 必须通过对应标签自己的 CLI 录制，不能用最终运行时伪装旧版。`--case <caseId>` 随案例落地逐步加入：T05 加 `hello-workspace`，T08 加 `repo-review`。
 
 **完成条件：** 离线运行可见完整循环，拒绝/超时/越界可测；无真实模型调用。
+
+**执行记录（2026-11-28）：** 134 项测试、typecheck、lint 及实际离线 CLI 全部通过，见 [T02 验证记录](../../verification/2026-11-28-t02.md)。继续 T03，尚未创建课程提交或标签。
 
 ## 4. T03：第一课静态网页纵向闭环
 
@@ -446,7 +448,7 @@ npm run typecheck
 - `projectTrace(trace: PublicTrace, step: number): ReplayState`，step 为内部 0-based；`ReplayState = {step:number; activeAgentId:string; visibleEvents:TraceEvent[]; snapshotId:string|null; lastContent:string; status:"idle"|RunStatus}`。
 - `loadCurriculum(): Promise<Curriculum>` 与 `loadLesson(slug: string): Promise<{lesson: Lesson; body: string}>` 仅在构建期读取本地文件。
 
-- [ ] **步骤 1：先测路径与投影，不连接模型。**
+- [x] **步骤 1：先测路径与投影，不连接模型。**
 
 ```typescript
 import { expect, it } from "vitest";
@@ -469,7 +471,7 @@ it("回退的状态不受先前快进影响", () => {
 
 Run: `npm test -- tests/core/replay.test.ts tests/web/paths.test.ts`，确认红灯。
 
-- [ ] **步骤 2：实现静态配置和第一课路由。** 使用设计中的 `output: "export"`、`trailingSlash: true`、`basePath` 和无服务器图片优化。课程/回放路径 `generateStaticParams()` 从清单枚举。所有 `Link href` 使用不含 basePath 的页面路径；只有原生资源使用 `assetPath`。
+- [x] **步骤 2：实现静态配置和第一课路由。** 使用设计中的 `output: "export"`、`trailingSlash: true`、`basePath` 和无服务器图片优化。课程/回放路径 `generateStaticParams()` 从清单枚举。所有 `Link href` 使用不含 basePath 的页面路径；只有原生资源使用 `assetPath`。
 
 ```typescript
 export const dynamicParams = false;
@@ -479,9 +481,9 @@ export async function generateStaticParams() {
 }
 ```
 
-- [ ] **步骤 3：将 T02 的实际记录导出成 draft 演示。** 先人工确认演示数据不含宿主路径和秘密，再写入 `public/academy/traces/lesson-01-scripted.json`。元数据用 `source.kind = "draft"`，页面显示“开发预览”。不手工补不存在的模型行为或 SHA。
-- [ ] **步骤 4：实现最小可用播放器。** 本任务提供事件列表、前后一步、播放/暂停、当前模型请求上下文；React 只管理本地索引，核心状态由 `projectTrace` 重算。原始文本用 JSX 文本节点展示，禁止 `dangerouslySetInnerHTML`。
-- [ ] **步骤 5：通过静态浏览器测试。** T13 将完善通用静态服务器；本任务先使用只读静态预览工具挂载 `out/`。测试从首页进入第一课与回放、观察工具结果、后退状态一致；不使用 Next dev 通过就替代静态验收。
+- [x] **步骤 3：将 T02 的实际记录导出成 draft 演示。** 先人工确认演示数据不含宿主路径和秘密，再写入 `public/academy/traces/lesson-01-scripted.json`。元数据用 `source.kind = "draft"`，页面显示“开发预览”。不手工补不存在的模型行为或 SHA。
+- [x] **步骤 4：实现最小可用播放器。** 本任务提供事件列表、前后一步、播放/暂停、当前模型请求上下文；React 只管理本地索引，核心状态由 `projectTrace` 重算。原始文本用 JSX 文本节点展示，禁止 `dangerouslySetInnerHTML`。
+- [x] **步骤 5：通过静态浏览器测试。** T13 将完善通用静态服务器；本任务先使用只读静态预览工具挂载 `out/`。测试从首页进入第一课与回放、观察工具结果、后退状态一致；不使用 Next dev 通过就替代静态验收。
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -497,6 +499,8 @@ test("第一课可以打开并单步回放", async ({ page }) => {
 ```
 
 - [ ] **步骤 6：检查第一课源码、文章、CLI、draft 轨迹并展示摘要。** 授权后保存 `course-v1-01`；未授权就停在这里，不开始第二课。标签保存可运行代码，最终固定 SHA 的网站包由 T09 生成。
+
+**执行记录（2026-11-28）：** T03 的静态网站构建、第一课真实 scripted 轨迹、播放器和本地浏览器验收完成；根目录 157 项测试、typecheck、lint 通过，静态页面与动态 RSC 分段资源返回 200。Playwright worker 在当前 Windows 沙箱中因 `spawn EPERM` 无法启动，已用同一静态构建的浏览器逐项验收替代，详见 [T03 验证记录](../../verification/2026-11-28-t03.md)。课程提交与 `course-v1-01` 标签仍等待用户授权。
 
 **完成条件：** 第一课已经是一条真实可验收纵向链路，不是只有视觉壳。
 

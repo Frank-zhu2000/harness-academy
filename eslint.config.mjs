@@ -30,8 +30,9 @@ export default tseslint.config(
     files: ["apps/web/**/*.ts", "apps/web/**/*.tsx"],
     rules: {
       "no-restricted-imports": ["error", {
+        paths: [{ name: "@harness/core", message: "网站只能使用 @harness/core/replay 的纯回放导出。" }],
         patterns: [{
-          group: ["@harness/runtime", "@harness/runtime/*", "@harness/cli", "@harness/cli/*", "openai", "openai/*", "@harness/core"],
+          group: ["@harness/runtime", "@harness/runtime/*", "@harness/cli", "@harness/cli/*", "openai", "openai/*", "@harness/core/*", "!@harness/core/replay"],
           message: "网站只能使用公开契约与 @harness/core/replay，不能导入本地执行或模型逻辑。",
         }],
       }],

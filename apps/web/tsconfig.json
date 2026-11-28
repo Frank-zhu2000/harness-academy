@@ -1,9 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": ".", "outDir": "dist", "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx", "types": ["node", "react", "react-dom"]
+    "rootDir": ".", "outDir": "dist", "lib": ["ES2022", "ES2024.Promise", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx", "types": ["node", "react", "react-dom", "mdx", "urlpattern-polyfill"],
+    "skipLibCheck": false
   },
   "references": [{ "path": "../../packages/contracts" }, { "path": "../../packages/core" }],
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "types/**/*.d.ts", "lib/**/*.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.tsx", "next.config.ts", "mdx-components.tsx", "next-env.d.ts"]
 }

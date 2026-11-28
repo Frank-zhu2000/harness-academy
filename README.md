@@ -1,6 +1,6 @@
 # Harness Academy
 
-> 状态：T01 的工具链与轨迹契约已实现并通过本地验证，等待确认保存 `course-v1-base` Git 里程碑；T02—T14 尚未开始。
+> 状态：T01 已保存为 `course-v1-base`（`5bf5a03`）；T02 已通过 134 项测试及离线 CLI 验证，T03 正在实施。
 > 更新：2026-11-28；由当前 Codex 单执行者实施，未启动子 Agent 或其他模型。
 
 ## 项目定位
@@ -19,7 +19,7 @@
 | [T01 验证记录](docs/verification/2026-11-28-t01.md) | 依赖版本、失败与修复、干净安装、80 项测试和待确认的 Git 检查点 |
 | [可见会话归档](docs/handoff/2026-11-28-session-conversation.md) | 从本地会话日志导出的用户与助手发言，不含内部推理或工具日志 |
 
-## 本地开发（当前为 T01）
+## 本地开发
 
 已核验环境为 Node.js `22.22.2`、npm `10.9.7`。五个 npm workspace 已建立，业务类型从 Zod Schema 推导，TypeScript 启用 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`。
 
@@ -28,9 +28,12 @@ npm ci --cache .npm-cache --registry https://registry.npmjs.org
 npm run typecheck
 npm run lint
 npm test
+npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --model scripted
 ```
 
-当前可以验证模型消息、工具参数、15 种事件、轨迹因果关系与课程清单。CLI 将在 T02 提供，静态网站与第一课回放在 T03 提供；本次尚未构建或发布课程站。
+当前可以验证模型消息、工具参数、15 种事件、轨迹因果关系与课程清单，并运行第一课只读循环。CLI 默认确定性演示，无需 API Key；只有显式 `--model live` 才读取 `MODEL_BASE_URL`、`MODEL_ID`、`MODEL_API_KEY`，真实模型调用仍需先确认。静态网站与第一课回放正在 T03 实现；尚未发布课程站。
+
+需要保留私有原始录制时，在 CLI 命令后加 `--record <仓库和工作区之外的新文件>`；父目录必须已存在，文件不能覆盖，公开使用前仍需脱敏和审阅。测试及验证见 [T02 验证记录](docs/verification/2026-11-28-t02.md)。
 
 `packages/contracts` 提供 `parseTrace()`、`parseCurriculum()` 与对应的 Schema 和推导类型。`tests/helpers/trace.ts` 的数据仅用于测试，不是课程录制。完整课程验收仍按实施计划逐项推进。
 

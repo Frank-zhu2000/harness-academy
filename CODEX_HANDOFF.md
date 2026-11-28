@@ -12,8 +12,10 @@
 - T01 的本地工具链、五个 workspace、模型与工具 Schema、15 种事件、`parseTrace()`、`parseCurriculum()` 和测试已实现。
 - 根目录的 typecheck、lint 与 80 项测试通过。锁文件从仅含清单的干净目录重新生成，再在 `.verification/lock-verified-8PE28q/` 离线安装 276 个包；该目录的 typecheck、lint 与同样 80 项测试全部通过。
 - 完整版本、命令、环境问题及修复见 [T01 验证记录](docs/verification/2026-11-28-t01.md)。缓存、下载文件和失败样本保留在已忽略的 `.npm-cache/` 与 `.verification/`，不自动清理。
-- **当前检查点：等待用户确认本地 Git 初始化、基础提交与 `course-v1-base` 标签。尚未执行这些 Git 操作，T02—T14 尚未开始。**
-- 没有 CLI 业务运行、公开课程轨迹、网站构建、浏览器验收、真实模型调用、CI/CD 或公开发布结果可继承。
+- 用户明确授权后已初始化本地 Git，创建基础提交 `5bf5a03ff394e9ae4e0acf6019a54337c2dc0760` 并添加 `course-v1-base`；提交前复核 typecheck、lint 与 80 项测试通过，提交后工作区干净。
+- T02 的循环、只读工具、运行时、模型适配器和 CLI 已通过 134 项测试、typecheck、lint 及实际离线 CLI 验证，见 [T02 验证记录](docs/verification/2026-11-28-t02.md)。
+- **当前检查点：T03 的网站实现、静态构建和本地浏览器验收已完成；T03 的课程提交与 `course-v1-01` 标签仍需单独授权，T04—T14 尚未开始。**
+- 本地预览已启动于 `http://127.0.0.1:4173/`；没有推送、CI/CD、GitHub Pages、真实模型调用或公开发布结果可继承。完整证据见 [T03 验证记录](docs/verification/2026-11-28-t03.md)。
 
 接手时先核对上述检查点与用户后续授权；不要把下面的原始交接状态误当成最新进度，也不要跳过基础 Git 里程碑继续叠加下一课。
 

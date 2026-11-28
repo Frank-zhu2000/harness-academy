@@ -1,0 +1,48 @@
+{
+  "version": "1",
+  "lessons": [
+    {
+      "id": "lesson-01",
+      "slug": "minimal-loop",
+      "title": "最小 Agent Loop",
+      "description": "接上一个只读工具，看清模型请求、工具结果与下一轮上下文如何组成循环。",
+      "order": 1,
+      "prerequisites": [],
+      "articlePath": "content/lessons/01-minimal-loop.mdx",
+      "codeRef": {
+        "kind": "draft",
+        "files": [
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20"
+          },
+          {
+            "path": "packages/core/src/ports.ts",
+            "sha256": "2845c541ccc54593d79cb719592daa93155da518a4ff3984616745bb7f701778"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "df51e7b21809d47374e3d80f7236b1d852eb23aa383fcfcf9d9aea0a59796490"
+          },
+          {
+            "path": "packages/runtime/src/policy/workspace.ts",
+            "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+          },
+          {
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+          },
+          {
+            "path": "packages/runtime/src/models/lesson-01.ts",
+            "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
+          }
+        ]
+      },
+      "traceIds": [
+        "lesson-01-scripted"
+      ],
+      "diffPath": "academy/diffs/lesson-01.diff"
+    }
+  ],
+  "cases": []
+}

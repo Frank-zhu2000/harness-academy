@@ -1,0 +1,296 @@
+{
+  "schemaVersion": "1",
+  "id": "lesson-01-scripted",
+  "lessonId": "lesson-01",
+  "title": "第一课：读取需求并结束循环",
+  "capture": {
+    "mode": "scripted",
+    "recordedAt": "2026-11-28T11:51:37.004Z",
+    "modelLabel": "固定脚本模型",
+    "sanitized": true
+  },
+  "source": {
+    "kind": "draft",
+    "files": [
+      {
+        "path": "packages/core/src/loop.ts",
+        "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20"
+      },
+      {
+        "path": "packages/core/src/ports.ts",
+        "sha256": "2845c541ccc54593d79cb719592daa93155da518a4ff3984616745bb7f701778"
+      },
+      {
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "df51e7b21809d47374e3d80f7236b1d852eb23aa383fcfcf9d9aea0a59796490"
+      },
+      {
+        "path": "packages/runtime/src/policy/workspace.ts",
+        "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+      },
+      {
+        "path": "packages/runtime/src/trace/recorder.ts",
+        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+      },
+      {
+        "path": "packages/runtime/src/models/lesson-01.ts",
+        "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "id": "main-request-1-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。",
+          "source": "user"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-request-2-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。",
+          "source": "user"
+        },
+        {
+          "id": "lesson-01-read",
+          "role": "assistant",
+          "content": "先读取 request.md，再根据工具结果说明需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-1-1",
+          "role": "tool",
+          "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+          "source": "tool",
+          "toolCallId": "read-request"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ],
+  "anchors": {
+    "model-request": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 37,
+      "endLine": 38
+    },
+    "tool-execute": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 67,
+      "endLine": 68
+    }
+  },
+  "events": [
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-1",
+      "seq": 1,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 4,
+      "anchorId": null,
+      "type": "run.started",
+      "payload": {
+        "input": "读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。",
+        "mode": "readonly"
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-2",
+      "seq": 2,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 13,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-1",
+        "snapshotId": "main-request-1-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-3",
+      "seq": 3,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 17,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-1",
+        "message": {
+          "id": "lesson-01-read",
+          "role": "assistant",
+          "content": "先读取 request.md，再根据工具结果说明需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "tools"
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-4",
+      "seq": 4,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 18,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "read-request",
+          "name": "read_file",
+          "arguments": {
+            "path": "request.md"
+          }
+        }
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-5",
+      "seq": 5,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 22,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "read-request",
+        "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+        "isError": false,
+        "denied": false
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-6",
+      "seq": 6,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 24,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-2",
+        "snapshotId": "main-request-2-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-7",
+      "seq": 7,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 24,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-2",
+        "message": {
+          "id": "lesson-01-answer",
+          "role": "assistant",
+          "content": "已读取 request.md。当前课程只提供读取工具；本次完成需求阅读，后续课程再加入计划与写入审批。",
+          "source": "model"
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "complete"
+      }
+    },
+    {
+      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-8",
+      "seq": 8,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 25,
+      "anchorId": null,
+      "type": "run.finished",
+      "payload": {
+        "status": "completed",
+        "content": "已读取 request.md。当前课程只提供读取工具；本次完成需求阅读，后续课程再加入计划与写入审批。",
+        "code": null
+      }
+    }
+  ]
+}
