@@ -1,0 +1,385 @@
+{
+  "schemaVersion": "1",
+  "id": "lesson-02-scripted",
+  "lessonId": "lesson-02",
+  "title": "工具注册与稳定事件",
+  "capture": {
+    "mode": "scripted",
+    "recordedAt": "2026-11-28T14:25:08.824Z",
+    "modelLabel": "Harness Academy scripted lesson 02",
+    "sanitized": true
+  },
+  "source": {
+    "kind": "draft",
+    "files": [
+      {
+        "path": "packages/core/src/loop.ts",
+        "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20"
+      },
+      {
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da"
+      },
+      {
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940"
+      },
+      {
+        "path": "packages/runtime/src/trace/recorder.ts",
+        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+      },
+      {
+        "path": "packages/runtime/src/models/lesson-02.ts",
+        "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "id": "main-request-1-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。",
+          "source": "user"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-request-2-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。",
+          "source": "user"
+        },
+        {
+          "id": "lesson-02-inspect",
+          "role": "assistant",
+          "content": "先列出工作区，再读取 request.md；每次调用都由宿主按 ID 记录结果。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "list-root",
+              "name": "list_dir",
+              "arguments": {
+                "path": "."
+              }
+            },
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-1-1",
+          "role": "tool",
+          "content": "file\trequest.md",
+          "source": "tool",
+          "toolCallId": "list-root"
+        },
+        {
+          "id": "main-tool-1-2",
+          "role": "tool",
+          "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+          "source": "tool",
+          "toolCallId": "read-request"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ],
+  "anchors": {
+    "model-request": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 37,
+      "endLine": 37
+    },
+    "tool-execute": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 67,
+      "endLine": 67
+    },
+    "registry-execute": {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "startLine": 58,
+      "endLine": 58
+    }
+  },
+  "events": [
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-1",
+      "seq": 1,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 5,
+      "anchorId": null,
+      "type": "run.started",
+      "payload": {
+        "input": "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。",
+        "mode": "readonly"
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-2",
+      "seq": 2,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 11,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-1",
+        "snapshotId": "main-request-1-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-3",
+      "seq": 3,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 15,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-1",
+        "message": {
+          "id": "lesson-02-inspect",
+          "role": "assistant",
+          "content": "先列出工作区，再读取 request.md；每次调用都由宿主按 ID 记录结果。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "list-root",
+              "name": "list_dir",
+              "arguments": {
+                "path": "."
+              }
+            },
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "tools"
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-4",
+      "seq": 4,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 16,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "list-root",
+          "name": "list_dir",
+          "arguments": {
+            "path": "."
+          }
+        }
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-5",
+      "seq": 5,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 19,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "list-root",
+        "content": "file\trequest.md",
+        "isError": false,
+        "denied": false
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-6",
+      "seq": 6,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 20,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "read-request",
+          "name": "read_file",
+          "arguments": {
+            "path": "request.md"
+          }
+        }
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-7",
+      "seq": 7,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 24,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "read-request",
+        "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+        "isError": false,
+        "denied": false
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-8",
+      "seq": 8,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 25,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-2",
+        "snapshotId": "main-request-2-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-9",
+      "seq": 9,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 25,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-2",
+        "message": {
+          "id": "lesson-02-answer",
+          "role": "assistant",
+          "content": "已完成目录检查和需求读取。工具名称、参数、调用 ID 与结果都被标准化记录；下一课再加入写入审批。",
+          "source": "model"
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "complete"
+      }
+    },
+    {
+      "id": "54893094-d31b-406e-8337-2ceb613a2793-10",
+      "seq": 10,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 26,
+      "anchorId": null,
+      "type": "run.finished",
+      "payload": {
+        "status": "completed",
+        "content": "已完成目录检查和需求读取。工具名称、参数、调用 ID 与结果都被标准化记录；下一课再加入写入审批。",
+        "code": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+<h2 id="goals">你将学到</h2>
+
+第一课把模型、工具和循环接起来。这一课继续向前一步：把工具注册、参数校验和事件记录集中到一个边界里。
+
+完成后，你应该能回答：
+
+- 为什么工具名必须来自宿主注册表，而不是模型参数里的动态入口？
+- 参数解析失败时，为什么结果仍要带回原来的调用 ID？
+- 多个工具调用连续发生时，如何证明每个结果对应了哪一次请求？
+
+本课仍然使用确定性脚本模型。`read_file` 和 `list_dir` 会真实访问演示工作区，但两者都只读；浏览器继续只阅读公开轨迹，不执行工具。
+
+<h2 id="registry">注册表是唯一入口</h2>
+
+模型只能提出名称、调用 ID 和 JSON 参数。它不能指定一个任意的 JavaScript 函数，也不能让宿主根据参数动态导入模块。运行时先从固定注册表查找工具，再按工具自己的 `parse()` 解析参数，最后调用 `run()`。
+
+```typescript
+type RuntimeTool = {
+  definition: ToolDefinition;
+  effect: "read" | "write";
+  parse(input: unknown): Record<string, JsonValue>;
+  run(args: Record<string, JsonValue>, scope: RunScope, signal: AbortSignal): Promise<string>;
+};
+```
+
+注册表拒绝重复名称，并在返回工具定义时给出副本。这样模型看到的定义不能反向修改宿主中的工具清单。
+
+```typescript
+const registry = createToolRegistry([readFile, listDir]);
+const tool = registry.get(call.name);
+if (!tool) return "UNKNOWN_TOOL";
+const args = tool.parse(call.arguments);
+return tool.run(args, scope, signal);
+```
+
+这条边界把“模型说了什么”和“宿主允许做什么”分开。`effect` 现在只是课程元数据；下一课会用它参与写入审批。
+
+<h2 id="events">调用、结果与稳定事件</h2>
+
+第二课的演示会先请求 `list_dir`，再请求 `read_file`。每次请求都有独立的调用 ID：`list-root` 和 `read-request`。宿主记录 `tool.requested`，执行后记录一次 `tool.finished`，结果沿用相同的 `callId`。
+
+工具失败也必须留下结果。例如参数不是对象、路径越界、文件太大或 handler 抛出异常时，执行器返回固定的错误类别，并保留模型给出的调用 ID。供应商的内部错误文本不会进入公开轨迹。
+
+工具输出有 16 KiB 上限。截断发生在执行器边界，并保留明确的标记；UTF-8 文本会在字符边界结束，避免读者看到替换字符。结果仍然是消息内容，不会获得 system 指令的权限。
+
+<h2 id="context">检查一条真实记录</h2>
+
+打开本课的运行回放，先走到两个 `tool.requested` 事件，再逐个查看结果。第二次模型请求的快照里会同时出现：
+
+1. 第一轮的用户需求；
+2. 模型提出的两个工具调用；
+3. `list_dir` 与 `read_file` 各自带有原调用 ID 的工具消息。
+
+记录器在保存快照和事件时做深拷贝，并由自己生成全局连续的 `seq`。调用方不能自报事件编号，也不能在记录之后修改历史上下文。
+
+<h2 id="practice">本地复现</h2>
+
+在仓库根目录执行：
+
+```bash
+npm run cli -- run --lesson lesson-02 --workspace ./examples/hello-workspace --model scripted
+```
+
+你会看到 `list_dir` 和 `read_file` 的调用、各自的参数、真实目录与文件结果，以及最终的 `completed` 状态。清空或改名 `request.md` 后再次运行，固定脚本会如实返回失败分支，不会把预先写好的结尾当作成功。
+
+```text
+工具：list_dir {"path":"."}
+工具：read_file {"path":"request.md"}
+状态：completed
+```
+
+演示目录仍然由 `--workspace` 明确指定；第一课和第二课都没有 shell、写文件或执行生成代码的工具。
+
+<h2 id="exercise">练习与自检</h2>
+
+在演示目录中新建一个 `notes.md`，再次运行并观察目录结果是否出现。然后把 `request.md` 改成更长的文本，检查第二次模型请求的工具消息是否仍带有 `read-request`，以及输出超过限制时是否有截断标记。
+
+如果把 `list_dir` 改成未登记的名称，执行器应该返回 `UNKNOWN_TOOL`；如果把参数改成额外字段，应该返回 `INVALID_ARGUMENTS`。这些错误都要保留原始调用 ID，不能静默丢掉。
+
+本课能力边界：工具已经有统一注册与记录入口，但还没有写入权限、计划提交或用户确认。下一课会把这些副作用交给显式审批策略。

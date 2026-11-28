@@ -22,7 +22,7 @@
           },
           {
             "path": "packages/runtime/src/tools/files.ts",
-            "sha256": "df51e7b21809d47374e3d80f7236b1d852eb23aa383fcfcf9d9aea0a59796490"
+            "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940"
           },
           {
             "path": "packages/runtime/src/policy/workspace.ts",
@@ -42,6 +42,27 @@
         "lesson-01-scripted"
       ],
       "diffPath": "academy/diffs/lesson-01.diff"
+    },
+    {
+      "id": "lesson-02",
+      "slug": "tools-events",
+      "title": "工具与事件",
+      "description": "把工具注册、参数校验、调用 ID 与结果记录放到同一个可检查的边界里。",
+      "order": 2,
+      "prerequisites": ["lesson-01"],
+      "articlePath": "content/lessons/02-tools-events.mdx",
+      "codeRef": {
+        "kind": "draft",
+        "files": [
+          { "path": "packages/core/src/loop.ts", "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20" },
+          { "path": "packages/runtime/src/tools/registry.ts", "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da" },
+          { "path": "packages/runtime/src/tools/files.ts", "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940" },
+          { "path": "packages/runtime/src/trace/recorder.ts", "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59" },
+          { "path": "packages/runtime/src/models/lesson-02.ts", "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66" }
+        ]
+      },
+      "traceIds": ["lesson-02-scripted"],
+      "diffPath": "academy/diffs/lesson-02.diff"
     }
   ],
   "cases": []

@@ -516,7 +516,7 @@ test("第一课可以打开并单步回放", async ({ page }) => {
 - `createToolRegistry(tools: readonly RuntimeTool[]): {definitions(): ToolDefinition[]; get(name: string): RuntimeTool | undefined}`。
 - 受控 `ToolExecutor.execute` 的 Interface 不变；本课仅登记 `read_file`、`list_dir`。
 
-- [ ] **步骤 1：写注册与参数失败测试。**
+- [x] **步骤 1：写注册与参数失败测试。**
 
 ```typescript
 import { expect, it } from "vitest";
@@ -534,8 +534,8 @@ it("拒绝同名工具，避免后注册者覆盖", () => {
 
 Run: `npm test -- tests/runtime/registry.test.ts`。另测执行器接到未知工具、参数类型错误、工具抛异常后，均返回原 callId 的 `isError:true` 结果。
 
-- [ ] **步骤 2：实现注册表和唯一执行入口。** 按 Schema 解析参数，再运行 handler；不从模型参数中获取任意 handler 名称或动态 import。记录 `tool.requested` 与一次 `tool.finished`，工具输出最大 16 KiB。
-- [ ] **步骤 3：验证快照深拷贝。** 给记录器存入一个快照后修改原数组，`recorder.read()` 中的原请求必须不变；记录器 `emit` 内部生成全局 seq，外部不能自报 seq。
+- [x] **步骤 2：实现注册表和唯一执行入口。** 按 Schema 解析参数，再运行 handler；不从模型参数中获取任意 handler 名称或动态 import。记录 `tool.requested` 与一次 `tool.finished`，工具输出最大 16 KiB。
+- [x] **步骤 3：验证快照深拷贝。** 给记录器存入一个快照后修改原数组，`recorder.read()` 中的原请求必须不变；记录器 `emit` 内部生成全局 seq，外部不能自报 seq。
 
 ```typescript
 const recorder = createRecorder(() => 0);
@@ -548,8 +548,10 @@ expect(recorder.read().snapshots[0]?.messages[0]?.content).toBe("原文");
 
 本例的非空断言仅用于明确构造的测试输入；生产实现不依赖断言掩盖缺失数据。
 
-- [ ] **步骤 4：完成第二课文章、短演示与第一课回归。** 在网页解释标准化事件和供应商响应的差异，源码锚点为语义位置，不声称逐行调试。
-- [ ] **步骤 5：运行目标测试、CLI 和网页测试，展示课程增量。** 授权后记录 `course-v1-02`，未授权停在里程碑。
+- [x] **步骤 4：完成第二课文章、短演示与第一课回归。** 在网页解释标准化事件和供应商响应的差异，源码锚点为语义位置，不声称逐行调试。
+- [x] **步骤 5：运行目标测试、CLI 和网页测试，展示课程增量。** 验证已通过并获用户授权；本地保存 `course-v1-02` 后继续下一课，不推送。
+
+**执行记录（2026-11-28）：** T04 实现与验证已完成：注册表拒绝重复名称，工具参数与 handler 错误均保留调用 ID，未知工具返回配对错误，输出上限为 16 KiB；记录器的全局序号、快照隔离与读取副本由既有实现及回归测试验证。第二课仅开放 `read_file`、`list_dir`，生成的 scripted 轨迹通过 Schema 并在静态页面回放。全量 163 项测试、typecheck、lint、Next 静态构建、5 项 Playwright 测试及实际 lesson-02 CLI 均通过，详见 [T04 验证记录](../../verification/2026-11-28-t04.md)。用户已授权本地保存课程版本；`course-v1-01` 指向 T03 提交，T04 提交保存为 `course-v1-02`。没有推送；此检查点之后继续 T05。
 
 **完成条件：** 工具与结果严格关联，错误不丢失，记录器不受后续 mutation 影响。
 

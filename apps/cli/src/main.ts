@@ -2,13 +2,14 @@ import { open, mkdtemp, realpath } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLesson01Model, createLiveModel, createRuntime } from "@harness/runtime";
+import { createLesson01Model, createLesson02Model, createLiveModel, createRuntime } from "@harness/runtime";
 import type { ModelPort } from "@harness/core";
 
-const HELP = `用法：npm run cli -- run --lesson lesson-01 --workspace <演示目录> [--model scripted|live] [--record <仓库外的新文件>]
+const HELP = `用法：npm run cli -- run --lesson lesson-01|lesson-02 --workspace <演示目录> [--model scripted|live] [--record <仓库外的新文件>]
 默认使用确定性演示；只有显式 --model live 才会读取 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY。
-第一课只读 request.md，不提供写文件或执行程序的工具。\n`;
-type Options = { lessonId: string; workspace: string; mode: "scripted" | "live"; recordPath: string | null };
+第一课只读 request.md；第二课增加 list_dir，但仍不提供写文件或执行程序的工具。\n`;
+type LessonId = "lesson-01" | "lesson-02";
+type Options = { lessonId: LessonId; workspace: string; mode: "scripted" | "live"; recordPath: string | null };
 
 function parseOptions(argv: readonly string[]): Options | null {
   if (argv[0] !== "run") return null;
@@ -22,7 +23,8 @@ function parseOptions(argv: readonly string[]): Options | null {
   const lessonId = values.get("--lesson");
   const workspace = values.get("--workspace");
   const mode = values.get("--model") ?? "scripted";
-  if (lessonId !== "lesson-01" || !workspace || (mode !== "scripted" && mode !== "live")) return null;
+  if (lessonId !== "lesson-01" && lessonId !== "lesson-02") return null;
+  if (!workspace || (mode !== "scripted" && mode !== "live")) return null;
   return { lessonId, workspace, mode, recordPath: values.get("--record") ?? null };
 }
 
@@ -40,8 +42,8 @@ async function privateRecordPath(filename: string, workspace: string): Promise<s
   return actual;
 }
 
-function selectModel(mode: Options["mode"]): { model: ModelPort; label: string } | null {
-  if (mode === "scripted") return { model: createLesson01Model(), label: "固定脚本模型" };
+function selectModel(lessonId: LessonId, mode: Options["mode"]): { model: ModelPort; label: string } | null {
+  if (mode === "scripted") return { model: lessonId === "lesson-01" ? createLesson01Model() : createLesson02Model(), label: "固定脚本模型" };
   const baseURL = process.env.MODEL_BASE_URL;
   const model = process.env.MODEL_ID;
   const apiKey = process.env.MODEL_API_KEY;
@@ -60,14 +62,17 @@ export async function main(argv: readonly string[]): Promise<number> {
   try {
     const workspace = await realpath(options.workspace);
     const recordPath = options.recordPath ? await privateRecordPath(options.recordPath, workspace) : null;
-    const selected = selectModel(options.mode);
+    const selected = selectModel(options.lessonId, options.mode);
     if (!selected) { process.stderr.write("MODEL_CONFIG_REQUIRED：显式 live 模式需要 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY，未创建模型请求。\n"); return 2; }
     if (recordPath) record = await open(recordPath, "wx", 0o600);
     const stateDir = await mkdtemp(path.join(os.tmpdir(), "harness-academy-state-"));
     const runtime = createRuntime({ workspace, stateDir, lessonId: options.lessonId, model: selected.model, signal: controller.signal });
     const recordedAt = new Date().toISOString();
     process.stdout.write(`模式：${options.mode === "scripted" ? "确定性演示 · 真实内核执行" : "真实模型运行"}\n`);
-    const result = await runtime.run("读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。", "readonly");
+    const input = options.lessonId === "lesson-01"
+      ? "读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。"
+      : "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。";
+    const result = await runtime.run(input, "readonly");
     const recording = runtime.recording();
     for (const event of recording.events) {
       if (event.type === "tool.requested") process.stdout.write(`工具：${event.payload.call.name} ${JSON.stringify(event.payload.call.arguments)}\n`);

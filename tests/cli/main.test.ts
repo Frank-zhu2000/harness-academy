@@ -40,6 +40,14 @@ it("默认确定性模式真实读取指定文件，显示路径、结果和完�
   expect(output).toContain("completed");
 });
 
+it("第二课确定性模式先列目录再读取文件，仍然保持只读", async () => {
+  expect(await main(["run", "--lesson", "lesson-02", "--workspace", await fixture()])).toBe(0);
+  expect(output).toContain("list_dir");
+  expect(output).toContain("read_file");
+  expect(output).toContain("CLI 测试专用需求");
+  expect(output).toContain("completed");
+});
+
 it("工具失败不能用脚本的固定结尾冒充已完成", async () => {
   const workspace = await mkdtemp(path.resolve(".verification/cli-empty-"));
   expect(await main(["run", "--lesson", "lesson-01", "--workspace", workspace])).toBe(1);

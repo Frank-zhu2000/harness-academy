@@ -1,49 +1,78 @@
-import { open } from "node:fs/promises";
+import { open, readdir } from "node:fs/promises";
 import { JsonObjectSchema } from "@harness/contracts";
-import type { ToolExecutor } from "@harness/core";
-import { resolveWorkspacePath, WorkspaceError } from "../policy/workspace.js";
+import type { JsonValue } from "@harness/contracts";
+import type { RunScope, ToolExecutor } from "@harness/core";
+import { resolveWorkspacePath } from "../policy/workspace.js";
+import { createRegistryExecutor, createToolRegistry, ToolInputError, type RuntimeTool } from "./registry.js";
 
 const MAX_FILE_BYTES = 256 * 1024;
-const MAX_OUTPUT_BYTES = 16 * 1024;
-const TRUNCATION = "\n\n[输出已截断：仅展示文件开头，完整文件仍保留在工作区。]";
-const definition = {
+
+const readFileDefinition = {
   name: "read_file", description: "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
   inputSchema: JsonObjectSchema.parse({ type: "object", properties: { path: { type: "string", description: "工作区内的相对文件路径" } }, required: ["path"], additionalProperties: false }),
 };
+const listDirDefinition = {
+  name: "list_dir", description: "列出工作区内目录的直接条目；不递归、不运行程序。",
+  inputSchema: JsonObjectSchema.parse({ type: "object", properties: { path: { type: "string", description: "工作区内的相对目录路径" } }, required: ["path"], additionalProperties: false }),
+};
 
-export function createFileTools(workspace: string): ToolExecutor {
-  return {
-    definitions: () => structuredClone([definition]),
-    async execute(call, _scope, signal) {
-      const result = (content: string, isError = true) => ({ callId: call.id, content, isError, denied: false });
-      if (signal.aborted) return result("CANCELLED：工具调用已取消");
-      if (call.name !== "read_file") return result("UNKNOWN_TOOL：本课未登记该工具");
-      if (typeof call.arguments.path !== "string" || Object.keys(call.arguments).length !== 1) return result("INVALID_ARGUMENTS：需要且仅需要字符串参数 path");
-      try {
-        const filename = await resolveWorkspacePath(workspace, call.arguments.path, "read");
-        // @anchor read-file：验证文件类型与大小后再读取
-        const file = await open(filename, "r");
-        try {
-          const info = await file.stat();
-          if (!info.isFile()) return result("NOT_A_FILE：只能读取普通文件");
-          if (info.size > MAX_FILE_BYTES) return result("FILE_TOO_LARGE：文件超过 256 KiB 上限");
-          signal.throwIfAborted();
-          const buffer = Buffer.alloc(MAX_FILE_BYTES + 1);
-          const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
-          signal.throwIfAborted();
-          if (bytesRead > MAX_FILE_BYTES) return result("FILE_TOO_LARGE：文件超过 256 KiB 上限");
-          const bytes = buffer.subarray(0, bytesRead);
-          if (bytes.length <= MAX_OUTPUT_BYTES) return result(bytes.toString("utf8"), false);
-          const prefix = new TextDecoder().decode(bytes.subarray(0, MAX_OUTPUT_BYTES - Buffer.byteLength(TRUNCATION)), { stream: true });
-          return result(prefix + TRUNCATION, false);
-        } finally {
-          await file.close();
-        }
-      } catch (error) {
-        if (signal.aborted) return result("CANCELLED：工具调用已取消");
-        if (error instanceof WorkspaceError) return result(`${error.code}：文件路径检查未通过`);
-        return result("FILE_READ_ERROR：无法读取文件");
-      }
-    },
-  };
+function parsePath(input: unknown): Record<string, JsonValue> {
+  const parsed = JsonObjectSchema.safeParse(input);
+  if (!parsed.success || Object.keys(parsed.data).length !== 1 || typeof parsed.data.path !== "string" || !parsed.data.path) {
+    throw new ToolInputError("需要且仅需要非空字符串参数 path");
+  }
+  return parsed.data;
+}
+
+function pathValue(args: Record<string, JsonValue>): string {
+  const value = args.path;
+  if (typeof value !== "string") throw new ToolInputError("需要字符串参数 path");
+  return value;
+}
+
+async function readFile(args: Record<string, JsonValue>, _scope: RunScope, signal: AbortSignal, workspace: string): Promise<string> {
+  const filename = await resolveWorkspacePath(workspace, pathValue(args), "read");
+  // @anchor read-file：验证文件类型与大小后再读取
+  const file = await open(filename, "r");
+  try {
+    const info = await file.stat();
+    if (!info.isFile()) throw new Error("NOT_A_FILE");
+    if (info.size > MAX_FILE_BYTES) throw new Error("FILE_TOO_LARGE");
+    if (signal.aborted) throw new Error("CANCELLED");
+    const buffer = Buffer.alloc(MAX_FILE_BYTES + 1);
+    const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
+    if (signal.aborted) throw new Error("CANCELLED");
+    if (bytesRead > MAX_FILE_BYTES) throw new Error("FILE_TOO_LARGE");
+    return buffer.subarray(0, bytesRead).toString("utf8");
+  } finally {
+    await file.close();
+  }
+}
+
+async function listDirectory(args: Record<string, JsonValue>, _scope: RunScope, signal: AbortSignal, workspace: string): Promise<string> {
+  const filename = await resolveWorkspacePath(workspace, pathValue(args), "read");
+  if (signal.aborted) throw new Error("CANCELLED");
+  const entries = await readdir(filename, { withFileTypes: true });
+  return entries.sort((left, right) => left.name.localeCompare(right.name)).map(entry =>
+    `${entry.isDirectory() ? "dir" : entry.isFile() ? "file" : "other"}\t${entry.name}`).join("\n") || "（空目录）";
+}
+
+export function createFileRuntimeTools(workspace: string, includeListDir = false): RuntimeTool[] {
+  const tools: RuntimeTool[] = [{
+    definition: readFileDefinition,
+    effect: "read",
+    parse: parsePath,
+    run: (args, scope, signal) => readFile(args, scope, signal, workspace),
+  }];
+  if (includeListDir) tools.push({
+    definition: listDirDefinition,
+    effect: "read",
+    parse: parsePath,
+    run: (args, scope, signal) => listDirectory(args, scope, signal, workspace),
+  });
+  return tools;
+}
+
+export function createFileTools(workspace: string, options: { includeListDir?: boolean } = {}): ToolExecutor {
+  return createRegistryExecutor(createToolRegistry(createFileRuntimeTools(workspace, options.includeListDir ?? false)));
 }

@@ -27,8 +27,8 @@ function eventSummary(event: TraceEvent): string {
     case "model.requested": return `上下文快照 ${event.payload.snapshotId}`;
     case "model.responded": return event.payload.message.toolCalls?.map(call => call.name).join("、") || event.payload.message.content;
     case "tool.requested": return `${event.payload.call.name} · ${JSON.stringify(event.payload.call.arguments)}`;
-    case "tool.finished": return event.payload.isError ? "工具返回错误" : "已取得实际文件内容";
-    case "run.finished": return event.payload.status === "completed" ? "本次需求阅读完成" : `运行状态：${event.payload.status}`;
+    case "tool.finished": return event.payload.isError ? "工具返回错误" : "工具返回结果";
+    case "run.finished": return event.payload.status === "completed" ? "本次运行完成" : `运行状态：${event.payload.status}`;
     default: return eventNames[event.type];
   }
 }
@@ -42,7 +42,7 @@ export function TracePlayer({ traceId }: { traceId: string }) {
     return () => { controller.abort(); };
   }, [traceId]);
   if (loaded.kind === "loading") return <p className="player-loading" role="status">正在读取运行记录…</p>;
-  if (loaded.kind === "error") return <div className="player-error" role="alert"><h2>暂时无法播放</h2><p>{loaded.message}</p><Link href="/learn/minimal-loop/">返回第一课 →</Link></div>;
+  if (loaded.kind === "error") return <div className="player-error" role="alert"><h2>暂时无法播放</h2><p>{loaded.message}</p><Link href={traceId === "lesson-02-scripted" ? "/learn/tools-events/" : "/learn/minimal-loop/"}>返回课程 →</Link></div>;
   return <Playback key={loaded.trace.id} trace={loaded.trace} />;
 }
 
@@ -65,7 +65,7 @@ function Playback({ trace }: { trace: PublicTrace }) {
     <div className="mobile-panel-tabs" role="group" aria-label="回放面板"><button type="button" aria-pressed={mobilePanel === "events"} onClick={() => setMobilePanel("events")}>事件与结果</button><button type="button" aria-pressed={mobilePanel === "context"} onClick={() => setMobilePanel("context")}>请求上下文</button></div>
     <div className="playback-grid" data-mobile-panel={mobilePanel}>
       <section className="events-panel"><div className="panel-heading"><h2>运行时间线</h2><span>{trace.events.length} 个事件</span></div><ol className="event-list">{trace.events.map((event, index) => <li key={event.id} className={`${index === step ? "current" : ""} ${index > step ? "future" : ""}`}><button type="button" onClick={() => jump(index)} aria-current={index === step ? "step" : undefined}><span className={`event-marker ${eventSource(event)}`}>{String(index + 1).padStart(2, "0")}</span><span className="event-description"><strong>{eventNames[event.type]}</strong><span>{eventSummary(event)}</span></span><span className="event-time">{event.atMs} ms</span></button></li>)}</ol>
-        <div className="event-detail"><p className="eyebrow">当前步骤 / {current ? eventNames[current.type] : "运行记录"}</p><h3>{current?.type === "tool.finished" ? "工具实际返回的内容" : "这一步发生了什么"}</h3><pre data-testid="event-content">{current?.type === "run.started" ? current.payload.input : current?.type === "tool.requested" ? JSON.stringify(current.payload.call.arguments, null, 2) : current?.type === "model.requested" ? "宿主保存了本轮消息与工具定义的快照，再向模型发出请求。右侧可检查当时的请求上下文。" : state.lastContent || (current ? eventSummary(current) : "")}</pre>
+        <div className="event-detail"><p className="eyebrow">当前步骤 / {current ? eventNames[current.type] : "运行记录"}</p><h3>{current?.type === "tool.finished" ? "工具实际返回的内容" : "这一步发生了什么"}</h3><pre data-testid="event-content">{current?.type === "run.started" ? current.payload.input : current?.type === "tool.requested" ? JSON.stringify(current.payload.call.arguments, null, 2) : current?.type === "model.requested" ? "宿主保存了本轮消息与工具定义的快照，再向模型发出请求。右侧可检查当时的请求上下文。" : current?.type === "tool.finished" ? current.payload.content : state.lastContent || (current ? eventSummary(current) : "")}</pre>
         {current?.type === "model.responded" ? <p className="usage-note">输入用量：{current.payload.usage.inputTokens ?? "未知"} · 输出用量：{current.payload.usage.outputTokens ?? "未知"}{current.payload.usage.source === "estimated" ? "（估算）" : ""}</p> : null}
         {current?.anchorId ? <p className="source-location">源码讲解位置：<code>{trace.anchors[current.anchorId]?.path}</code><span>锚点 {current.anchorId} · 开发预览</span></p> : null}</div>
       </section>

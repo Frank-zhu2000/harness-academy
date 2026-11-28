@@ -74,3 +74,23 @@ test("轨迹里的 HTML 与脚本标签只作为文本显示", async ({ page }) 
   await expect(page.locator(".event-detail img, .event-detail script")).toHaveCount(0);
   expect(await page.evaluate(() => Object.hasOwn(window, "__harnessInjected"))).toBe(false);
 });
+
+test("第二课从清单进入，回放两个注册工具并保留结果调用 ID", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("link", { name: "工具与事件", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "工具与事件", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "工具与事件", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "注册表是唯一入口", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /查看运行回放/ }).click();
+  await expect(page.getByText("10 个事件", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /请求模型/ }).nth(0).click();
+  await expect(page.getByText("list_dir", { exact: false }).first()).toBeVisible();
+  await page.getByRole("button", { name: /请求工具 list_dir/ }).click();
+  await page.getByRole("button", { name: /工具结果/ }).first().click();
+  await expect(page.getByTestId("event-content")).toContainText("request.md");
+  await page.getByRole("button", { name: /请求模型/ }).nth(1).click();
+  await expect(page.locator(".snapshot-label")).toContainText("main-request-2-snapshot");
+  await expect(page.locator(".message-stack")).toContainText("list-root");
+  await expect(page.locator(".message-stack")).toContainText("read-request");
+  await expect(page.getByText("本轮工具定义 · 2 个", { exact: true })).toBeVisible();
+});
