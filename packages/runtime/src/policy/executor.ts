@@ -28,6 +28,7 @@ export function createPolicyExecutor(registry: ToolRegistry, options: { workspac
         if (checked.decision === "deny") throw new ToolDeniedError(`HOOK_DENIED：${checked.reason}`);
         if (tool.effect === "read") return runRegisteredTool(call, tool, args, scope, signal);
         if (scope.mode !== "normal" || scope.depth > 0) throw new ToolDeniedError("READONLY：计划、只读模式和子任务不允许写入");
+        if (tool.effect === "state") return runRegisteredTool(call, tool, args, scope, signal);
         if (typeof args.path !== "string") throw new ToolInputError("写工具需要工作区相对路径");
         const workspace = await realpath(options.workspace);
         const filename = await resolveWorkspacePath(workspace, args.path, "write");

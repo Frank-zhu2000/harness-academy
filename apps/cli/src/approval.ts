@@ -21,9 +21,9 @@ export function createTerminalApproval(io: TerminalIO = { input: process.stdin, 
   };
 }
 
-export function createDemoApproval(writeDecision: "allow" | "deny"): ApprovalPort {
+export function createDemoApproval(writeDecision: "allow" | "deny", memoryDecision: "allow" | "deny" = "deny"): ApprovalPort {
   return { decide: request => Promise.resolve({
-    decision: request.kind === "plan" ? "allow" : request.kind === "tool" ? writeDecision : "deny",
+    decision: request.kind === "plan" ? "allow" : request.kind === "tool" ? writeDecision : memoryDecision,
     reason: "显式 scripted 演示审批，只用于本地确定性案例",
   }) };
 }

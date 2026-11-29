@@ -1,6 +1,42 @@
 import { expect, test } from "@playwright/test";
 import { parseTrace } from "@harness/contracts";
 
+test("第六课区分父子上下文、记忆审批与新会话，再检查完整案例", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "只读子任务与记忆", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "只读委派：共享预算，隔离上下文", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /查看运行回放/ }).click();
+  await page.reload();
+  await page.getByRole("button", { name: /子任务开始.*main-readme/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("只读");
+  await page.getByRole("button", { name: /请求模型.*main-readme/ }).first().click();
+  await expect(page.locator(".snapshot-label")).toContainText("main-readme");
+  await expect(page.getByText("本轮工具定义 · 3 个", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /记忆提议.*已确认保存/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("下次");
+  await page.screenshot({ path: ".verification/t08-delegation-desktop.png", fullPage: true });
+  await page.goto("./learn/subagents-memory/");
+  await page.getByRole("link", { name: "检查新会话的已确认记忆", exact: true }).click();
+  await page.getByRole("button", { name: /请求模型/ }).first().click();
+  await expect(page.locator(".message-stack .source-badge").filter({ hasText: "已确认记忆" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "请求上下文", exact: true }).click();
+  await page.screenshot({ path: ".verification/t08-memory-mobile.png", fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("./learn/subagents-memory/");
+  await page.getByRole("link", { name: "检查 repo-review 完整回放", exact: true }).click();
+  await expect(page.getByRole("button", { name: /请求确认/ })).toHaveCount(4);
+  await page.getByRole("button", { name: /请求确认/ }).last().click();
+  await expect(page.getByTestId("event-content")).toContainText("跨会话记忆原文");
+  await page.getByRole("button", { name: /运行结束/ }).last().click();
+  await expect(page.getByTestId("event-content")).toContainText("本地链接检查");
+  await page.goto("./learn/subagents-memory/");
+  await page.getByRole("link", { name: "检查 repo-review 拒绝回放", exact: true }).click();
+  await page.getByRole("button", { name: /运行结束/ }).last().click();
+  await expect(page.getByTestId("event-content")).toContainText("未声明整体完成");
+});
+
 test("第五课展示按需技能与钩子拒绝，资料来源和未执行结果清楚", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "Skills 与 Hooks", exact: true }).click();

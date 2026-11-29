@@ -4,7 +4,7 @@ import type { RunScope, ToolExecutor, ToolResult } from "@harness/core";
 
 export type RuntimeTool = {
   definition: ToolDefinition;
-  effect: "read" | "write";
+  effect: "read" | "write" | "state";
   parse(input: unknown): Record<string, JsonValue>;
   run(args: Record<string, JsonValue>, scope: RunScope, signal: AbortSignal, call: Readonly<ToolCall>): Promise<string>;
 };
@@ -33,7 +33,7 @@ export function truncateToolOutput(content: string): string {
 export function createToolRegistry(tools: readonly RuntimeTool[]) {
   const byName = new Map<string, RuntimeTool>();
   const definitions = tools.map(tool => {
-    if (tool.effect !== "read" && tool.effect !== "write") throw new Error(`工具 effect 无效：${tool.definition.name}`);
+    if (tool.effect !== "read" && tool.effect !== "write" && tool.effect !== "state") throw new Error(`工具 effect 无效：${tool.definition.name}`);
     const definition = ToolDefinitionSchema.parse(tool.definition);
     if (byName.has(definition.name)) throw new Error(`重复工具：${definition.name}`);
     byName.set(definition.name, tool);
@@ -79,6 +79,7 @@ export function createRegistryExecutor(registry: ToolRegistry): ToolExecutor {
       const tool = registry.get(call.name);
       if (!tool) return errorResult(call.id, "UNKNOWN_TOOL：本课未登记该工具");
       if (tool.effect === "write") return { callId: call.id, content: "APPROVAL_REQUIRED：写工具必须经过策略执行器", isError: true, denied: true };
+      if (tool.effect === "state") return { callId: call.id, content: "HOST_STATE_REQUIRED：状态副作用必须经过宿主策略执行器", isError: true, denied: true };
       try {
         // @anchor registry-execute：校验参数后执行已登记的 handler
         const args = tool.parse(structuredClone(call.arguments));

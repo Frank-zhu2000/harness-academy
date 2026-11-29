@@ -64,6 +64,13 @@ export const ApprovalSchema = z.object({
   id: IdSchema, callId: IdSchema, digest: IdSchema, kind: z.enum(["tool", "plan", "memory"]), summary: z.string(),
 }).strict();
 
+export const MemoryEntriesSchema = z.array(z.string().min(1).max(300).refine(text => text.trim().length > 0))
+  .refine(entries => entries.reduce((sum, text) => sum + text.length, 0) <= 2000);
+export const DelegationTasksSchema = z.array(z.object({
+  id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u).max(64),
+  input: z.string().min(1).max(8000),
+}).strict()).min(1).max(8).refine(tasks => new Set(tasks.map(task => task.id)).size === tasks.length);
+
 export type ToolCall = z.infer<typeof ToolCallSchema>;
 export type Message = z.infer<typeof MessageSchema>;
 export type ToolDefinition = z.infer<typeof ToolDefinitionSchema>;

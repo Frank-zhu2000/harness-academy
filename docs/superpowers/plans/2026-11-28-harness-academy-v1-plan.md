@@ -699,9 +699,9 @@ Run: `npm test -- tests/runtime/extensions.test.ts`。
 - [x] **步骤 2：实现只读技能加载。** 启动只列技能名和摘要，`load_skill` 读取正文后以 `source:"skill"` 写入消息；未知名称、相对越界、超大技能均拒绝。不从 Markdown 启动命令或动态 import。
 - [x] **步骤 3：接入类型化钩子。** 将调用与 scope 的只读副本传给 hook；hook 超时或异常保守拒绝。after hook 失败只记录告警，不能声称已完成工具没执行，也不能重放写入。
 - [x] **步骤 4：验证钩子不能改已批准参数或扩大计划权限。** 给输入深度冻结，测试尝试修改参数时工具不以被修改内容执行；所有行为通过受控执行器。
-- [ ] **步骤 5：完成第五课与短演示、回归前四课。** 展示“资料注入”和“宿主钩子”的区别，授权后记录 `course-v1-05`。
+- [x] **步骤 5：完成第五课与短演示、回归前四课。** 展示“资料注入”和“宿主钩子”的区别，授权后记录 `course-v1-05`。
 
-  实现与验证已于 2026-11-29 完成：238 项测试、typecheck、lint、前五课静态构建、实际只读 CLI 与 8 项浏览器用例通过；第五课录制 23 个事件和 5 份快照。见 [T07 验证记录](../../verification/2026-11-29-t07.md)。步骤保留未勾选，因为 T07 本地提交与 `course-v1-05` 仍待确认；未开始 T08。
+  实现与验证已于 2026-11-29 完成：238 项测试、typecheck、lint、静态构建和 8 项浏览器用例通过。T07 已按授权保存为 `5430a7f` / `course-v1-05` 并同步私人仓库，远端 SHA 已核对。用户随后明确后续改为分支 → PR → 确认后合并；T08 在 `codex/t08-subagents-memory` 开发，课程标签在合并后的 main 上建立。见 [T07 验证记录](../../verification/2026-11-29-t07.md)。
 
 **完成条件：** 扩展透明可解释，权限仍在宿主代码里生效。
 
@@ -719,7 +719,7 @@ Run: `npm test -- tests/runtime/extensions.test.ts`。
 - `proposeMemory(text:string, store:MemoryStore, approval:ApprovalPort, signal:AbortSignal): Promise<"accepted"|"rejected">`。
 - `checkMarkdownLinks(workspace:string, files:readonly string[]): Promise<{file:string;target:string;exists:boolean}[]>`，只检查同工作区相对文件链接，跳过带 scheme、纯锚点与图片链接；去掉锚点后解码一次，越界链接报告错误，不访问网络。
 
-- [ ] **步骤 1：测试子 Agent 不可递归且共享预算对象。**
+- [x] **步骤 1：测试子 Agent 不可递归且共享预算对象。**
 
 ```typescript
 import { expect, it } from "vitest";
@@ -747,11 +747,13 @@ it("只读子任务共享主任务预算", async () => {
 
 Run: `npm test -- tests/runtime/delegate.test.ts`。
 
-- [ ] **步骤 2：实现深度 1、并行 2 的委派。** 主子 Agent 共用 recorder，结果按输入任务顺序返回；事件按实际发生顺序记录。子任务工具白名单只允许读，不因父 Agent normal 模式获得写工具。再次委派返回 `DELEGATION_DEPTH`。
-- [ ] **步骤 3：测试拒绝记忆不落盘、确认后新会话才加载。** 使用独立临时 stateDir；当前会话的 system 快照不能被新记忆回写。长度限制按字符：单条 300，总量 2,000。
-- [ ] **步骤 4：实现原子写入。** 对 stateDir 中专用记忆文件写入新的临时文件后 rename，不能让模型指定记忆路径。`proposeMemory` 展示原文、绑定审批摘要；损坏记忆文件返回中文错误，不覆盖原文件。
-- [ ] **步骤 5：验证取消、一个子任务失败、预算耗尽和只读副作用拒绝。** 主任务汇总不能把失败任务包装成成功。
+- [x] **步骤 2：实现深度 1、并行 2 的委派。** 主子 Agent 共用 recorder，结果按输入任务顺序返回；事件按实际发生顺序记录。子任务工具白名单只允许读，不因父 Agent normal 模式获得写工具。再次委派返回 `DELEGATION_DEPTH`。
+- [x] **步骤 3：测试拒绝记忆不落盘、确认后新会话才加载。** 使用独立临时 stateDir；当前会话的 system 快照不能被新记忆回写。长度限制按字符：单条 300，总量 2,000。
+- [x] **步骤 4：实现原子写入。** 对 stateDir 中专用记忆文件写入新的临时文件后 rename，不能让模型指定记忆路径。`proposeMemory` 展示原文、绑定审批摘要；损坏记忆文件返回中文错误，不覆盖原文件。
+- [x] **步骤 5：验证取消、一个子任务失败、预算耗尽和只读副作用拒绝。** 主任务汇总不能把失败任务包装成成功。
 - [ ] **步骤 6：完成第六课两个独立小节、短演示与 `--case repo-review` CLI 路径。** 本课同时加入可信 Markdown 链接检查工具 `tools/links.ts` 和样例内容；案例必须在本课标签自己就能运行，不能等 T12 才补上执行所需代码。回归全部内核行为，授权后记录 `course-v1-06`。
+
+  实现与验证已于 2026-11-29 完成：266 项测试、typecheck、lint、六课静态导出、实际 CLI 和 9 项浏览器用例通过。四份第六课/案例轨迹共用真实内核记录，包含新会话加载记忆。见 [T08 验证记录](../../verification/2026-11-29-t08.md)。按用户新流程，变更保留在 `codex/t08-subagents-memory`；本轮用户明确要求先 PR，已授权本次提交、推送与 PR。用户确认合并后再在 main 建立 `course-v1-06`。因此本步骤仍未勾选，未进入 T09。
 
 **完成条件：** 六个课程里程碑真实存在；若 Git 未授权则停止，不虚构最终标签。
 

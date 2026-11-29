@@ -115,6 +115,18 @@ it("扩展不能伪装为系统消息或覆盖已有消息 ID", async () => {
   }
 });
 
+it("宿主能拒绝不成立的完成声明，终止前等待已启动的收尾任务", async () => {
+  const deps = dependencies({ complete: () => Promise.resolve(response("模型声称全部完成")) });
+  const order: string[] = [];
+  deps.settle = () => { order.push("settled"); return Promise.resolve(); };
+  deps.guardCompletion = () => ({ code: "CHILD_FAILED", content: "一个子任务失败，任务尚未完成" });
+  const result = await runAgent("任务", deps);
+  expect(result).toMatchObject({ status: "failed", code: "CHILD_FAILED" });
+  expect(order).toEqual(["settled"]);
+  expect(deps.recorder.read().events.find(event => event.type === "model.responded")?.payload.message.content).toBe("模型声称全部完成");
+  expect(deps.recorder.read().events.at(-1)?.type).toBe("run.finished");
+});
+
 it.each(["CONTEXT_LIMIT", "SUMMARY_FAILED", "REQUEST_BUDGET"] satisfies ConstructorParameters<typeof ContextError>[0][])("保留准备阶段的明确错误码 %s", async code => {
   const deps = dependencies({ complete: () => Promise.reject(new Error("不应请求")) });
   deps.prepare = () => Promise.reject(new ContextError(code));

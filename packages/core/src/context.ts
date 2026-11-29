@@ -36,7 +36,7 @@ function oldMessageIds(messages: readonly Message[], keepTurns: number): Set<str
   const seenCalls = new Set<string>();
   const latestUser = [...messages].reverse().find(message => message.role === "user" && message.source === "user");
   for (const message of messages) {
-    if (message.role === "system" || message.source === "skill") continue;
+    if (message.role === "system" || message.source === "skill" || message.source === "memory") continue;
     if (message.role !== "tool") {
       if (pending.size > 0) throw new ContextError("CONTEXT_ERROR");
       if (answered) { groups.push(group); group = []; answered = false; }

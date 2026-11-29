@@ -1,4 +1,9 @@
 export { createRecorder } from "./trace/recorder.js";
+export { delegateTasks } from "./extensions/delegate.js";
+export type { DelegateOptions } from "./extensions/delegate.js";
+export { createMemoryStore, proposeMemory } from "./extensions/memory.js";
+export type { MemoryStore } from "./extensions/memory.js";
+export { checkMarkdownLinks, createLinkTool } from "./tools/links.js";
 export { createSkillExtension, loadSkill } from "./extensions/skills.js";
 export type { SkillEntry } from "./extensions/skills.js";
 export { runBeforeHooks, runAfterHooks } from "./extensions/hooks.js";
@@ -20,4 +25,5 @@ export { createLesson02Model } from "./models/lesson-02.js";
 export { createContextPreparation } from "./extensions/context.js";
 export { createLesson04Model, CONTEXT_WORKSPACE_INPUT, CONTEXT_WORKSPACE_NOTES } from "./models/lesson-04.js";
 export { createLesson05Model, SKILLS_WORKSPACE_INPUT, SKILLS_WORKSPACE_README } from "./models/lesson-05.js";
+export { createLesson06Model, LESSON06_INPUT, REPO_REVIEW_INPUT, REPO_REVIEW_MEMORY, REPO_REVIEW_FILES, REPO_REVIEW_FIXED } from "./models/lesson-06.js";
 export { createLesson03Model, HELLO_WORKSPACE_CODE, HELLO_WORKSPACE_INPUT } from "./models/lesson-03.js";
