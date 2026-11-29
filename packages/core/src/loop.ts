@@ -1,6 +1,6 @@
 import { MessageSchema, SnapshotSchema, UsageSchema } from "@harness/contracts";
 import type { Message } from "@harness/contracts";
-import { ModelError, withCancellation } from "./errors.js";
+import { ContextError, ModelError, withCancellation } from "./errors.js";
 import type { EventContext, ModelResponse, RunDependencies, RunResult, ToolResult } from "./ports.js";
 
 export async function runAgent(input: string, deps: RunDependencies): Promise<RunResult> {
@@ -10,11 +10,12 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
     { id: `${scope.agentId}-system`, role: "system", source: "instruction", content: "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。" },
     { id: `${scope.agentId}-user`, role: "user", source: "user", content: input },
   ];
+  const history = structuredClone(messages);
   const callIds = new Set<string>();
   const messageIds = new Set(messages.map(message => message.id));
   const finish = (status: RunResult["status"], content: string, code: string | null): RunResult => {
     recorder.emit("run.finished", { status, content, code }, context);
-    return { status, content, code, messages: structuredClone(messages) };
+    return { status, content, code, messages: structuredClone(history) };
   };
   recorder.emit("run.started", { input, mode: scope.mode }, context);
 
@@ -27,11 +28,15 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
     try {
       const prepared = deps.prepare ? await withCancellation(() => deps.prepare ? deps.prepare(structuredClone(messages)) : Promise.resolve(messages), signal) : messages;
       snapshot = SnapshotSchema.parse({ id: `${requestId}-snapshot`, messages: structuredClone(prepared), tools: structuredClone(deps.tools.definitions()) });
-    } catch {
-      return signal.aborted ? finish("cancelled", "任务已取消", "CANCELLED") : finish("failed", "无法准备模型请求上下文", "CONTEXT_ERROR");
+    } catch (error) {
+      if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
+      const code = error instanceof ContextError || error instanceof ModelError ? error.code : "CONTEXT_ERROR";
+      return finish(code === "REQUEST_BUDGET" ? "step-limit" : "failed", "无法准备模型请求上下文", code);
     }
     if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
+    if (scope.budget.remaining <= 0) return finish("step-limit", "达到模型调用预算", "REQUEST_BUDGET");
     messages = structuredClone(snapshot.messages);
+    messages.forEach(message => messageIds.add(message.id));
     recorder.snapshot(snapshot);
     scope.budget.remaining -= 1;
     // @anchor model-request：发出模型请求
@@ -58,6 +63,7 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
     calls.forEach(call => callIds.add(call.id));
     recorder.emit("model.responded", { requestId, message: message.data, usage: usage.data, finish: response.finish }, context);
     messages.push(message.data);
+    history.push(structuredClone(message.data));
     if (response.finish === "refusal") return finish("failed", message.data.content, "MODEL_REFUSAL");
     if (response.finish === "limit") return finish("step-limit", message.data.content, "MODEL_LIMIT");
     if (response.finish === "complete") return finish("completed", message.data.content, null);
@@ -75,7 +81,9 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
       }
       recorder.emit("tool.finished", result, context);
       const id = `${scope.agentId}-tool-${step + 1}-${calls.indexOf(call) + 1}`;
-      messages.push({ id, role: "tool", source: "tool", toolCallId: call.id, content: result.content });
+      const toolMessage: Message = { id, role: "tool", source: "tool", toolCallId: call.id, content: result.content };
+      messages.push(toolMessage);
+      history.push(structuredClone(toolMessage));
       messageIds.add(id);
       if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseTrace } from "@harness/contracts";
 import type { Message, Usage } from "@harness/contracts";
-import { runAgent } from "@harness/core";
+import { ContextError, runAgent } from "@harness/core";
 import type { ModelPort, ModelResponse, RunDependencies, ToolExecutor } from "@harness/core";
 import { createRecorder } from "@harness/runtime";
 import { makeTrace } from "../helpers/trace.js";
@@ -62,6 +62,35 @@ it("把逐个执行的工具结果按调用 ID 传回下一轮，保留实际请
   result.messages.length = 0;
   expect(deps.recorder.read().snapshots[1]?.messages.length).toBeGreaterThan(0);
   expectPlayable(deps);
+});
+
+it("准备请求不会替换完整历史，压缩后的工作集用于后续轮次", async () => {
+  let calls = 0;
+  const deps = dependencies({ complete(request) {
+    if (++calls === 1) return Promise.resolve(toolResponse());
+    expect(request.messages.find(message => message.role === "user")?.content).toBe("压缩输入");
+    return Promise.resolve(response());
+  } }, { definitions: () => [], execute: call => Promise.resolve({ callId: call.id, content: "真实结果", isError: false, denied: false }) });
+  deps.prepare = messages => Promise.resolve(messages.map(message => message.role === "user" ? { ...message, content: "压缩输入" } : message));
+  const result = await runAgent("完整输入", deps);
+  expect(result.messages.find(message => message.role === "user")?.content).toBe("完整输入");
+  expect(result.messages.find(message => message.role === "tool")?.content).toBe("真实结果");
+  expectPlayable(deps);
+});
+
+it("prepare 消耗最后一次预算后不会再发送任务请求", async () => {
+  const deps = dependencies({ complete: () => Promise.reject(new Error("不应请求")) });
+  deps.scope.budget.remaining = 1;
+  deps.prepare = messages => { deps.scope.budget.remaining--; return Promise.resolve(messages); };
+  expect(await runAgent("任务", deps)).toMatchObject({ status: "step-limit", code: "REQUEST_BUDGET" });
+  expect(deps.scope.budget.remaining).toBe(0);
+  expect(deps.recorder.read().events.some(event => event.type === "model.requested")).toBe(false);
+});
+
+it.each(["CONTEXT_LIMIT", "SUMMARY_FAILED", "REQUEST_BUDGET"] satisfies ConstructorParameters<typeof ContextError>[0][])("保留准备阶段的明确错误码 %s", async code => {
+  const deps = dependencies({ complete: () => Promise.reject(new Error("不应请求")) });
+  deps.prepare = () => Promise.reject(new ContextError(code));
+  expect(await runAgent("任务", deps)).toMatchObject({ status: code === "REQUEST_BUDGET" ? "step-limit" : "failed", code });
 });
 
 describe("所有退出分支保留终止事件", () => {

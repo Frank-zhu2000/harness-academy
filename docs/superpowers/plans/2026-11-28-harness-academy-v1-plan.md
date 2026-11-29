@@ -622,7 +622,7 @@ Run: `npm test -- tests/runtime/permissions.test.ts`，确认预期行为失败�
 - `prepareContext(messages: readonly Message[], options: ContextOptions): Promise<Message[]>`。
 - `ContextOptions = {tools:readonly ToolDefinition[]; softLimit:number; hardLimit:number; keepTurns:number; summarize:(messages:readonly Message[])=>Promise<string>; onChange:(strategy:"truncate"|"clear"|"summarize", before:readonly Message[], after:readonly Message[])=>void}`。
 
-- [ ] **步骤 1：先测不变性与配对。**
+- [x] **步骤 1：先测不变性与配对。**
 
 ```typescript
 import { expect, it } from "vitest";
@@ -653,10 +653,12 @@ it("摘要不修改原历史且保留最近调用结果组", async () => {
 
 Run: `npm test -- tests/core/context.test.ts`。本例旧消息明显超过 2,500 字符，保留消息和摘要低于该值；另写测试验证“必要上下文本身已超限”返回 `CONTEXT_LIMIT`，不能为让本例通过而删除必要内容。
 
-- [ ] **步骤 2：实现三层处理。** 先限制单条工具结果，再在 18,000 字符后清理最近两轮以外的旧结果，24,000 字符后对旧完整轮次摘要；保留 system、skill 来源和最近两轮完整消息组。`measureCharacters` 将工具定义也计入预算。
-- [ ] **步骤 3：处理不可压缩情况。** 无旧轮次可摘要或保留部分仍超限时返回 `CONTEXT_LIMIT`，只做一次摘要，不循环烧模型。生产默认 `keepTurns:2`，测试可用 1。
-- [ ] **步骤 4：把摘要作为有预算的模型请求。** 共享 T02 的 budget 和取消信号，记录 `purpose:"summary"`。before/after 各存不可变快照，`context.changed` 指向它们；真实模型请求快照不被回写。
+- [x] **步骤 2：实现三层处理。** 先限制单条工具结果，再在 18,000 字符后清理最近两轮以外的旧结果，24,000 字符后对旧完整轮次摘要；保留 system、skill 来源和最近两轮完整消息组。`measureCharacters` 将工具定义也计入预算。
+- [x] **步骤 3：处理不可压缩情况。** 无旧轮次可摘要或保留部分仍超限时返回 `CONTEXT_LIMIT`，只做一次摘要，不循环烧模型。生产默认 `keepTurns:2`，测试可用 1。
+- [x] **步骤 4：把摘要作为有预算的模型请求。** 共享 T02 的 budget 和取消信号，记录 `purpose:"summary"`。before/after 各存不可变快照，`context.changed` 指向它们；真实模型请求快照不被回写。
 - [ ] **步骤 5：加入大工具输出、摘要失败、取消、工具配对和技能保留测试。** 更新第四课，运行核心与 CLI 回归，授权后记录 `course-v1-04`。
+
+  实现与验证已于 2026-11-29 完成：219 项测试、typecheck、lint、静态导出、实际只读 CLI 与 7 项浏览器回归通过；第四课新增 20 事件、9 快照的确定性轨迹。完整证据见 [T06 验证记录](../../verification/2026-11-29-t06.md)。用户随后已授权本地提交、`course-v1-04` 和同步私人仓库；核对保存结果后再勾选并进入 T07。
 
 **完成条件：** 能解释历史与请求的区别；char 预算不伪装为 token 数字。
 

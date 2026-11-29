@@ -13,4 +13,6 @@ export { createRuntime } from "./runtime.js";
 export type { Runtime, RuntimeOptions } from "./runtime.js";
 export { createLesson01Model } from "./models/lesson-01.js";
 export { createLesson02Model } from "./models/lesson-02.js";
+export { createContextPreparation } from "./extensions/context.js";
+export { createLesson04Model, CONTEXT_WORKSPACE_INPUT, CONTEXT_WORKSPACE_NOTES } from "./models/lesson-04.js";
 export { createLesson03Model, HELLO_WORKSPACE_CODE, HELLO_WORKSPACE_INPUT } from "./models/lesson-03.js";

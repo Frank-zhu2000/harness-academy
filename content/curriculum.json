@@ -135,6 +135,70 @@
         "lesson-03-denied"
       ],
       "diffPath": "academy/diffs/lesson-03.diff"
+    },
+    {
+      "id": "lesson-04",
+      "slug": "context-engineering",
+      "title": "上下文工程",
+      "description": "分开保存完整历史与请求工作集，观察截断、清理和摘要如何控制字符预算。",
+      "order": 4,
+      "prerequisites": [
+        "lesson-03"
+      ],
+      "articlePath": "content/lessons/04-context-engineering.mdx",
+      "codeRef": {
+        "kind": "draft",
+        "files": [
+          {
+            "path": "packages/core/src/context.ts",
+            "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
+          },
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "002a7f088c16733fd69b2f02af5a29fde786140005790cea5db49f74793793c0"
+          },
+          {
+            "path": "packages/core/src/errors.ts",
+            "sha256": "a22ecf89d59af0a3fcf8d7c8777e0270283790be989baa3bb7b9de36c7fa6ce1"
+          },
+          {
+            "path": "packages/runtime/src/extensions/context.ts",
+            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
+          },
+          {
+            "path": "packages/runtime/src/runtime.ts",
+            "sha256": "dadde58002db3a2b4fa812c07a66b128d52b47e73bd3c194ffe6ce23024faa27"
+          },
+          {
+            "path": "packages/runtime/src/models/lesson-04.ts",
+            "sha256": "d528e3e49759138d3e628160d5a06b855f931c47e1c7a365bdf07dfc01b26614"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+          },
+          {
+            "path": "packages/runtime/src/policy/executor.ts",
+            "sha256": "f5e47633550f8e2c005c27c9bdfe5c608bb8c9f584e8edca074eddca37cc4217"
+          },
+          {
+            "path": "packages/runtime/src/policy/workspace.ts",
+            "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+          },
+          {
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+          }
+        ]
+      },
+      "traceIds": [
+        "lesson-04-scripted"
+      ],
+      "diffPath": "academy/diffs/lesson-04.diff"
     }
   ],
   "cases": []

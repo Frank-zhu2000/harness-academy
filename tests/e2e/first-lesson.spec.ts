@@ -1,6 +1,40 @@
 import { expect, test } from "@playwright/test";
 import { parseTrace } from "@harness/contracts";
 
+test("第四课回放保留清理与摘要前后快照，摘要来源可辨认", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "上下文工程", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "历史记录与请求工作集", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /查看运行回放/ }).click();
+  await page.reload();
+  await page.getByRole("button", { name: /请求模型/ }).nth(1).click();
+  await expect(page.locator(".message-stack")).toContainText("演示记录 a");
+  await page.getByRole("button", { name: /上下文变化.*清理旧结果/ }).click();
+  await expect(page.getByTestId("context-comparison")).toContainText("处理前");
+  await expect(page.getByTestId("context-comparison")).toContainText("处理后");
+  await page.getByRole("button", { name: /请求模型.*摘要请求/ }).click();
+  await expect(page.getByText("本轮工具定义 · 0 个", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /上下文变化.*摘要旧轮次/ }).click();
+  await expect(page.getByTestId("context-comparison")).toContainText("source=summary");
+  await page.getByTestId("context-comparison").locator(":scope > details > summary").nth(1).click();
+  await page.screenshot({ path: ".verification/t06-context-desktop.png", fullPage: true });
+  await page.getByRole("button", { name: /请求模型/ }).last().click();
+  await expect(page.locator(".message-stack .source-badge").filter({ hasText: "历史摘要" })).toBeVisible();
+  await page.getByRole("button", { name: /请求模型/ }).nth(1).click();
+  await expect(page.locator(".message-stack")).toContainText("演示记录 a");
+  await expect(page.locator(".message-stack")).not.toContainText("已清理");
+  await page.getByRole("button", { name: /运行结束/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("不可变快照");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: /上下文变化.*摘要旧轮次/ }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: ".verification/t06-context-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "请求上下文", exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto("./learn/context-engineering/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("从首页读第一课并检查单步、回退、上下文与播放", async ({ page }) => {
   const failures: string[] = [];
   page.on("pageerror", error => { failures.push(error.message); });

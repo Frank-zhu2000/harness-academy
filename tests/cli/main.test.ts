@@ -4,6 +4,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { main } from "../../apps/cli/src/main.js";
+import { CONTEXT_WORKSPACE_NOTES } from "@harness/runtime";
 
 let output: string;
 beforeEach(() => {
@@ -12,6 +13,16 @@ beforeEach(() => {
   vi.spyOn(process.stderr, "write").mockImplementation(chunk => { output += String(chunk); return true; });
 });
 afterEach(() => { vi.restoreAllMocks(); });
+
+it("第四课离线执行上下文清理与摘要，并显示独立摘要请求", async () => {
+  const workspace = await mkdtemp(path.resolve(".verification/context-cli-"));
+  for (const [file, content] of Object.entries(CONTEXT_WORKSPACE_NOTES)) await writeFile(path.join(workspace, file), content);
+  expect(await main(["run", "--lesson", "lesson-04", "--workspace", workspace])).toBe(0);
+  expect(output).toContain("上下文变化：clear");
+  expect(output).toContain("上下文变化：summarize");
+  expect(output).toContain("模型请求：summary");
+  expect(output).toContain("状态：completed");
+});
 
 async function fixture(): Promise<string> {
   const workspace = await mkdtemp(path.resolve(".verification/cli-workspace-"));
