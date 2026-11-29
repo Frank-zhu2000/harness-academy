@@ -5,7 +5,7 @@
   "title": "独立只读调查与单独记忆确认",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-29T10:37:50.369Z",
+    "recordedAt": "2026-11-29T13:30:39.476Z",
     "modelLabel": "Harness Academy scripted lesson 06",
     "sanitized": true
   },
@@ -54,7 +54,7 @@
       },
       {
         "path": "packages/runtime/src/tools/links.ts",
-        "sha256": "cf891337d014c1dc3ca18c712a7b5168f49a1a2be3510c1b14af4da56ed9e597"
+        "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
       },
       {
         "path": "packages/runtime/src/tools/files.ts",
@@ -472,7 +472,7 @@
         {
           "id": "main-readme-tool-1-1",
           "role": "tool",
-          "content": "# 示例项目\n\n请先阅读[入门指南](docs/start.md)。\n",
+          "content": "# 示例项目\r\n\r\n请先阅读[入门指南](docs/start.md)。\r\n",
           "source": "tool",
           "toolCallId": "main-readme-read"
         },
@@ -584,7 +584,7 @@
         {
           "id": "main-guide-tool-1-1",
           "role": "tool",
-          "content": "# 入门指南\n\n返回[项目介绍](../OVERVIEW.md)。\n",
+          "content": "# 入门指南\r\n\r\n返回[项目介绍](../OVERVIEW.md)。\r\n",
           "source": "tool",
           "toolCallId": "main-guide-read"
         },
@@ -1172,8 +1172,8 @@
     },
     "check-links": {
       "path": "packages/runtime/src/tools/links.ts",
-      "startLine": 23,
-      "endLine": 23
+      "startLine": 24,
+      "endLine": 24
     },
     "memory-save": {
       "path": "packages/runtime/src/extensions/memory.ts",
@@ -1188,11 +1188,11 @@
   },
   "events": [
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-1",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 10,
+      "atMs": 11,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1201,11 +1201,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-2",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 18,
+      "atMs": 19,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1215,11 +1215,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-3",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 22,
+      "atMs": 24,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1257,11 +1257,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-4",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 23,
+      "atMs": 25,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1284,11 +1284,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-5",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 27,
+      "atMs": 29,
       "anchorId": "delegate-start",
       "type": "agent.started",
       "payload": {
@@ -1297,11 +1297,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-6",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-6",
       "seq": 6,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 28,
+      "atMs": 30,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1310,11 +1310,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-7",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 28,
+      "atMs": 30,
       "anchorId": "delegate-start",
       "type": "agent.started",
       "payload": {
@@ -1323,11 +1323,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-8",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-8",
       "seq": 8,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 28,
+      "atMs": 30,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1336,11 +1336,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-9",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-9",
       "seq": 9,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 29,
+      "atMs": 32,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1350,11 +1350,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-10",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-10",
       "seq": 10,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 30,
+      "atMs": 32,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1364,11 +1364,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-11",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-11",
       "seq": 11,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 30,
+      "atMs": 33,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1406,11 +1406,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-12",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-12",
       "seq": 12,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 31,
+      "atMs": 33,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1424,11 +1424,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-13",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-13",
       "seq": 13,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 31,
+      "atMs": 33,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1466,11 +1466,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-14",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-14",
       "seq": 14,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 31,
+      "atMs": 34,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1484,26 +1484,26 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-15",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-15",
       "seq": 15,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 44,
+      "atMs": 39,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
         "callId": "main-readme-read",
-        "content": "# 示例项目\n\n请先阅读[入门指南](docs/start.md)。\n",
+        "content": "# 示例项目\r\n\r\n请先阅读[入门指南](docs/start.md)。\r\n",
         "isError": false,
         "denied": false
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-16",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-16",
       "seq": 16,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 45,
+      "atMs": 40,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1519,26 +1519,26 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-17",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-17",
       "seq": 17,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 46,
+      "atMs": 41,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
         "callId": "main-guide-read",
-        "content": "# 入门指南\n\n返回[项目介绍](../OVERVIEW.md)。\n",
+        "content": "# 入门指南\r\n\r\n返回[项目介绍](../OVERVIEW.md)。\r\n",
         "isError": false,
         "denied": false
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-18",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-18",
       "seq": 18,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 46,
+      "atMs": 41,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1554,11 +1554,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-19",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-19",
       "seq": 19,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 50,
+      "atMs": 44,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1569,11 +1569,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-20",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-20",
       "seq": 20,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 51,
+      "atMs": 46,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1583,11 +1583,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-21",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-21",
       "seq": 21,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 52,
+      "atMs": 46,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1607,11 +1607,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-22",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-22",
       "seq": 22,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 52,
+      "atMs": 46,
       "anchorId": null,
       "type": "run.finished",
       "payload": {
@@ -1621,11 +1621,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-23",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-23",
       "seq": 23,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 53,
+      "atMs": 48,
       "anchorId": "delegate-collect",
       "type": "agent.finished",
       "payload": {
@@ -1635,11 +1635,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-24",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-24",
       "seq": 24,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 55,
+      "atMs": 49,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1650,11 +1650,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-25",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-25",
       "seq": 25,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 56,
+      "atMs": 51,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1664,11 +1664,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-26",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-26",
       "seq": 26,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 57,
+      "atMs": 51,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1688,11 +1688,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-27",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-27",
       "seq": 27,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 57,
+      "atMs": 51,
       "anchorId": null,
       "type": "run.finished",
       "payload": {
@@ -1702,11 +1702,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-28",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-28",
       "seq": 28,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 58,
+      "atMs": 52,
       "anchorId": "delegate-collect",
       "type": "agent.finished",
       "payload": {
@@ -1716,11 +1716,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-29",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-29",
       "seq": 29,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 58,
+      "atMs": 52,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1731,11 +1731,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-30",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-30",
       "seq": 30,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 60,
+      "atMs": 54,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1745,11 +1745,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-31",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-31",
       "seq": 31,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 61,
+      "atMs": 55,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1778,11 +1778,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-32",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-32",
       "seq": 32,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 61,
+      "atMs": 55,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1796,72 +1796,72 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-33",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-33",
       "seq": 33,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 63,
+      "atMs": 57,
       "anchorId": "memory-propose",
       "type": "memory.updated",
       "payload": {
-        "proposalId": "memory-d67c7635-7716-4d34-a62e-86de9ae315d7",
+        "proposalId": "memory-8e3fbb3c-d280-4fa0-9453-23ffd3445b67",
         "status": "proposed",
         "text": "文档链接使用工作区相对路径，修改后先运行本地链接检查。"
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-34",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-34",
       "seq": 34,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 64,
+      "atMs": 58,
       "anchorId": "approval-decision",
       "type": "approval.requested",
       "payload": {
         "approval": {
-          "id": "approval-00049111-f585-4ae1-88c0-0a378754bd56",
-          "callId": "memory-d67c7635-7716-4d34-a62e-86de9ae315d7",
-          "digest": "4acd419dfd1f1ce3950a81473eafe58fbd57ba3ee80327f0373a8782fbce4534",
+          "id": "approval-5b835d5f-bd2b-4183-a2a3-af2e2edbf2d7",
+          "callId": "memory-8e3fbb3c-d280-4fa0-9453-23ffd3445b67",
+          "digest": "95dbdfb9b7d58ee72e238172c11dd134baa6e7ac8094d790a0de3e5b7ae63722",
           "kind": "memory",
           "summary": "跨会话记忆原文：\n文档链接使用工作区相对路径，修改后先运行本地链接检查。\n\n仅在本次确认后保存；从下一次运行开始加载，不修改当前请求快照。"
         }
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-35",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-35",
       "seq": 35,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 65,
+      "atMs": 60,
       "anchorId": "approval-decision",
       "type": "approval.resolved",
       "payload": {
-        "approvalId": "approval-00049111-f585-4ae1-88c0-0a378754bd56",
-        "digest": "4acd419dfd1f1ce3950a81473eafe58fbd57ba3ee80327f0373a8782fbce4534",
+        "approvalId": "approval-5b835d5f-bd2b-4183-a2a3-af2e2edbf2d7",
+        "digest": "95dbdfb9b7d58ee72e238172c11dd134baa6e7ac8094d790a0de3e5b7ae63722",
         "decision": "allow",
         "reason": "明确选择的 scripted 演示审批"
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-36",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-36",
       "seq": 36,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 77,
+      "atMs": 69,
       "anchorId": "memory-propose",
       "type": "memory.updated",
       "payload": {
-        "proposalId": "memory-d67c7635-7716-4d34-a62e-86de9ae315d7",
+        "proposalId": "memory-8e3fbb3c-d280-4fa0-9453-23ffd3445b67",
         "status": "accepted",
         "text": "文档链接使用工作区相对路径，修改后先运行本地链接检查。"
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-37",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-37",
       "seq": 37,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 77,
+      "atMs": 70,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1872,11 +1872,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-38",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-38",
       "seq": 38,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 79,
+      "atMs": 72,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1886,11 +1886,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-39",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-39",
       "seq": 39,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 80,
+      "atMs": 73,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1910,11 +1910,11 @@
       }
     },
     {
-      "id": "85490440-da7d-40df-bab7-21d11d3c9b44-40",
+      "id": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-40",
       "seq": 40,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 80,
+      "atMs": 73,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

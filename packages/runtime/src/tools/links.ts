@@ -1,8 +1,9 @@
 import { open, stat } from "node:fs/promises";
 import path from "node:path";
 import { JsonObjectSchema } from "@harness/contracts";
+import { MAX_TOOL_CONTENT_CHARACTERS } from "@harness/core";
 import { resolveWorkspacePath } from "../policy/workspace.js";
-import { ToolInputError, type RuntimeTool } from "./registry.js";
+import { MAX_TOOL_OUTPUT_BYTES, ToolInputError, type RuntimeTool } from "./registry.js";
 
 export async function checkMarkdownLinks(workspace: string, files: readonly string[]): Promise<{ file: string; target: string; exists: boolean }[]> {
   const results: { file: string; target: string; exists: boolean }[] = [];
@@ -54,7 +55,12 @@ export function createLinkTool(workspace: string): RuntimeTool {
       if (!Array.isArray(files) || !files.every((file): file is string => typeof file === "string")) throw new ToolInputError("LINK_INPUT：需要 files 字符串数组");
       const results = await checkMarkdownLinks(workspace, files);
       if (signal.aborted) throw new Error("CANCELLED");
-      return JSON.stringify(results);
+      const content = JSON.stringify(results);
+      // 结构化结果必须完整通过工具与上下文两层限制，不能交给通用文本截断。
+      if (Buffer.byteLength(content, "utf8") > MAX_TOOL_OUTPUT_BYTES || content.length > MAX_TOOL_CONTENT_CHARACTERS) {
+        throw new ToolInputError("LINK_OUTPUT_LIMIT：链接检查结果超出完整返回上限，本次未返回完整结果。");
+      }
+      return content;
     },
   };
 }
