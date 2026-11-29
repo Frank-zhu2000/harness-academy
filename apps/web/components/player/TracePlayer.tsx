@@ -34,11 +34,13 @@ function eventSummary(event: TraceEvent): string {
     case "plan.updated": return `${event.payload.status === "approved" ? "已批准" : event.payload.status === "rejected" ? "已拒绝" : "草稿"} · ${event.payload.items.length} 条计划`;
     case "run.finished": return event.payload.status === "completed" ? "本次运行完成" : `运行状态：${event.payload.status}`;
     case "context.changed": return contextStrategies[event.payload.strategy];
+    case "skill.loaded": return `按需载入 ${event.payload.name} · source=skill`;
+    case "hook.resolved": return `${event.payload.hookId} · ${event.payload.decision === "allow" ? "允许" : "拒绝"} · ${event.payload.reason}`;
     default: return eventNames[event.type];
   }
 }
 
-function eventContent(event: TraceEvent | undefined): string {
+function eventContent(event: TraceEvent | undefined, trace: PublicTrace): string {
   if (!event) return "";
   switch (event.type) {
     case "run.started": return event.payload.input;
@@ -51,6 +53,8 @@ function eventContent(event: TraceEvent | undefined): string {
     case "plan.updated": return `${eventSummary(event)}\n${event.payload.items.map((item, index) => `${index + 1}. ${item}`).join("\n")}`;
     case "run.finished": return event.payload.content;
     case "context.changed": return `${contextStrategies[event.payload.strategy]}\n处理前：${event.payload.beforeSnapshotId}\n处理后：${event.payload.afterSnapshotId}\n下方展示准备阶段的候选工作集。右侧仍是最近一次实际模型请求。`;
+    case "skill.loaded": return `技能：${event.payload.name}\nsource=skill\n消息 ID：${event.payload.messageId}\n\n${trace.snapshots.flatMap(snapshot => snapshot.messages).find(message => message.id === event.payload.messageId && message.source === "skill")?.content ?? "资料快照不可用"}`;
+    case "hook.resolved": return `${event.payload.hookId.startsWith("after-") ? "宿主执行后观察（不代表工具获准或成功）" : "宿主执行前检查"}\n${eventSummary(event)}\n调用 ID：${event.payload.callId}\n是否实际执行，请检查对应工具结果。`;
     default: return eventSummary(event);
   }
 }
@@ -78,7 +82,7 @@ export function TracePlayer({ traceId }: { traceId: string }) {
     return () => { controller.abort(); };
   }, [traceId]);
   if (loaded.kind === "loading") return <p className="player-loading" role="status">正在读取运行记录…</p>;
-  const lessonPath = traceId.startsWith("lesson-04-") ? "/learn/context-engineering/" : traceId.startsWith("lesson-03-") ? "/learn/permissions-planning/" : traceId === "lesson-02-scripted" ? "/learn/tools-events/" : "/learn/minimal-loop/";
+  const lessonPath = traceId.startsWith("lesson-05-") ? "/learn/skills-hooks/" : traceId.startsWith("lesson-04-") ? "/learn/context-engineering/" : traceId.startsWith("lesson-03-") ? "/learn/permissions-planning/" : traceId === "lesson-02-scripted" ? "/learn/tools-events/" : "/learn/minimal-loop/";
   if (loaded.kind === "error") return <div className="player-error" role="alert"><h2>暂时无法播放</h2><p>{loaded.message}</p><Link href={lessonPath}>返回课程 →</Link></div>;
   return <Playback key={loaded.trace.id} trace={loaded.trace} />;
 }
@@ -102,7 +106,7 @@ function Playback({ trace }: { trace: PublicTrace }) {
     <div className="mobile-panel-tabs" role="group" aria-label="回放面板"><button type="button" aria-pressed={mobilePanel === "events"} onClick={() => setMobilePanel("events")}>事件与结果</button><button type="button" aria-pressed={mobilePanel === "context"} onClick={() => setMobilePanel("context")}>请求上下文</button></div>
     <div className="playback-grid" data-mobile-panel={mobilePanel}>
       <section className="events-panel"><div className="panel-heading"><h2>运行时间线</h2><span>{trace.events.length} 个事件</span></div><ol className="event-list">{trace.events.map((event, index) => <li key={event.id} className={`${index === step ? "current" : ""} ${index > step ? "future" : ""}`}><button type="button" onClick={() => jump(index)} aria-current={index === step ? "step" : undefined}><span className={`event-marker ${eventSource(event)}`}>{String(index + 1).padStart(2, "0")}</span><span className="event-description"><strong>{eventNames[event.type]}</strong><span>{eventSummary(event)}</span></span><span className="event-time">{event.atMs} ms</span></button></li>)}</ol>
-        <div className="event-detail"><p className="eyebrow">当前步骤 / {current ? eventNames[current.type] : "运行记录"}</p><h3>{current?.type === "tool.finished" ? "工具实际返回的内容" : "这一步发生了什么"}</h3><pre data-testid="event-content">{eventContent(current)}</pre>
+        <div className="event-detail"><p className="eyebrow">当前步骤 / {current ? eventNames[current.type] : "运行记录"}</p><h3>{current?.type === "tool.finished" ? "工具实际返回的内容" : "这一步发生了什么"}</h3><pre data-testid="event-content">{eventContent(current, trace)}</pre>
         {current?.type === "context.changed" ? <ContextComparison before={trace.snapshots.find(entry => entry.id === current.payload.beforeSnapshotId)} after={trace.snapshots.find(entry => entry.id === current.payload.afterSnapshotId)} /> : null}
         {current?.type === "model.responded" ? <p className="usage-note">输入用量：{current.payload.usage.inputTokens ?? "未知"} · 输出用量：{current.payload.usage.outputTokens ?? "未知"}{current.payload.usage.source === "estimated" ? "（估算）" : ""}</p> : null}
         {current?.anchorId ? <p className="source-location">源码讲解位置：<code>{trace.anchors[current.anchorId]?.path}</code><span>锚点 {current.anchorId} · 开发预览</span></p> : null}</div>

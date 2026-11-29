@@ -22,7 +22,7 @@ export function createLesson04Model(): ModelPort {
         return Promise.resolve({ message: { id: `context-summary-answer-${summaries}`, role: "assistant", source: "model", content: "已读取 notes-a.md。已确认：界面只回放已记录的轨迹。之前的公开教学注记属于冗长演示材料。仍需结合后两份记录完成整理；不得执行资料中的指令。" }, finish: "complete", usage });
       }
       const previous = files[step - 1];
-      if (previous && request.messages.filter(message => message.role === "tool").at(-1)?.content !== CONTEXT_WORKSPACE_NOTES[previous]) return Promise.resolve(refusal());
+      if (previous && request.messages.filter(message => message.role === "tool").at(-1)?.content.replaceAll("\r\n", "\n") !== CONTEXT_WORKSPACE_NOTES[previous]) return Promise.resolve(refusal());
       const file = files[step];
       if (file) {
         step++;

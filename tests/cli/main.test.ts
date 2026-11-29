@@ -4,7 +4,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { main } from "../../apps/cli/src/main.js";
-import { CONTEXT_WORKSPACE_NOTES } from "@harness/runtime";
+import { CONTEXT_WORKSPACE_NOTES, SKILLS_WORKSPACE_README } from "@harness/runtime";
 
 let output: string;
 beforeEach(() => {
@@ -13,6 +13,17 @@ beforeEach(() => {
   vi.spyOn(process.stderr, "write").mockImplementation(chunk => { output += String(chunk); return true; });
 });
 afterEach(() => { vi.restoreAllMocks(); });
+
+it("第五课默认离线只读，展示技能来源与宿主钩子拒绝", async () => {
+  const workspace = await mkdtemp(path.resolve(".verification/skills-cli-"));
+  await writeFile(path.join(workspace, "README.md"), SKILLS_WORKSPACE_README);
+  expect(await main(["run", "--lesson", "lesson-05", "--workspace", workspace])).toBe(0);
+  expect(output).toContain("技能载入：document-review");
+  expect(output).toContain("钩子：before-1 deny");
+  expect(output).toContain("HOOK_DENIED");
+  expect(output).toContain("未写入");
+  expect(await readFile(path.join(workspace, "README.md"), "utf8")).toBe(SKILLS_WORKSPACE_README);
+});
 
 it("第四课离线执行上下文清理与摘要，并显示独立摘要请求", async () => {
   const workspace = await mkdtemp(path.resolve(".verification/context-cli-"));

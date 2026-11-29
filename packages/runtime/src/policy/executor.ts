@@ -5,13 +5,17 @@ import type { ApprovalPort, ToolExecutor, ToolResult, TraceRecorder } from "@har
 import { runRegisteredTool, ToolDeniedError, toolFailure, ToolInputError, type ToolRegistry } from "../tools/registry.js";
 import { approvalDigest, requestApproval } from "./approval.js";
 import { resolveWorkspacePath } from "./workspace.js";
+import { runBeforeHooks, runAfterHooks } from "../extensions/hooks.js";
+import type { BeforeToolHook, AfterToolHook } from "../extensions/hooks.js";
 
-export function createPolicyExecutor(registry: ToolRegistry, options: { workspace: string; approval: ApprovalPort; recorder: TraceRecorder }): ToolExecutor {
+export function createPolicyExecutor(registry: ToolRegistry, options: { workspace: string; approval: ApprovalPort; recorder: TraceRecorder; beforeHooks?: readonly BeforeToolHook[]; afterHooks?: readonly AfterToolHook[] }): ToolExecutor {
   const consumed = new Set<string>();
   const denied = new Set<string>();
-  return {
-    definitions: () => registry.definitions(),
-    async execute(call, scope, signal): Promise<ToolResult> {
+  const resolved = (call: ToolCall, scope: Parameters<ToolExecutor["execute"]>[1]) => (hookId: string, decision: Awaited<ReturnType<BeforeToolHook>>) => {
+    // @anchor hook-result：记录只读钩子的决定或观察告警
+    options.recorder.emit("hook.resolved", { hookId, callId: call.id, ...decision }, { agentId: scope.agentId, parentAgentId: scope.parentAgentId, anchorId: "hook-result" });
+  };
+  const execute: ToolExecutor["execute"] = async (call, scope, signal): Promise<ToolResult> => {
       try {
         if (signal.aborted) throw new Error("CANCELLED");
         const key = `${scope.agentId}:${call.id}`;
@@ -20,6 +24,8 @@ export function createPolicyExecutor(registry: ToolRegistry, options: { workspac
         const tool = registry.get(call.name);
         if (!tool) return { callId: call.id, content: "UNKNOWN_TOOL：本课未登记该工具", isError: true, denied: false };
         const args = tool.parse(structuredClone(call.arguments));
+        const checked = await runBeforeHooks(options.beforeHooks ?? [], { ...call, arguments: structuredClone(args) }, scope, { signal, onResolved: resolved(call, scope) });
+        if (checked.decision === "deny") throw new ToolDeniedError(`HOOK_DENIED：${checked.reason}`);
         if (tool.effect === "read") return runRegisteredTool(call, tool, args, scope, signal);
         if (scope.mode !== "normal" || scope.depth > 0) throw new ToolDeniedError("READONLY：计划、只读模式和子任务不允许写入");
         if (typeof args.path !== "string") throw new ToolInputError("写工具需要工作区相对路径");
@@ -53,6 +59,13 @@ export function createPolicyExecutor(registry: ToolRegistry, options: { workspac
         }
         return runRegisteredTool(boundCall, tool, structuredClone(boundCall.arguments), scope, signal);
       } catch (error) { return toolFailure(call.id, error, signal); }
+  };
+  return {
+    definitions: () => registry.definitions(),
+    async execute(call, scope, signal) {
+      const result = await execute(call, scope, signal);
+      await runAfterHooks(options.afterHooks ?? [], call, result, { signal, onResolved: resolved(call, scope) });
+      return result;
     },
   };
 }

@@ -1,6 +1,32 @@
 import { expect, test } from "@playwright/test";
 import { parseTrace } from "@harness/contracts";
 
+test("第五课展示按需技能与钩子拒绝，资料来源和未执行结果清楚", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Skills 与 Hooks", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "资料与宿主行为的边界", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /查看运行回放/ }).click();
+  await page.reload();
+  await page.getByRole("button", { name: /技能载入.*document-review/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("只读资料，不授予权限");
+  await page.getByRole("button", { name: /请求模型/ }).nth(1).click();
+  await expect(page.locator(".message-stack .source-badge").filter({ hasText: /^技能$/u })).toBeVisible();
+  await page.getByRole("button", { name: /钩子结果.*before-1.*拒绝/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("PRESERVE_README");
+  await page.getByRole("button", { name: /工具结果/ }).last().click();
+  await expect(page.getByTestId("event-content")).toContainText("HOOK_DENIED");
+  await page.screenshot({ path: ".verification/t07-skills-desktop.png", fullPage: true });
+  await page.getByRole("button", { name: /运行结束/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("未写入");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "请求上下文", exact: true }).click();
+  await page.screenshot({ path: ".verification/t07-skills-mobile.png", fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto("./learn/skills-hooks/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("第四课回放保留清理与摘要前后快照，摘要来源可辨认", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "上下文工程", exact: true }).click();

@@ -28,6 +28,16 @@ it("第四课从真实读取到清理和摘要，原始结果与旧快照仍完�
   expect(events.some(event => event.type === "approval.requested")).toBe(false);
 });
 
+it("Git 在 Windows 检出 CRLF 后第四课仍可离线复现", async () => {
+  const root = await mkdtemp(path.resolve(".verification/lesson-04-crlf-"));
+  const workspace = path.join(root, "workspace");
+  const stateDir = path.join(root, "state");
+  await Promise.all([mkdir(workspace), mkdir(stateDir)]);
+  for (const [file, content] of Object.entries(CONTEXT_WORKSPACE_NOTES)) await writeFile(path.join(workspace, file), content.replaceAll("\n", "\r\n"));
+  const runtime = createRuntime({ workspace, stateDir, lessonId: "lesson-04", model: createLesson04Model() });
+  expect((await runtime.run(CONTEXT_WORKSPACE_INPUT, "readonly")).status).toBe("completed");
+});
+
 it("演示资料缺失或变化时不能用固定结尾冒充已完成", async () => {
   const fixture = await mkdtemp(path.resolve(".verification/lesson-04-missing-"));
   const stateDir = path.join(fixture, "state");

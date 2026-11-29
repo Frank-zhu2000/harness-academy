@@ -51,6 +51,8 @@ export interface RunDependencies {
   scope: RunScope;
   signal: AbortSignal;
   maxSteps: number;
+  instructions?: string;
+  afterTool?: (call: Readonly<ToolCall>, result: Readonly<ToolResult>) => readonly Message[];
   prepare?: (messages: readonly Message[]) => Promise<readonly Message[]>;
 }
 export interface RunResult {

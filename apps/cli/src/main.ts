@@ -2,15 +2,15 @@ import { open, mkdtemp, realpath } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createLesson01Model, createLesson02Model, createLesson03Model, createLesson04Model, createLiveModel, createRuntime, HELLO_WORKSPACE_INPUT, CONTEXT_WORKSPACE_INPUT } from "@harness/runtime";
+import { createLesson01Model, createLesson02Model, createLesson03Model, createLesson04Model, createLesson05Model, createLiveModel, createRuntime, HELLO_WORKSPACE_INPUT, CONTEXT_WORKSPACE_INPUT, SKILLS_WORKSPACE_INPUT } from "@harness/runtime";
 import type { ModelPort } from "@harness/core";
 import { createDemoApproval, createTerminalApproval } from "./approval.js";
 
-const HELP = `用法：npm run cli -- run (--lesson lesson-01|lesson-02|lesson-03|lesson-04 | --case hello-workspace) --workspace <演示目录> [--model scripted|live] [--demo-approval allow|deny] [--record <仓库外的新文件>]
+const HELP = `用法：npm run cli -- run (--lesson lesson-01|lesson-02|lesson-03|lesson-04|lesson-05 | --case hello-workspace) --workspace <演示目录> [--model scripted|live] [--demo-approval allow|deny] [--record <仓库外的新文件>]
 默认使用确定性演示；只有显式 --model live 才会读取 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY。
 第三课加入计划确认和逐次写入审批；--demo-approval 仅允许 scripted 第三课/hello 案例显式使用。live 始终使用终端人工确认。
 非交互终端默认拒绝；所有课程均不执行生成程序。\n`;
-type LessonId = "lesson-01" | "lesson-02" | "lesson-03" | "lesson-04";
+type LessonId = "lesson-01" | "lesson-02" | "lesson-03" | "lesson-04" | "lesson-05";
 type Target = { kind: "lesson"; lessonId: LessonId } | { kind: "case"; caseId: "hello-workspace" };
 type Options = { target: Target; workspace: string; mode: "scripted" | "live"; demoApproval: "allow" | "deny" | null; recordPath: string | null };
 
@@ -29,7 +29,7 @@ function parseOptions(argv: readonly string[]): Options | null {
   const mode = values.get("--model") ?? "scripted";
   let target: Target;
   if (caseId === "hello-workspace" && lessonId === undefined) target = { kind: "case", caseId };
-  else if (caseId === undefined && (lessonId === "lesson-01" || lessonId === "lesson-02" || lessonId === "lesson-03" || lessonId === "lesson-04")) target = { kind: "lesson", lessonId };
+  else if (caseId === undefined && (lessonId === "lesson-01" || lessonId === "lesson-02" || lessonId === "lesson-03" || lessonId === "lesson-04" || lessonId === "lesson-05")) target = { kind: "lesson", lessonId };
   else return null;
   if (!workspace || (mode !== "scripted" && mode !== "live")) return null;
   const demoApproval = values.get("--demo-approval") ?? null;
@@ -53,7 +53,7 @@ async function privateRecordPath(filename: string, workspace: string): Promise<s
 }
 
 function selectModel(lessonId: LessonId, mode: Options["mode"]): { model: ModelPort; label: string } | null {
-  if (mode === "scripted") return { model: lessonId === "lesson-01" ? createLesson01Model() : lessonId === "lesson-02" ? createLesson02Model() : lessonId === "lesson-03" ? createLesson03Model() : createLesson04Model(), label: "固定脚本模型" };
+  if (mode === "scripted") return { model: lessonId === "lesson-01" ? createLesson01Model() : lessonId === "lesson-02" ? createLesson02Model() : lessonId === "lesson-03" ? createLesson03Model() : lessonId === "lesson-04" ? createLesson04Model() : createLesson05Model(), label: "固定脚本模型" };
   const baseURL = process.env.MODEL_BASE_URL;
   const model = process.env.MODEL_ID;
   const apiKey = process.env.MODEL_API_KEY;
@@ -84,12 +84,14 @@ export async function main(argv: readonly string[], terminal?: Parameters<typeof
     if (options.demoApproval !== null) process.stdout.write(`演示审批：计划允许，文件写入 ${options.demoApproval}；仅用于本次 scripted 演示。\n`);
     const input = lessonId === "lesson-01"
       ? "读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。"
-      : lessonId === "lesson-02" ? "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。" : lessonId === "lesson-03" ? HELLO_WORKSPACE_INPUT : CONTEXT_WORKSPACE_INPUT;
+      : lessonId === "lesson-02" ? "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。" : lessonId === "lesson-03" ? HELLO_WORKSPACE_INPUT : lessonId === "lesson-04" ? CONTEXT_WORKSPACE_INPUT : SKILLS_WORKSPACE_INPUT;
     const result = await runtime.run(input, lessonId === "lesson-03" ? "plan" : "readonly");
     const recording = runtime.recording();
     for (const event of recording.events) {
       if (event.type === "model.requested") process.stdout.write(`模型请求：${event.payload.purpose}\n`);
       if (event.type === "context.changed") process.stdout.write(`上下文变化：${event.payload.strategy}；${event.payload.beforeSnapshotId} → ${event.payload.afterSnapshotId}\n`);
+      if (event.type === "skill.loaded") process.stdout.write(`技能载入：${event.payload.name}；source=skill；${event.payload.messageId}\n`);
+      if (event.type === "hook.resolved") process.stdout.write(`钩子：${event.payload.hookId} ${event.payload.decision}；${event.payload.reason}\n`);
       if (event.type === "tool.requested") process.stdout.write(`工具：${event.payload.call.name} ${JSON.stringify(event.payload.call.arguments)}\n`);
       if (event.type === "tool.finished") process.stdout.write(`工具结果${event.payload.isError ? "（错误）" : ""}：\n${event.payload.content}\n`);
     }

@@ -8,6 +8,8 @@ const EnvelopeSchema = z.object({
   parentAgentId: IdSchema.nullable(), atMs: z.number().int().nonnegative(), anchorId: IdSchema.nullable(),
 }).strict();
 
+export const HookDecisionSchema = z.object({ decision: z.enum(["allow", "deny"]), reason: z.string().max(1000) }).strict();
+
 export const TraceEventSchema = z.discriminatedUnion("type", [
   EnvelopeSchema.extend({ type: z.literal("run.started"), payload: z.object({ input: z.string(), mode: RunModeSchema }).strict() }),
   EnvelopeSchema.extend({ type: z.literal("model.requested"), payload: z.object({ requestId: IdSchema, snapshotId: IdSchema, purpose: z.enum(["task", "summary"]) }).strict() }),

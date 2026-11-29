@@ -199,6 +199,78 @@
         "lesson-04-scripted"
       ],
       "diffPath": "academy/diffs/lesson-04.diff"
+    },
+    {
+      "id": "lesson-05",
+      "slug": "skills-hooks",
+      "title": "Skills 与 Hooks",
+      "description": "按需载入只读技能，检查宿主钩子的拒绝、冻结副本与真实工具结果。",
+      "order": 5,
+      "prerequisites": [
+        "lesson-04"
+      ],
+      "articlePath": "content/lessons/05-skills-hooks.mdx",
+      "codeRef": {
+        "kind": "draft",
+        "files": [
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "cf74d5f09aba2af6f2e903f3fb1ec42e0eece3b6fb6a62d046eedc2a0f70ec98"
+          },
+          {
+            "path": "packages/core/src/ports.ts",
+            "sha256": "62d96ba4e17dad8cf52ddad099668811b7ed5faedd70b9352be35c0829607277"
+          },
+          {
+            "path": "packages/core/src/context.ts",
+            "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
+          },
+          {
+            "path": "packages/runtime/src/extensions/skills.ts",
+            "sha256": "14574b4fbcc81f38ab572719793499b0d78c092bd337d2cf6c0788aad3b87236"
+          },
+          {
+            "path": "packages/runtime/src/extensions/hooks.ts",
+            "sha256": "36e060224c03e0599870356d20487443ec791029b2c8588f1b844efdf1b1cea5"
+          },
+          {
+            "path": "packages/runtime/src/extensions/context.ts",
+            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
+          },
+          {
+            "path": "packages/runtime/src/runtime.ts",
+            "sha256": "df73c83c23aa761989fbc7ed0e6076070a92b48a60eafda28b4708111950620f"
+          },
+          {
+            "path": "packages/runtime/src/policy/executor.ts",
+            "sha256": "87317ba54b478e78edaa5aa2a501560da94e4108fff7123e77561215c58f3869"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+          },
+          {
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+          },
+          {
+            "path": "packages/runtime/src/models/lesson-05.ts",
+            "sha256": "5db7f5c2e2b41b69622b72e8deb192079ee3fd6c78dfa5ab1ff0e81583e4e26b"
+          },
+          {
+            "path": "content/skills/document-review.md",
+            "sha256": "2b63354a74ad017ddd417f6727545575292e18efb6714753eb29b97e76512f25"
+          }
+        ]
+      },
+      "traceIds": [
+        "lesson-05-scripted"
+      ],
+      "diffPath": "academy/diffs/lesson-05.diff"
     }
   ],
   "cases": []

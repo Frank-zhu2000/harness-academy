@@ -10,6 +10,10 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
     { id: `${scope.agentId}-system`, role: "system", source: "instruction", content: "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。" },
     { id: `${scope.agentId}-user`, role: "user", source: "user", content: input },
   ];
+  if (deps.instructions) {
+    const system = messages[0];
+    if (system) system.content += `\n\n${deps.instructions}`;
+  }
   const history = structuredClone(messages);
   const callIds = new Set<string>();
   const messageIds = new Set(messages.map(message => message.id));
@@ -68,6 +72,7 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
     if (response.finish === "limit") return finish("step-limit", message.data.content, "MODEL_LIMIT");
     if (response.finish === "complete") return finish("completed", message.data.content, null);
 
+    const injections: Message[] = [];
     for (const call of calls) {
       if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
       // @anchor tool-execute：执行受控工具
@@ -86,7 +91,19 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
       history.push(structuredClone(toolMessage));
       messageIds.add(id);
       if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
+      try {
+        for (const injected of deps.afterTool?.(structuredClone(call), structuredClone(result)) ?? []) {
+          const parsed = MessageSchema.safeParse(injected);
+          if (!parsed.success || parsed.data.role !== "user" || !["skill", "memory"].includes(parsed.data.source)
+            || parsed.data.toolCalls !== undefined || messageIds.has(parsed.data.id)) throw new Error("INVALID_INJECTION");
+          messageIds.add(parsed.data.id);
+          injections.push(structuredClone(parsed.data));
+        }
+      } catch { return finish("failed", "宿主资料注入不符合契约", "EXTENSION_ERROR"); }
     }
+    // @anchor message-inject：全部工具结果配对后，再注入带来源的宿主资料
+    messages.push(...structuredClone(injections));
+    history.push(...structuredClone(injections));
   }
   return signal.aborted ? finish("cancelled", "任务已取消", "CANCELLED") : finish("step-limit", "达到单 Agent 轮数上限", "STEP_LIMIT");
 }

@@ -656,9 +656,9 @@ Run: `npm test -- tests/core/context.test.ts`。本例旧消息明显超过 2,50
 - [x] **步骤 2：实现三层处理。** 先限制单条工具结果，再在 18,000 字符后清理最近两轮以外的旧结果，24,000 字符后对旧完整轮次摘要；保留 system、skill 来源和最近两轮完整消息组。`measureCharacters` 将工具定义也计入预算。
 - [x] **步骤 3：处理不可压缩情况。** 无旧轮次可摘要或保留部分仍超限时返回 `CONTEXT_LIMIT`，只做一次摘要，不循环烧模型。生产默认 `keepTurns:2`，测试可用 1。
 - [x] **步骤 4：把摘要作为有预算的模型请求。** 共享 T02 的 budget 和取消信号，记录 `purpose:"summary"`。before/after 各存不可变快照，`context.changed` 指向它们；真实模型请求快照不被回写。
-- [ ] **步骤 5：加入大工具输出、摘要失败、取消、工具配对和技能保留测试。** 更新第四课，运行核心与 CLI 回归，授权后记录 `course-v1-04`。
+- [x] **步骤 5：加入大工具输出、摘要失败、取消、工具配对和技能保留测试。** 更新第四课，运行核心与 CLI 回归，授权后记录 `course-v1-04`。
 
-  实现与验证已于 2026-11-29 完成：219 项测试、typecheck、lint、静态导出、实际只读 CLI 与 7 项浏览器回归通过；第四课新增 20 事件、9 快照的确定性轨迹。完整证据见 [T06 验证记录](../../verification/2026-11-29-t06.md)。用户随后已授权本地提交、`course-v1-04` 和同步私人仓库；核对保存结果后再勾选并进入 T07。
+  实现与验证已于 2026-11-29 完成：219 项测试、typecheck、lint、静态导出、实际只读 CLI 与 7 项浏览器回归通过。T06 已按授权保存为 `6c3802d` / `course-v1-04`，main 与课程标签已同步私人仓库并核对远端 SHA。完整证据见 [T06 验证记录](../../verification/2026-11-29-t06.md)。随后开始 T07。
 
 **完成条件：** 能解释历史与请求的区别；char 预算不伪装为 token 数字。
 
@@ -676,7 +676,7 @@ Run: `npm test -- tests/core/context.test.ts`。本例旧消息明显超过 2,50
 - `AfterToolHook = (call: ToolCall, result: Readonly<ToolResult>) => Promise<void>`。
 - `runBeforeHooks(hooks: readonly BeforeToolHook[], call: ToolCall, scope: RunScope): Promise<{decision:"allow"|"deny";reason:string}>`。
 
-- [ ] **步骤 1：先测试任一钩子拒绝时停止，不让后续 allow 覆盖 deny。**
+- [x] **步骤 1：先测试任一钩子拒绝时停止，不让后续 allow 覆盖 deny。**
 
 ```typescript
 import { expect, it, vi } from "vitest";
@@ -696,10 +696,12 @@ it("拒绝优先，后续钩子不能重新放行", async () => {
 
 Run: `npm test -- tests/runtime/extensions.test.ts`。
 
-- [ ] **步骤 2：实现只读技能加载。** 启动只列技能名和摘要，`load_skill` 读取正文后以 `source:"skill"` 写入消息；未知名称、相对越界、超大技能均拒绝。不从 Markdown 启动命令或动态 import。
-- [ ] **步骤 3：接入类型化钩子。** 将调用与 scope 的只读副本传给 hook；hook 超时或异常保守拒绝。after hook 失败只记录告警，不能声称已完成工具没执行，也不能重放写入。
-- [ ] **步骤 4：验证钩子不能改已批准参数或扩大计划权限。** 给输入深度冻结，测试尝试修改参数时工具不以被修改内容执行；所有行为通过受控执行器。
+- [x] **步骤 2：实现只读技能加载。** 启动只列技能名和摘要，`load_skill` 读取正文后以 `source:"skill"` 写入消息；未知名称、相对越界、超大技能均拒绝。不从 Markdown 启动命令或动态 import。
+- [x] **步骤 3：接入类型化钩子。** 将调用与 scope 的只读副本传给 hook；hook 超时或异常保守拒绝。after hook 失败只记录告警，不能声称已完成工具没执行，也不能重放写入。
+- [x] **步骤 4：验证钩子不能改已批准参数或扩大计划权限。** 给输入深度冻结，测试尝试修改参数时工具不以被修改内容执行；所有行为通过受控执行器。
 - [ ] **步骤 5：完成第五课与短演示、回归前四课。** 展示“资料注入”和“宿主钩子”的区别，授权后记录 `course-v1-05`。
+
+  实现与验证已于 2026-11-29 完成：238 项测试、typecheck、lint、前五课静态构建、实际只读 CLI 与 8 项浏览器用例通过；第五课录制 23 个事件和 5 份快照。见 [T07 验证记录](../../verification/2026-11-29-t07.md)。步骤保留未勾选，因为 T07 本地提交与 `course-v1-05` 仍待确认；未开始 T08。
 
 **完成条件：** 扩展透明可解释，权限仍在宿主代码里生效。
 
