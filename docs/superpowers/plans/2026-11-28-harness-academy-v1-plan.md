@@ -498,9 +498,9 @@ test("第一课可以打开并单步回放", async ({ page }) => {
 });
 ```
 
-- [ ] **步骤 6：检查第一课源码、文章、CLI、draft 轨迹并展示摘要。** 授权后保存 `course-v1-01`；未授权就停在这里，不开始第二课。标签保存可运行代码，最终固定 SHA 的网站包由 T09 生成。
+- [x] **步骤 6：检查第一课源码、文章、CLI、draft 轨迹并展示摘要。** 用户已授权并保存 `course-v1-01 → 4922e79`。标签保存可运行代码，最终固定 SHA 的网站包由 T09 生成。
 
-**执行记录（2026-11-28）：** T03 的静态网站构建、第一课真实 scripted 轨迹、播放器和本地浏览器验收完成；根目录 157 项测试、typecheck、lint 通过，静态页面与动态 RSC 分段资源返回 200。Playwright worker 在当前 Windows 沙箱中因 `spawn EPERM` 无法启动，已用同一静态构建的浏览器逐项验收替代，详见 [T03 验证记录](../../verification/2026-11-28-t03.md)。课程提交与 `course-v1-01` 标签仍等待用户授权。
+**执行记录（2026-11-28）：** T03 的静态网站构建、第一课真实 scripted 轨迹、播放器和本地浏览器验收完成；根目录 157 项测试、typecheck、lint 通过，静态页面与动态 RSC 分段资源返回 200。最初 Playwright worker 受 Windows 沙箱进程权限限制，使用同一静态构建的浏览器逐项验收，详见 [T03 验证记录](../../verification/2026-11-28-t03.md)。后续在受控权限下已跑通第一课 Playwright 回归；用户已授权保存本地 `course-v1-01`。
 
 **完成条件：** 第一课已经是一条真实可验收纵向链路，不是只有视觉壳。
 
@@ -567,9 +567,9 @@ expect(recorder.read().snapshots[0]?.messages[0]?.content).toBe("原文");
 - `ApprovalPort = {decide(request: ApprovalRequest, signal: AbortSignal): Promise<{decision:"allow"|"deny"; reason:string}>}`。
 - `createPolicyExecutor(registry, options): ToolExecutor`，options 为 `{workspace:string; approval:ApprovalPort; recorder:TraceRecorder}`，registry 使用 T04 输出类型。
 - `approvalDigest(call: ToolCall, scope: RunScope, workspace: string): string`，深度排序 JSON 键后计算 SHA-256。
-- `createPlanningTools(scope: RunScope, approval: ApprovalPort, recorder: TraceRecorder): RuntimeTool[]`，提供 `update_plan` 与 `submit_plan`。
+- `createPlanningTools(scope: RunScope, approval: ApprovalPort, recorder: TraceRecorder, workspace: string): RuntimeTool[]`，提供 `update_plan` 与 `submit_plan`。实施时补充工作区参数，将计划审批同样绑定真实工作区；`RuntimeTool.run` 增加第四个 `Readonly<ToolCall>` 参数，使计划审批关联真实调用 ID，既有三参数 handler 仍可使用。
 
-- [ ] **步骤 1：先测试计划模式禁止写入，审批也不能越过。**
+- [x] **步骤 1：先测试计划模式禁止写入，审批也不能越过。**
 
 ```typescript
 import { expect, it, vi } from "vitest";
@@ -599,11 +599,13 @@ it("计划模式不执行写文件且不询问放行", async () => {
 
 Run: `npm test -- tests/runtime/permissions.test.ts`，确认预期行为失败后再接写工具。
 
-- [ ] **步骤 2：实现策略顺序。** 输入校验 → 工作区与只读硬限制 → 受控 before hook（T07 接入）→ 需要时审批 → 再检查绑定摘要及路径 → 执行 → 记录结果。审批记录不能被第二个调用 ID 或变更后的参数使用。拒绝缓存另按“不含 callId 的工具名、规范化参数、模式、工作区”指纹记录，防止模型换调用 ID 自动重试；新的用户任务才重置缓存。
-- [ ] **步骤 3：实现计划工具与写入。** 计划审批展示完整条目；批准后 scope.mode 改为 normal，但写文件仍询问。拒绝计划保留 plan 模式。写入前展示相对路径和内容，不以模型自述代替真实参数。
-- [ ] **步骤 4：扩展拒绝与路径测试。** 覆盖 `../`、绝对路径、符号链接/Windows junction、写入父路径越界、读写文件大小上限、审批超时、非交互拒绝、取消与同调用重放。临时测试目录保留并输出位置，不自动删除。
-- [ ] **步骤 5：CLI 接入终端确认。** 非 TTY 不读 stdin，默认 deny；允许 scripted 案例提供显式测试审批 Adapter，真实模型运行不能偷偷复用它。
-- [ ] **步骤 6：完成第三课、hello 案例确定性流程与 `--case hello-workspace` CLI 路径。** 案例输入、脚本响应、明确允许的演示审批和固定期望都保存进本课版本；`--model live` 使用交互审批而非脚本审批。运行测试并展示摘要，授权后记录 `course-v1-03`。
+- [x] **步骤 2：实现策略顺序。** 输入校验 → 工作区与只读硬限制 → 受控 before hook（T07 接入）→ 需要时审批 → 再检查绑定摘要及路径 → 执行 → 记录结果。审批记录不能被第二个调用 ID 或变更后的参数使用。拒绝缓存另按“不含 callId 的工具名、规范化参数、模式、工作区”指纹记录，防止模型换调用 ID 自动重试；新的用户任务才重置缓存。
+- [x] **步骤 3：实现计划工具与写入。** 计划审批展示完整条目；批准后 scope.mode 改为 normal，但写文件仍询问。拒绝计划保留 plan 模式。写入前展示相对路径和内容，不以模型自述代替真实参数。
+- [x] **步骤 4：扩展拒绝与路径测试。** 覆盖 `../`、绝对路径、符号链接/Windows junction、写入父路径越界、读写文件大小上限、审批超时、非交互拒绝、取消与同调用重放。临时测试目录保留并输出位置，不自动删除。
+- [x] **步骤 5：CLI 接入终端确认。** 非 TTY 不读 stdin，默认 deny；允许 scripted 案例提供显式测试审批 Adapter，真实模型运行不能偷偷复用它。
+- [x] **步骤 6：完成第三课、hello 案例确定性流程与 `--case hello-workspace` CLI 路径。** 实现、文章、成功/拒绝回放及验证已完成；用户于 2026-11-29 明确授权本地提交和 `course-v1-03` 标签。案例输入、脚本响应、演示审批和固定预期已具备，`--model live` 使用交互审批而非脚本审批；保存并核对里程碑后继续 T06，不推送。
+
+**执行记录（2026-11-28）：** 全量 191 项测试、typecheck、lint、最终 Next 静态构建和 6 项 Playwright 用例通过。真实 CLI 允许分支写入并读回固定文件、退出 0；拒绝分支退出 1 且未创建 `hello.ts`。公开轨迹记录了 30 个成功事件和 26 个拒绝事件，仍为 scripted / draft 来源。修复了 Windows 追加句柄无法截断、审批取消后事件顺序及工具拒绝标记、修改需求后固定脚本错误完成等问题，并由测试覆盖。没有调用真实模型、推送或发布，预览服务已停止。详见 [T05 验证记录](../../verification/2026-11-28-t05.md)。
 
 **完成条件：** 计划与具体工具审批清楚分开，拒绝不会产生写入或自动同操作重试。
 

@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import FirstLesson from "../../../../../content/lessons/01-minimal-loop.mdx";
 import SecondLesson from "../../../../../content/lessons/02-tools-events.mdx";
+import ThirdLesson from "../../../../../content/lessons/03-permissions-planning.mdx";
 import { loadCurriculum, loadLesson } from "../../../lib/content.js";
 
-const articleBySlug: Record<string, typeof FirstLesson> = { "minimal-loop": FirstLesson, "tools-events": SecondLesson };
+const articleBySlug: Record<string, typeof FirstLesson> = { "minimal-loop": FirstLesson, "tools-events": SecondLesson, "permissions-planning": ThirdLesson };
 const sectionsBySlug: Record<string, Array<[string, string]>> = {
   "minimal-loop": [["goals", "你将学到"], ["loop", "循环如何工作"], ["context", "检查请求上下文"], ["practice", "本地复现"], ["exercise", "练习与自检"]],
   "tools-events": [["goals", "你将学到"], ["registry", "注册表是唯一入口"], ["events", "调用、结果与稳定事件"], ["context", "检查一条真实记录"], ["practice", "本地复现"], ["exercise", "练习与自检"]],
+  "permissions-planning": [["goals", "你将学到"], ["planning", "计划与写入分别确认"], ["approval", "受控执行器"], ["replay", "成功与拒绝回放"], ["practice", "本地复现"], ["limits", "失败与边界"], ["exercise", "练习与答案要点"]],
 };
 
 export const dynamicParams = false;
@@ -28,9 +30,10 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   if (!traceId) notFound();
   const sections = sectionsBySlug[slug] ?? [];
   return <div className="page-shell lesson-layout"><aside className="lesson-sidebar"><Link className="back-link" href="/">← 学习路径</Link><p className="eyebrow">第{lesson.order}课 / {String(lesson.order).padStart(2, "0")}</p><strong>{lesson.title}</strong><nav aria-label="本课目录">{sections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav><div className="sidebar-note">需要基础<br />TypeScript · Promise<br />JSON · 函数调用</div></aside>
-    <article className="lesson-article"><p className="eyebrow">{String(lesson.order).padStart(2, "0")} / {lesson.slug}</p><h1>{lesson.title}</h1><p className="article-lead">{lesson.description}</p><div className="article-meta"><span>阅读与实践约 20 分钟</span><span>第{lesson.order}课 · 只读工具</span><span>开发预览</span></div>
+    <article className="lesson-article"><p className="eyebrow">{String(lesson.order).padStart(2, "0")} / {lesson.slug}</p><h1>{lesson.title}</h1><p className="article-lead">{lesson.description}</p><div className="article-meta"><span>阅读与实践约 20 分钟</span><span>第{lesson.order}课 · {lesson.order >= 3 ? "受控写入" : "只读工具"}</span><span>开发预览</span></div>
     <Link href={`/playground/${traceId}/`} className="replay-callout"><span><strong>把一次运行展开来看</strong><small>从模型请求，到工具结果，再回到下一轮。</small></span><span>查看运行回放 ↗</span></Link>
     <div className="prose"><Article /></div>
-    <div className="lesson-end"><span className="eyebrow">本课能力边界</span><p>{lesson.order === 1 ? "你已经接上读取工具与终止条件。下一课将把工具注册和参数校验集中管理，再继续加入权限与计划。" : "你已经把工具接入统一注册与事件记录。下一课将把写入副作用交给权限与计划。"}</p><Link className="button secondary" href={`/playground/${traceId}/`}>检查本课运行记录 →</Link></div>
+    {lesson.traceIds.includes("lesson-03-denied") ? <Link className="button secondary" href="/playground/lesson-03-denied/">检查写入被拒绝的回放</Link> : null}
+    <div className="lesson-end"><span className="eyebrow">本课能力边界</span><p>{lesson.order === 1 ? "你已经接上读取工具与终止条件。下一课将把工具注册和参数校验集中管理，再继续加入权限与计划。" : lesson.order === 2 ? "你已经把工具接入统一注册与事件记录。下一课将把写入副作用交给权限与计划。" : "你已经把计划和具体写入分开审批。下一课会管理逐渐增长的上下文，并保留每次请求的独立快照。"}</p><Link className="button secondary" href={`/playground/${traceId}/`}>检查本课运行记录 →</Link></div>
     </article></div>;
 }

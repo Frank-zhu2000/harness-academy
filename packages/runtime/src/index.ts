@@ -1,5 +1,8 @@
 export { createRecorder } from "./trace/recorder.js";
 export { resolveWorkspacePath } from "./policy/workspace.js";
+export { approvalDigest, denyApproval } from "./policy/approval.js";
+export { createPolicyExecutor } from "./policy/executor.js";
+export { createPlanningTools } from "./extensions/planning.js";
 export { createFileRuntimeTools, createFileTools } from "./tools/files.js";
 export { createRegistryExecutor, createToolRegistry, MAX_TOOL_OUTPUT_BYTES, ToolInputError, truncateToolOutput } from "./tools/registry.js";
 export type { RuntimeTool, ToolRegistry } from "./tools/registry.js";
@@ -10,3 +13,4 @@ export { createRuntime } from "./runtime.js";
 export type { Runtime, RuntimeOptions } from "./runtime.js";
 export { createLesson01Model } from "./models/lesson-01.js";
 export { createLesson02Model } from "./models/lesson-02.js";
+export { createLesson03Model, HELLO_WORKSPACE_CODE, HELLO_WORKSPACE_INPUT } from "./models/lesson-03.js";

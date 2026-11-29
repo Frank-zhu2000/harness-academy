@@ -15,6 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "cli": "tsx apps/cli/src/main.ts",
     "capture:lesson-02": "tsx scripts/capture-scripted-trace.ts",
+    "capture:lesson-03": "tsx scripts/capture-lesson-03.ts",
     "build:web": "npm run build --workspace @harness/web",
     "test:e2e": "playwright test"
   },

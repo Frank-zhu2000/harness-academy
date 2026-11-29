@@ -1,7 +1,7 @@
 # Harness Academy
 
-> 状态：T01 已保存为 `course-v1-base`（`5bf5a03`）；T02 已通过 134 项测试及离线 CLI 验证，T03 正在实施。
-> 更新：2026-11-28；由当前 Codex 单执行者实施，未启动子 Agent 或其他模型。
+> 状态：基础版本、第一课和第二课已保存为本地课程里程碑；T05 第三课实现与验证完成，已获本地提交和 `course-v1-03` 保存授权，保存后继续 T06。
+> 更新：2026-11-29；由当前 Codex 单执行者实施，未启动子 Agent 或其他模型。
 
 ## 项目定位
 
@@ -17,6 +17,8 @@
 | [第一版设计](docs/superpowers/specs/2026-11-28-harness-academy-v1-design.md) | 范围、六课、案例、架构、数据真实性、安全与验收 |
 | [实施计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md) | 14 个顺序任务、文件、Interface、测试与授权门槛 |
 | [T01 验证记录](docs/verification/2026-11-28-t01.md) | 依赖版本、失败与修复、干净安装、80 项测试和待确认的 Git 检查点 |
+| [T04 验证记录](docs/verification/2026-11-28-t04.md) | 工具注册表、第二课轨迹与静态页面验证 |
+| [T05 验证记录](docs/verification/2026-11-28-t05.md) | 计划与单次写入审批、hello 案例、191 项测试与浏览器回归 |
 | [可见会话归档](docs/handoff/2026-11-28-session-conversation.md) | 从本地会话日志导出的用户与助手发言，不含内部推理或工具日志 |
 
 ## 本地开发
@@ -31,7 +33,17 @@ npm test
 npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --model scripted
 ```
 
-当前可以验证模型消息、工具参数、15 种事件、轨迹因果关系与课程清单，并运行第一课只读循环。CLI 默认确定性演示，无需 API Key；只有显式 `--model live` 才读取 `MODEL_BASE_URL`、`MODEL_ID`、`MODEL_API_KEY`，真实模型调用仍需先确认。静态网站与第一课回放正在 T03 实现；尚未发布课程站。
+当前可运行前三课：前两课只读，第三课从计划模式开始，分别确认完整计划和具体文件写入。静态网站已有三课文章、四条确定性回放（第三课含成功和拒绝分支）。完整第一版的其他课程、固定版本内容包和真实模型案例仍按计划推进，尚未公开发布课程站。
+
+第三课请使用新的专用演示目录，只复制 `examples/hello-workspace/request.md`；详细步骤见 [hello 案例说明](examples/hello-workspace/README.md)。运行命令：
+
+```bash
+npm run cli -- run --case hello-workspace --workspace <新的演示目录> --model scripted --demo-approval allow
+```
+
+`--demo-approval allow` 明确允许本次确定性演示的计划与写入；`deny` 允许计划但拒绝写入。去掉该参数使用终端人工确认，非交互终端默认拒绝。所有模式都不执行生成的程序，成功结论仅为读回文件内容符合预期。
+
+CLI 默认确定性演示，无需 API Key；只有显式 `--model live` 才读取 `MODEL_BASE_URL`、`MODEL_ID`、`MODEL_API_KEY`，真实模型调用仍需先确认。live 禁止使用 `--demo-approval`，只使用终端人工确认。
 
 需要保留私有原始录制时，在 CLI 命令后加 `--record <仓库和工作区之外的新文件>`；父目录必须已存在，文件不能覆盖，公开使用前仍需脱敏和审阅。测试及验证见 [T02 验证记录](docs/verification/2026-11-28-t02.md)。
 
@@ -59,6 +71,6 @@ npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --m
 
 - `scripted`：固定模型响应，但真实执行教学循环、工具、审批和记录；界面标明“确定性演示”。
 - `live`：用户授权后的真实模型运行录制，记录模型、时间与代码版本；不能保证重跑逐字相同。
-- 计划中的静态资源与源码包尚未生成；文档测试样例不是已经通过的软件测试。
+- 前三课已有经过验证的静态页面与 scripted 轨迹；固定 SHA 的源码片段包、课程 Diff 和 release 内容验收仍待后续任务，文档测试样例不替代实际验证。
 
 首版不做在线执行、浏览器 API Key、账号数据库、任意 shell 或生产级隔离平台。

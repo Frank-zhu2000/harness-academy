@@ -1,0 +1,69 @@
+<h2 id="goals">你将学到</h2>
+
+前两课完成了只读循环与工具边界。这一课第一次允许真实的文件副作用：新增 `write_file`、计划工具和宿主审批。模型只能提出请求；运行时检查模式、路径和本次批准后，才会写入。
+
+完成后，你应该能回答：批准计划与批准某个文件内容有什么不同？为什么拒绝后换一个调用 ID 仍不能重试？为什么模式限制必须写在宿主程序里？
+
+本课的 `hello-workspace` 案例读取 `request.md`，生成导出 `greet(name: string): string` 的 `hello.ts`，最后读回核对文本。整个过程不执行生成程序，因此最后只声明“文件内容符合要求”。
+
+<h2 id="planning">批准计划之后，写入仍要确认</h2>
+
+第三课从 `plan` 模式开始。`update_plan` 保存完整条目，`submit_plan` 展示给用户。计划被拒绝时，模式保持 `plan`；计划被批准后，模式才回到 `normal`。
+
+| 当前模式 | 读取文件 | 提交计划以恢复 normal | 写文件 |
+| --- | --- | --- | --- |
+| plan | 允许 | 需要完整计划和确认 | 硬性拒绝，不弹写入审批 |
+| readonly | 允许 | 拒绝 | 硬性拒绝，不弹写入审批 |
+| normal | 允许 | 新计划会重新进入 plan | 每次写入分别确认 |
+
+可以把它理解成装修：同意施工方案以后，具体要更换哪一扇门、使用哪一种材料，仍要看清这一次的内容。计划批准不会生成一张可复用的文件写入通行证。
+
+<h2 id="approval">受控执行器如何执行一次写入</h2>
+
+运行时按固定顺序处理：参数解析 → 工作区真实路径检查 → 只读和子任务限制 → 单次审批 → 再检查绑定摘要及路径 → 写入 → 结果回填。
+
+审批界面展示规范化后的相对路径、完整内容和本次摘要。摘要计算覆盖调用 ID、深度排序后的 JSON 参数、模式、Agent 与真实工作区。等待确认时，如果原参数、模式或路径变化，旧的允许就会失效。
+
+同一调用不能重放。拒绝缓存还会忽略调用 ID，仅按规范化后的同一操作识别自动重试，所以把 `write-hello` 改成 `write-again` 不会再弹同一次确认。用户发起一个新任务时，才使用新的运行时和拒绝缓存。
+
+源码讲解位置位于 `packages/runtime/src/policy/executor.ts` 的 `policy-approval`、`extensions/planning.ts` 的 `plan-submit` 与 `tools/files.ts` 的 `write-file`。这些是语义锚点，不是调试器逐行单步。
+
+<h2 id="replay">检查成功与拒绝两条真实轨迹</h2>
+
+成功回放里有两条 `approval.requested`：第一条确认完整计划，第二条确认 `hello.ts` 的实际内容。两条都批准后才有写入结果，随后模型请求 `read_file` 读回核对。
+
+拒绝回放中，计划批准、写入拒绝，`tool.finished` 带有原调用 ID、`denied: true` 和错误结果。模型随后说明任务尚未完成并停止，不通过改名调用重试。
+
+两份数据都来自脚本模型经真实内核、真实文件工具和明确的演示审批适配器运行。网页不提供在线批准按钮，也不会根据你浏览的步骤触发文件操作。顶部入口打开成功回放，正文末尾还可进入拒绝回放。
+
+<h2 id="practice">本地复现</h2>
+
+先准备一个新的演示目录，只复制仓库内 `examples/hello-workspace/request.md`。以下是 PowerShell 示例；目录使用随机名称，每次运行保留独立结果：
+
+```powershell
+$demo = Join-Path ([IO.Path]::GetTempPath()) ("academy-hello-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $demo
+Copy-Item ./examples/hello-workspace/request.md (Join-Path $demo "request.md")
+npm run cli -- run --case hello-workspace --workspace $demo --model scripted --demo-approval allow
+Get-Content (Join-Path $demo "hello.ts")
+```
+
+`--demo-approval allow` 是明确选择的确定性演示：计划允许、具体写入允许。用新的演示目录将最后的 `allow` 改为 `deny`，就能观察计划通过但写入被拒绝的分支；目录里应没有 `hello.ts`。
+
+去掉 `--demo-approval` 后，CLI 使用终端人工确认。交互终端要分别输入两次 `yes`；非交互终端默认拒绝，不读 stdin。`--model live` 禁止使用演示审批，只能使用人工确认；真实模型运行需要自行配置并另获调用授权，本课复现不需要它。
+
+<h2 id="limits">失败与边界</h2>
+
+- `../`、绝对路径、越界符号链接与 Windows junction 会被拒绝；审批期间出现的新目录链接也会重新检查。
+- 读取和写入文本都有 256 KiB 输入上限；工具结果最多保留 16 KiB，并标明截断。
+- 确认等待最多 60 秒，取消、超时、输入结束或确认入口异常都按拒绝处理，迟到的允许不能写入。
+- 这是教学宿主的目录策略，不是操作系统级隔离；它不能防御所有恶意本地进程或文件系统竞态。
+- 固定脚本只演示附带的需求；更改需求后不能把固定输出当成通用代码生成能力。
+
+<h2 id="exercise">练习与答案要点</h2>
+
+先拒绝计划，再观察是否还出现文件写入审批。随后直接在 `readonly` 模式尝试提交计划，检查是否能恢复 `normal`。最后把同一个被拒绝写入换一个调用 ID，检查是否再次询问。
+
+答案要点：拒绝计划保留 `plan`，写入会先被只读硬限制拒绝；`readonly` 不能通过计划工具提升权限；拒绝缓存不含调用 ID，因此相同操作不会自动再次询问。只有新的用户任务会建立新的缓存。
+
+本课之后，Agent 已能在明确边界内产生文件副作用。下一课转向上下文工程：历史消息可以增长，但每一次实际模型请求都需要独立、不可变的快照。

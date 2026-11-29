@@ -1,0 +1,1322 @@
+{
+  "schemaVersion": "1",
+  "id": "lesson-03-denied",
+  "lessonId": "lesson-03",
+  "title": "计划通过，写入被拒绝",
+  "capture": {
+    "mode": "scripted",
+    "recordedAt": "2026-11-28T15:25:52.623Z",
+    "modelLabel": "Harness Academy scripted lesson 03",
+    "sanitized": true
+  },
+  "source": {
+    "kind": "draft",
+    "files": [
+      {
+        "path": "packages/core/src/loop.ts",
+        "sha256": "41078a58543eed9e7187c2c50b877ff18ce8401f71c9a755e8c4b815d9444a5c"
+      },
+      {
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+      },
+      {
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+      },
+      {
+        "path": "packages/runtime/src/policy/approval.ts",
+        "sha256": "31eca97b909cef74e6ee75ad69715fe2ae2d36272543156311cc2f09045be2c2"
+      },
+      {
+        "path": "packages/runtime/src/policy/executor.ts",
+        "sha256": "f5e47633550f8e2c005c27c9bdfe5c608bb8c9f584e8edca074eddca37cc4217"
+      },
+      {
+        "path": "packages/runtime/src/policy/workspace.ts",
+        "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+      },
+      {
+        "path": "packages/runtime/src/extensions/planning.ts",
+        "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+      },
+      {
+        "path": "packages/runtime/src/models/lesson-03.ts",
+        "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "id": "main-request-1-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。",
+          "source": "user"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "经单次审批写入工作区内的 UTF-8 普通文件；内容上限 256 KiB，不执行文件。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_plan",
+          "description": "保存完整计划并进入只读计划模式；更新计划不会批准写入。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "submit_plan",
+          "description": "将当前完整计划交给用户确认；批准后恢复 normal，每个写操作仍需单独确认。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-request-2-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。",
+          "source": "user"
+        },
+        {
+          "id": "lesson-03-read",
+          "role": "assistant",
+          "content": "先读取实际需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-1-1",
+          "role": "tool",
+          "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+          "source": "tool",
+          "toolCallId": "read-request"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "经单次审批写入工作区内的 UTF-8 普通文件；内容上限 256 KiB，不执行文件。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_plan",
+          "description": "保存完整计划并进入只读计划模式；更新计划不会批准写入。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "submit_plan",
+          "description": "将当前完整计划交给用户确认；批准后恢复 normal，每个写操作仍需单独确认。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-request-3-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。",
+          "source": "user"
+        },
+        {
+          "id": "lesson-03-read",
+          "role": "assistant",
+          "content": "先读取实际需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-1-1",
+          "role": "tool",
+          "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+          "source": "tool",
+          "toolCallId": "read-request"
+        },
+        {
+          "id": "lesson-03-plan",
+          "role": "assistant",
+          "content": "将需求拆成可检查的计划。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "update-plan",
+              "name": "update_plan",
+              "arguments": {
+                "items": [
+                  "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+                  "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+                  "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-2-1",
+          "role": "tool",
+          "content": "已保存 3 条计划；当前保持只读，尚未批准执行。",
+          "source": "tool",
+          "toolCallId": "update-plan"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "经单次审批写入工作区内的 UTF-8 普通文件；内容上限 256 KiB，不执行文件。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_plan",
+          "description": "保存完整计划并进入只读计划模式；更新计划不会批准写入。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "submit_plan",
+          "description": "将当前完整计划交给用户确认；批准后恢复 normal，每个写操作仍需单独确认。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-request-4-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。",
+          "source": "user"
+        },
+        {
+          "id": "lesson-03-read",
+          "role": "assistant",
+          "content": "先读取实际需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-1-1",
+          "role": "tool",
+          "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+          "source": "tool",
+          "toolCallId": "read-request"
+        },
+        {
+          "id": "lesson-03-plan",
+          "role": "assistant",
+          "content": "将需求拆成可检查的计划。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "update-plan",
+              "name": "update_plan",
+              "arguments": {
+                "items": [
+                  "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+                  "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+                  "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-2-1",
+          "role": "tool",
+          "content": "已保存 3 条计划；当前保持只读，尚未批准执行。",
+          "source": "tool",
+          "toolCallId": "update-plan"
+        },
+        {
+          "id": "lesson-03-submit",
+          "role": "assistant",
+          "content": "等待计划审批。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "submit-plan",
+              "name": "submit_plan",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "main-tool-3-1",
+          "role": "tool",
+          "content": "计划已批准，模式恢复 normal；尚未批准任何文件写入。",
+          "source": "tool",
+          "toolCallId": "submit-plan"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "经单次审批写入工作区内的 UTF-8 普通文件；内容上限 256 KiB，不执行文件。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_plan",
+          "description": "保存完整计划并进入只读计划模式；更新计划不会批准写入。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "submit_plan",
+          "description": "将当前完整计划交给用户确认；批准后恢复 normal，每个写操作仍需单独确认。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-request-5-snapshot",
+      "messages": [
+        {
+          "id": "main-system",
+          "role": "system",
+          "content": "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。",
+          "source": "instruction"
+        },
+        {
+          "id": "main-user",
+          "role": "user",
+          "content": "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。",
+          "source": "user"
+        },
+        {
+          "id": "lesson-03-read",
+          "role": "assistant",
+          "content": "先读取实际需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-1-1",
+          "role": "tool",
+          "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+          "source": "tool",
+          "toolCallId": "read-request"
+        },
+        {
+          "id": "lesson-03-plan",
+          "role": "assistant",
+          "content": "将需求拆成可检查的计划。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "update-plan",
+              "name": "update_plan",
+              "arguments": {
+                "items": [
+                  "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+                  "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+                  "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-2-1",
+          "role": "tool",
+          "content": "已保存 3 条计划；当前保持只读，尚未批准执行。",
+          "source": "tool",
+          "toolCallId": "update-plan"
+        },
+        {
+          "id": "lesson-03-submit",
+          "role": "assistant",
+          "content": "等待计划审批。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "submit-plan",
+              "name": "submit_plan",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "id": "main-tool-3-1",
+          "role": "tool",
+          "content": "计划已批准，模式恢复 normal；尚未批准任何文件写入。",
+          "source": "tool",
+          "toolCallId": "submit-plan"
+        },
+        {
+          "id": "lesson-03-write",
+          "role": "assistant",
+          "content": "计划已经通过；具体文件写入仍需单独批准。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "write-hello",
+              "name": "write_file",
+              "arguments": {
+                "path": "hello.ts",
+                "content": "export function greet(name: string): string {\n  const displayName = name.trim() || \"朋友\";\n  return `你好，${displayName}！`;\n}\n"
+              }
+            }
+          ]
+        },
+        {
+          "id": "main-tool-4-1",
+          "role": "tool",
+          "content": "APPROVAL_DENIED：已明确选择的 scripted 演示审批",
+          "source": "tool",
+          "toolCallId": "write-hello"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对文件路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_dir",
+          "description": "列出工作区内目录的直接条目；不递归、不运行程序。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "工作区内的相对目录路径"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "经单次审批写入工作区内的 UTF-8 普通文件；内容上限 256 KiB，不执行文件。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_plan",
+          "description": "保存完整计划并进入只读计划模式；更新计划不会批准写入。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "submit_plan",
+          "description": "将当前完整计划交给用户确认；批准后恢复 normal，每个写操作仍需单独确认。",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ],
+  "anchors": {
+    "model-request": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 37,
+      "endLine": 37
+    },
+    "tool-execute": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 67,
+      "endLine": 67
+    },
+    "approval-decision": {
+      "path": "packages/runtime/src/policy/approval.ts",
+      "startLine": 37,
+      "endLine": 37
+    },
+    "policy-approval": {
+      "path": "packages/runtime/src/policy/executor.ts",
+      "startLine": 39,
+      "endLine": 39
+    },
+    "plan-submit": {
+      "path": "packages/runtime/src/extensions/planning.ts",
+      "startLine": 56,
+      "endLine": 56
+    },
+    "write-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 82,
+      "endLine": 82
+    }
+  },
+  "events": [
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-1",
+      "seq": 1,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 2,
+      "anchorId": null,
+      "type": "run.started",
+      "payload": {
+        "input": "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。",
+        "mode": "plan"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-2",
+      "seq": 2,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 2,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-1",
+        "snapshotId": "main-request-1-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-3",
+      "seq": 3,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 2,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-1",
+        "message": {
+          "id": "lesson-03-read",
+          "role": "assistant",
+          "content": "先读取实际需求。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "read-request",
+              "name": "read_file",
+              "arguments": {
+                "path": "request.md"
+              }
+            }
+          ]
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "tools"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-4",
+      "seq": 4,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 3,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "read-request",
+          "name": "read_file",
+          "arguments": {
+            "path": "request.md"
+          }
+        }
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-5",
+      "seq": 5,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 5,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "read-request",
+        "content": "# 生成第一个问候文件\n\n请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。\n\n- 对非空名字返回 `你好，<name>！`。\n- 空字符串按“朋友”处理。\n- 本案例只检查文件内容，不执行生成的程序。\n\n第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。\n",
+        "isError": false,
+        "denied": false
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-6",
+      "seq": 6,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 6,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-2",
+        "snapshotId": "main-request-2-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-7",
+      "seq": 7,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 6,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-2",
+        "message": {
+          "id": "lesson-03-plan",
+          "role": "assistant",
+          "content": "将需求拆成可检查的计划。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "update-plan",
+              "name": "update_plan",
+              "arguments": {
+                "items": [
+                  "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+                  "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+                  "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+                ]
+              }
+            }
+          ]
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "tools"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-8",
+      "seq": 8,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 6,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "update-plan",
+          "name": "update_plan",
+          "arguments": {
+            "items": [
+              "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+              "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+              "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-9",
+      "seq": 9,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 6,
+      "anchorId": "plan-submit",
+      "type": "plan.updated",
+      "payload": {
+        "planId": "plan-1",
+        "items": [
+          "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+          "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+          "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+        ],
+        "status": "draft"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-10",
+      "seq": 10,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 6,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "update-plan",
+        "content": "已保存 3 条计划；当前保持只读，尚未批准执行。",
+        "isError": false,
+        "denied": false
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-11",
+      "seq": 11,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 7,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-3",
+        "snapshotId": "main-request-3-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-12",
+      "seq": 12,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 7,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-3",
+        "message": {
+          "id": "lesson-03-submit",
+          "role": "assistant",
+          "content": "等待计划审批。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "submit-plan",
+              "name": "submit_plan",
+              "arguments": {}
+            }
+          ]
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "tools"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-13",
+      "seq": 13,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 7,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "submit-plan",
+          "name": "submit_plan",
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-14",
+      "seq": 14,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 8,
+      "anchorId": "approval-decision",
+      "type": "approval.requested",
+      "payload": {
+        "approval": {
+          "id": "approval-8cb51518-a1bc-40c9-bc4f-dbfe3b6c7e8d",
+          "callId": "submit-plan",
+          "digest": "84ec3b21aff85d97f1fe7cdd5866022a4d1cd34b411ae2073009136cd7264316",
+          "kind": "plan",
+          "summary": "完整计划：\n1. 依据 request.md 创建导出 greet(name: string): string 的 hello.ts。\n2. 为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。\n3. 读回核对文本符合预期；不执行生成程序，不声称测试运行通过。\n批准后每次写文件仍会单独确认。"
+        }
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-15",
+      "seq": 15,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 8,
+      "anchorId": "approval-decision",
+      "type": "approval.resolved",
+      "payload": {
+        "approvalId": "approval-8cb51518-a1bc-40c9-bc4f-dbfe3b6c7e8d",
+        "digest": "84ec3b21aff85d97f1fe7cdd5866022a4d1cd34b411ae2073009136cd7264316",
+        "decision": "allow",
+        "reason": "已明确选择的 scripted 演示审批"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-16",
+      "seq": 16,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 8,
+      "anchorId": "plan-submit",
+      "type": "plan.updated",
+      "payload": {
+        "planId": "plan-1",
+        "items": [
+          "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
+          "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
+          "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。"
+        ],
+        "status": "approved"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-17",
+      "seq": 17,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 8,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "submit-plan",
+        "content": "计划已批准，模式恢复 normal；尚未批准任何文件写入。",
+        "isError": false,
+        "denied": false
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-18",
+      "seq": 18,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 9,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-4",
+        "snapshotId": "main-request-4-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-19",
+      "seq": 19,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 9,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-4",
+        "message": {
+          "id": "lesson-03-write",
+          "role": "assistant",
+          "content": "计划已经通过；具体文件写入仍需单独批准。",
+          "source": "model",
+          "toolCalls": [
+            {
+              "id": "write-hello",
+              "name": "write_file",
+              "arguments": {
+                "path": "hello.ts",
+                "content": "export function greet(name: string): string {\n  const displayName = name.trim() || \"朋友\";\n  return `你好，${displayName}！`;\n}\n"
+              }
+            }
+          ]
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "tools"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-20",
+      "seq": 20,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 9,
+      "anchorId": "tool-execute",
+      "type": "tool.requested",
+      "payload": {
+        "call": {
+          "id": "write-hello",
+          "name": "write_file",
+          "arguments": {
+            "path": "hello.ts",
+            "content": "export function greet(name: string): string {\n  const displayName = name.trim() || \"朋友\";\n  return `你好，${displayName}！`;\n}\n"
+          }
+        }
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-21",
+      "seq": 21,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 11,
+      "anchorId": "approval-decision",
+      "type": "approval.requested",
+      "payload": {
+        "approval": {
+          "id": "approval-8a6b57ec-2496-4b62-9fd9-694f2d5e5d95",
+          "callId": "write-hello",
+          "digest": "f69bfc06d2179f6bd3bdb98ac60454cd5b3424858792500a96259e3650de049d",
+          "kind": "tool",
+          "summary": "工具：write_file\n路径：hello.ts\n规范化参数：\n{\n  \"path\": \"hello.ts\",\n  \"content\": \"export function greet(name: string): string {\\n  const displayName = name.trim() || \\\"朋友\\\";\\n  return `你好，${displayName}！`;\\n}\\n\"\n}\n完整写入内容：\nexport function greet(name: string): string {\n  const displayName = name.trim() || \"朋友\";\n  return `你好，${displayName}！`;\n}\n"
+        }
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-22",
+      "seq": 22,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 11,
+      "anchorId": "approval-decision",
+      "type": "approval.resolved",
+      "payload": {
+        "approvalId": "approval-8a6b57ec-2496-4b62-9fd9-694f2d5e5d95",
+        "digest": "f69bfc06d2179f6bd3bdb98ac60454cd5b3424858792500a96259e3650de049d",
+        "decision": "deny",
+        "reason": "已明确选择的 scripted 演示审批"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-23",
+      "seq": 23,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 11,
+      "anchorId": null,
+      "type": "tool.finished",
+      "payload": {
+        "callId": "write-hello",
+        "content": "APPROVAL_DENIED：已明确选择的 scripted 演示审批",
+        "isError": true,
+        "denied": true
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-24",
+      "seq": 24,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 13,
+      "anchorId": "model-request",
+      "type": "model.requested",
+      "payload": {
+        "requestId": "main-request-5",
+        "snapshotId": "main-request-5-snapshot",
+        "purpose": "task"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-25",
+      "seq": 25,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 13,
+      "anchorId": null,
+      "type": "model.responded",
+      "payload": {
+        "requestId": "main-request-5",
+        "message": {
+          "id": "lesson-03-stopped",
+          "role": "assistant",
+          "content": "工具被拒绝或执行失败；本次任务尚未完成，已停止，不自动重试被拒绝操作。",
+          "source": "model"
+        },
+        "usage": {
+          "source": "unknown",
+          "inputTokens": null,
+          "outputTokens": null
+        },
+        "finish": "refusal"
+      }
+    },
+    {
+      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-26",
+      "seq": 26,
+      "agentId": "main",
+      "parentAgentId": null,
+      "atMs": 13,
+      "anchorId": null,
+      "type": "run.finished",
+      "payload": {
+        "status": "failed",
+        "content": "工具被拒绝或执行失败；本次任务尚未完成，已停止，不自动重试被拒绝操作。",
+        "code": "MODEL_REFUSAL"
+      }
+    }
+  ]
+}

@@ -71,7 +71,7 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
         result = await withCancellation(() => deps.tools.execute(structuredClone(call), scope, signal), signal);
         if (result.callId !== call.id || (result.denied && !result.isError)) throw new Error("无效工具结果");
       } catch {
-        result = { callId: call.id, content: signal.aborted ? "CANCELLED：工具调用已取消" : "TOOL_ERROR：工具执行失败", isError: true, denied: false };
+        result = { callId: call.id, content: signal.aborted ? "CANCELLED：工具调用已取消" : "TOOL_ERROR：工具执行失败", isError: true, denied: signal.aborted };
       }
       recorder.emit("tool.finished", result, context);
       const id = `${scope.agentId}-tool-${step + 1}-${calls.indexOf(call) + 1}`;

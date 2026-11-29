@@ -94,3 +94,34 @@ test("第二课从清单进入，回放两个注册工具并保留结果调用 I
   await expect(page.locator(".message-stack")).toContainText("read-request");
   await expect(page.getByText("本轮工具定义 · 2 个", { exact: true })).toBeVisible();
 });
+
+test("第三课能分别检查计划与写入审批，再查看拒绝分支", async ({ page }) => {
+  const failures: string[] = [];
+  page.on("pageerror", error => { failures.push(error.message); });
+  page.on("response", response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
+  await page.goto("./");
+  await page.getByRole("link", { name: "权限与计划", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "批准计划之后，写入仍要确认", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /查看运行回放/ }).click();
+  const approvals = page.getByRole("button", { name: /请求确认/ });
+  await expect(approvals).toHaveCount(2);
+  await approvals.nth(0).click();
+  await expect(page.getByTestId("event-content")).toContainText("完整计划");
+  await expect(page.getByTestId("event-content")).toContainText("callId");
+  await approvals.nth(1).click();
+  await expect(page.getByTestId("event-content")).toContainText("完整写入内容");
+  await expect(page.getByTestId("event-content")).toContainText("export function greet");
+  await page.getByRole("button", { name: /运行结束/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("文件内容符合要求");
+  await page.goto("./learn/permissions-planning/");
+  await page.getByRole("link", { name: "检查写入被拒绝的回放", exact: true }).click();
+  await page.getByRole("button", { name: /工具结果/ }).last().click();
+  await expect(page.getByTestId("event-content")).toContainText("APPROVAL_DENIED");
+  await page.getByRole("button", { name: /运行结束/ }).click();
+  await expect(page.getByTestId("event-content")).toContainText("尚未完成");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto("./learn/permissions-planning/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(failures).toEqual([]);
+});

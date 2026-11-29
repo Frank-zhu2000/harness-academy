@@ -1,6 +1,7 @@
-import { mkdtemp, readFile, realpath, symlink, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { main } from "../../apps/cli/src/main.js";
 
@@ -46,6 +47,88 @@ it("第二课确定性模式先列目录再读取文件，仍然保持只读", a
   expect(output).toContain("read_file");
   expect(output).toContain("CLI 测试专用需求");
   expect(output).toContain("completed");
+});
+
+async function helloFixture(): Promise<string> {
+  const workspace = await mkdtemp(path.resolve(".verification/hello-cli-"));
+  await writeFile(path.join(workspace, "request.md"), await readFile("examples/hello-workspace/request.md"));
+  return workspace;
+}
+
+it("hello 案例显式演示批准后写入并读回，只声明文件内容符合要求", async () => {
+  const workspace = await helloFixture();
+  expect(await main(["run", "--case", "hello-workspace", "--workspace", workspace, "--model", "scripted", "--demo-approval", "allow"])).toBe(0);
+  expect(await readFile(path.join(workspace, "hello.ts"), "utf8")).toBe([
+    "export function greet(name: string): string {",
+    '  const displayName = name.trim() || "朋友";',
+    "  return `你好，${displayName}！`;",
+    "}", "",
+  ].join("\n"));
+  expect(output).toContain("演示审批");
+  expect(output).toContain("读回");
+  expect(output).toContain("文件内容符合要求");
+  expect(output).toContain("未执行");
+});
+
+it("hello 案例的写入拒绝分支不创建文件，不能报告 completed", async () => {
+  const workspace = await helloFixture();
+  expect(await main(["run", "--case", "hello-workspace", "--workspace", workspace, "--demo-approval", "deny"])).toBe(1);
+  await expect(access(path.join(workspace, "hello.ts"))).rejects.toThrow();
+  expect(output).toContain("APPROVAL_DENIED");
+  expect(output).not.toContain("状态：completed");
+});
+
+it("附带需求改变后固定脚本拒绝写入，不能假定仍符合要求", async () => {
+  const workspace = await helloFixture();
+  const request = await readFile(path.join(workspace, "request.md"), "utf8");
+  await writeFile(path.join(workspace, "request.md"), `${request}\n新增要求：问候语必须为英文。\n`);
+  expect(await main(["run", "--case", "hello-workspace", "--workspace", workspace, "--demo-approval", "allow"])).toBe(1);
+  await expect(access(path.join(workspace, "hello.ts"))).rejects.toThrow();
+  expect(output).toContain("不匹配");
+});
+
+it("live 模式禁止复用演示审批，课程与案例选择互斥", async () => {
+  const workspace = await helloFixture();
+  expect(await main(["run", "--case", "hello-workspace", "--workspace", workspace, "--model", "live", "--demo-approval", "allow"])).toBe(2);
+  expect(await main(["run", "--case", "hello-workspace", "--lesson", "lesson-03", "--workspace", workspace])).toBe(2);
+  await expect(access(path.join(workspace, "hello.ts"))).rejects.toThrow();
+});
+
+it("非交互终端默认拒绝且不读取 stdin", async () => {
+  const workspace = await helloFixture();
+  const input = new PassThrough();
+  const terminalOutput = new PassThrough();
+  expect(await main(["run", "--lesson", "lesson-03", "--workspace", workspace], { input, output: terminalOutput })).toBe(1);
+  expect(input.listenerCount("data")).toBe(0);
+  await expect(access(path.join(workspace, "hello.ts"))).rejects.toThrow();
+});
+
+it("交互终端每次显示完整审批，两次 yes 后才写入", async () => {
+  const workspace = await helloFixture();
+  const input = Object.assign(new PassThrough(), { isTTY: true });
+  const terminalOutput = new PassThrough();
+  let prompts = 0;
+  let displayed = "";
+  terminalOutput.on("data", (chunk: Buffer) => {
+    displayed += chunk.toString();
+    if (chunk.toString().includes("输入 yes")) { prompts += 1; queueMicrotask(() => { input.write("yes\n"); }); }
+  });
+  expect(await main(["run", "--lesson", "lesson-03", "--workspace", workspace], { input, output: terminalOutput })).toBe(0);
+  expect(prompts).toBe(2);
+  expect(displayed).toContain("完整计划");
+  expect(displayed).toContain("完整写入内容");
+  expect(await readFile(path.join(workspace, "hello.ts"), "utf8")).toContain("export function greet");
+});
+
+it("交互终端输入结束也按拒绝处理，不一直等待或生成文件", async () => {
+  const workspace = await helloFixture();
+  const input = Object.assign(new PassThrough(), { isTTY: true });
+  const terminalOutput = new PassThrough();
+  terminalOutput.on("data", (chunk: Buffer) => {
+    if (chunk.toString().includes("输入 yes")) queueMicrotask(() => { input.end(); });
+  });
+  expect(await main(["run", "--lesson", "lesson-03", "--workspace", workspace], { input, output: terminalOutput })).toBe(1);
+  await expect(access(path.join(workspace, "hello.ts"))).rejects.toThrow();
 });
 
 it("工具失败不能用脚本的固定结尾冒充已完成", async () => {

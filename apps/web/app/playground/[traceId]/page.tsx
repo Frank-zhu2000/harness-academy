@@ -4,7 +4,11 @@ import { loadCurriculum } from "../../../lib/content.js";
 import { TracePlayer } from "../../../components/player/TracePlayer.js";
 
 export const dynamicParams = false;
-export const metadata = { title: "第一课运行回放" };
+export async function generateMetadata({ params }: { params: Promise<{ traceId: string }> }) {
+  const { traceId } = await params;
+  const lesson = (await loadCurriculum()).lessons.find(entry => entry.traceIds.includes(traceId));
+  return { title: `${lesson?.title ?? "课程"}运行回放` };
+}
 export async function generateStaticParams() {
   return (await loadCurriculum()).lessons.flatMap(lesson => lesson.traceIds.map(traceId => ({ traceId })));
 }

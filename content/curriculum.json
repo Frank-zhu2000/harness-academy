@@ -49,20 +49,92 @@
       "title": "工具与事件",
       "description": "把工具注册、参数校验、调用 ID 与结果记录放到同一个可检查的边界里。",
       "order": 2,
-      "prerequisites": ["lesson-01"],
+      "prerequisites": [
+        "lesson-01"
+      ],
       "articlePath": "content/lessons/02-tools-events.mdx",
       "codeRef": {
         "kind": "draft",
         "files": [
-          { "path": "packages/core/src/loop.ts", "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20" },
-          { "path": "packages/runtime/src/tools/registry.ts", "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da" },
-          { "path": "packages/runtime/src/tools/files.ts", "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940" },
-          { "path": "packages/runtime/src/trace/recorder.ts", "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59" },
-          { "path": "packages/runtime/src/models/lesson-02.ts", "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66" }
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940"
+          },
+          {
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+          },
+          {
+            "path": "packages/runtime/src/models/lesson-02.ts",
+            "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
+          }
         ]
       },
-      "traceIds": ["lesson-02-scripted"],
+      "traceIds": [
+        "lesson-02-scripted"
+      ],
       "diffPath": "academy/diffs/lesson-02.diff"
+    },
+    {
+      "id": "lesson-03",
+      "slug": "permissions-planning",
+      "title": "权限与计划",
+      "description": "批准计划之后，仍要为具体文件内容单独确认，并检查拒绝与只读边界。",
+      "order": 3,
+      "prerequisites": [
+        "lesson-02"
+      ],
+      "articlePath": "content/lessons/03-permissions-planning.mdx",
+      "codeRef": {
+        "kind": "draft",
+        "files": [
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "41078a58543eed9e7187c2c50b877ff18ce8401f71c9a755e8c4b815d9444a5c"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+          },
+          {
+            "path": "packages/runtime/src/policy/approval.ts",
+            "sha256": "31eca97b909cef74e6ee75ad69715fe2ae2d36272543156311cc2f09045be2c2"
+          },
+          {
+            "path": "packages/runtime/src/policy/executor.ts",
+            "sha256": "f5e47633550f8e2c005c27c9bdfe5c608bb8c9f584e8edca074eddca37cc4217"
+          },
+          {
+            "path": "packages/runtime/src/policy/workspace.ts",
+            "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+          },
+          {
+            "path": "packages/runtime/src/extensions/planning.ts",
+            "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+          },
+          {
+            "path": "packages/runtime/src/models/lesson-03.ts",
+            "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
+          }
+        ]
+      },
+      "traceIds": [
+        "lesson-03-scripted",
+        "lesson-03-denied"
+      ],
+      "diffPath": "academy/diffs/lesson-03.diff"
     }
   ],
   "cases": []
