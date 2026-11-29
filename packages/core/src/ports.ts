@@ -52,6 +52,9 @@ export interface RunDependencies {
   signal: AbortSignal;
   maxSteps: number;
   instructions?: string;
+  memories?: readonly string[];
+  settle?: () => Promise<void>;
+  guardCompletion?: () => { code: string; content: string } | null;
   afterTool?: (call: Readonly<ToolCall>, result: Readonly<ToolResult>) => readonly Message[];
   prepare?: (messages: readonly Message[]) => Promise<readonly Message[]>;
 }

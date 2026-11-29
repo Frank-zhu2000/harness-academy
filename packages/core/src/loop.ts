@@ -8,6 +8,7 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
   const context: EventContext = { agentId: scope.agentId, parentAgentId: scope.parentAgentId, anchorId: null };
   let messages: Message[] = [
     { id: `${scope.agentId}-system`, role: "system", source: "instruction", content: "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。" },
+    ...(deps.memories ?? []).map((content, index): Message => ({ id: `${scope.agentId}-memory-${index + 1}`, role: "user", source: "memory", content })),
     { id: `${scope.agentId}-user`, role: "user", source: "user", content: input },
   ];
   if (deps.instructions) {
@@ -17,7 +18,8 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
   const history = structuredClone(messages);
   const callIds = new Set<string>();
   const messageIds = new Set(messages.map(message => message.id));
-  const finish = (status: RunResult["status"], content: string, code: string | null): RunResult => {
+  const finish = async (status: RunResult["status"], content: string, code: string | null): Promise<RunResult> => {
+    if (deps.settle) await deps.settle();
     recorder.emit("run.finished", { status, content, code }, context);
     return { status, content, code, messages: structuredClone(history) };
   };
@@ -70,7 +72,10 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
     history.push(structuredClone(message.data));
     if (response.finish === "refusal") return finish("failed", message.data.content, "MODEL_REFUSAL");
     if (response.finish === "limit") return finish("step-limit", message.data.content, "MODEL_LIMIT");
-    if (response.finish === "complete") return finish("completed", message.data.content, null);
+    if (response.finish === "complete") {
+      const blocked = deps.guardCompletion?.();
+      return blocked ? finish("failed", blocked.content, blocked.code) : finish("completed", message.data.content, null);
+    }
 
     const injections: Message[] = [];
     for (const call of calls) {

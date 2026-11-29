@@ -1,10 +1,10 @@
-import { access, mkdtemp, readFile, realpath, symlink, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { main } from "../../apps/cli/src/main.js";
-import { CONTEXT_WORKSPACE_NOTES, SKILLS_WORKSPACE_README } from "@harness/runtime";
+import { CONTEXT_WORKSPACE_NOTES, SKILLS_WORKSPACE_README, REPO_REVIEW_FILES } from "@harness/runtime";
 
 let output: string;
 beforeEach(() => {
@@ -13,6 +13,16 @@ beforeEach(() => {
   vi.spyOn(process.stderr, "write").mockImplementation(chunk => { output += String(chunk); return true; });
 });
 afterEach(() => { vi.restoreAllMocks(); });
+
+it("repo-review CLI 支持独立持久状态目录，修复后实际检查并保存已确认记忆", async () => {
+  const workspace = await mkdtemp(path.resolve(".verification/review-cli-"));
+  await mkdir(path.join(workspace, "docs"));
+  for (const [file, text] of Object.entries(REPO_REVIEW_FILES)) await writeFile(path.join(workspace, file), text);
+  const state = await mkdtemp(path.join(os.tmpdir(), "academy-memory-test-"));
+  expect(await main(["run", "--case", "repo-review", "--workspace", workspace, "--state-dir", state, "--demo-approval", "allow"])).toBe(0);
+  expect(output).toContain("子任务"); expect(output).toContain("accepted");
+  expect(await readFile(path.join(state, "memory.json"), "utf8")).toContain("文档链接");
+});
 
 it("第五课默认离线只读，展示技能来源与宿主钩子拒绝", async () => {
   const workspace = await mkdtemp(path.resolve(".verification/skills-cli-"));

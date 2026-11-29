@@ -271,6 +271,101 @@
         "lesson-05-scripted"
       ],
       "diffPath": "academy/diffs/lesson-05.diff"
+    },
+    {
+      "id": "lesson-06",
+      "slug": "subagents-memory",
+      "title": "只读子任务与记忆",
+      "description": "并行调查共享预算，独立上下文保持只读；跨会话记忆在单独确认后保存。",
+      "order": 6,
+      "prerequisites": [
+        "lesson-05"
+      ],
+      "articlePath": "content/lessons/06-subagents-memory.mdx",
+      "codeRef": {
+        "kind": "draft",
+        "files": [
+          {
+            "path": "packages/contracts/src/model.ts",
+            "sha256": "00f2fb516ce33270cccfd121d1ff835b07d5d84ad288a9038c95ae4d106d3564"
+          },
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "5a04e829aa4a27d525d59f1f166a271dfc1c04637d21ea286f5982626c0df381"
+          },
+          {
+            "path": "packages/core/src/ports.ts",
+            "sha256": "4605ecbf04bcdddbb398c91546019f79037ff38ca280c0133589e009693dd2a6"
+          },
+          {
+            "path": "packages/core/src/context.ts",
+            "sha256": "a9e147c174dc283386d160248d5e369d2eaa70f301f8c5445cb18e89e88f446d"
+          },
+          {
+            "path": "packages/runtime/src/runtime.ts",
+            "sha256": "b2e97fce611a4119155402e34c4e9208ecc0618ffe8e38adb259987f57dd222e"
+          },
+          {
+            "path": "packages/runtime/src/runtime-06.ts",
+            "sha256": "63073569aa5d0fec16ce3ddf08e69ae95c58223947d1bba0b74be666f41c0d50"
+          },
+          {
+            "path": "packages/runtime/src/extensions/delegate.ts",
+            "sha256": "f8f4d78b1d63ddaac6fddb1bc3bdd36c3fa48a776eda2ce1980da99a67ab1e00"
+          },
+          {
+            "path": "packages/runtime/src/extensions/memory.ts",
+            "sha256": "392f1832e2f2bbe3eddb1209cd6d69c1462bb086e1ac54c05699f14323242305"
+          },
+          {
+            "path": "packages/runtime/src/extensions/planning.ts",
+            "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+          },
+          {
+            "path": "packages/runtime/src/extensions/context.ts",
+            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
+          },
+          {
+            "path": "packages/runtime/src/tools/links.ts",
+            "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "c6fc45a8df47efb304bd3f7634f383748da8adaecf728aad8f71aaeab4982848"
+          },
+          {
+            "path": "packages/runtime/src/policy/executor.ts",
+            "sha256": "f4584a86882557bc28c3fbdedb9d948a16b953963ff2fcb7780d182742beb195"
+          },
+          {
+            "path": "packages/runtime/src/policy/approval.ts",
+            "sha256": "31eca97b909cef74e6ee75ad69715fe2ae2d36272543156311cc2f09045be2c2"
+          },
+          {
+            "path": "packages/runtime/src/policy/workspace.ts",
+            "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+          },
+          {
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+          },
+          {
+            "path": "packages/runtime/src/models/lesson-06.ts",
+            "sha256": "53e8f1b3e8c53466f9d5ade00e3d491fdd72cb807f64fa03e4cad0d505a65f03"
+          }
+        ]
+      },
+      "traceIds": [
+        "lesson-06-scripted",
+        "lesson-06-next-session",
+        "repo-review-scripted",
+        "repo-review-denied"
+      ],
+      "diffPath": "academy/diffs/lesson-06.diff"
     }
   ],
   "cases": []
