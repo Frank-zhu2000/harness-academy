@@ -1,0 +1,5 @@
+# 完整性回执使用固定 LF，保证 GitHub 原始文件与 SHA256SUMS 一致。
+manifest.json text eol=lf
+restore-verification.json text eol=lf
+SHA256SUMS.txt text eol=lf
+*.zip -text
