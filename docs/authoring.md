@@ -1,0 +1,73 @@
+# 固定版本课程的生成与验证
+
+课程源码以真实 Git 标签为依据。作者在本地生成静态 JSON 和 Diff，网站构建与浏览器展示不运行 Git，也不调用 GitHub API。
+
+## 课程里程碑
+
+`course-v1-base` 是第一课之前的基础提交，`course-v1-01` 至 `course-v1-06` 分别固定六课实现。每个课程标签必须解析到不同的完整 40 位提交 SHA。建立、修改和推送标签仍遵守项目的 Git 授权规则；生成命令不会创建标签，也不会切换分支。
+
+源码文件取自标签对应提交内的 `content/curriculum.json`，再补入同一提交的课程轨迹所引用的锚点文件。不会用当前工作区的新代码解释旧课程。文件使用仓库相对路径和 `/`，拒绝绝对路径、越界组件、反斜线及编码路径。
+
+## 生成公开内容
+
+在仓库根目录运行：
+
+```bash
+npm run course:export -- --all
+npm run content:provenance
+```
+
+完整导出先读取并校验六课，再写入：
+
+- `apps/web/public/academy/courses/lesson-01.json` 至 `lesson-06.json`。
+- `apps/web/public/academy/diffs/lesson-01.diff` 至 `lesson-06.diff`。
+- `content/curriculum.json` 中六课的 `codeRef`，由 draft 改为 pinned。
+
+每份课程包包含 `lessonId`、pinned `source`、带文本和 SHA-256 的 `files`、源码 `anchors` 及 `diff`。`source.files` 和 `files` 必须一一对应。哈希针对 Git 对象中的 UTF-8 源码内容，不根据 Windows checkout 的 CRLF 重新计算。
+
+章节 Diff 对比前一课程标签；第一课对比 `course-v1-base`。路径限定为 `packages/contracts`、`packages/core`、`packages/runtime`、`apps/cli`、`examples`、`content/skills`，不混入网站或文章排版变化。
+
+只想检查单课时，显式指定新的私有输出目录：
+
+```bash
+npm run course:export -- --tag course-v1-01 --destination .verification/my-course-preview
+```
+
+单课导出不会修改课程清单。已有目标先读取，所有内容先暂存，再替换目标；准备失败时保留原包，替换失败则尝试恢复原文件。恢复材料保留在报错指定的 `course-publish-*` 私有目录。多文件替换不是文件系统事务，遇到权限变化等导致回退失败时，应停止发布并根据保留材料人工核对。
+
+## 源码锚点与来源检查
+
+在对应课程实现的稳定位置保留中文注释：
+
+```typescript
+// @anchor model-request：发出模型请求
+```
+
+导出器从固定提交重新定位标记，不使用当前工作区的行号。相同 ID 重复、轨迹引用缺失、引用文件不一致都会失败。包内锚点必须落在已导出文件的行范围内。
+
+`content:provenance` 是只读检查：重新从六个标签构造期望内容，对比完整 SHA、每个文件文本与哈希、锚点、内嵌 Diff 和独立 Diff。仅把篡改后的文本与哈希一起更新，仍不能通过 Git 来源核验。
+
+TypeScript 作者接口位于 `scripts/export-course.ts`、`scripts/check-provenance.ts`，课程包 Schema 位于 `packages/contracts/src/course.ts`。Git 子进程使用 `execFile` 参数数组，限制课程标签、完整提交 SHA 和文件路径，不拼接 shell 命令。
+
+## 独立运行历史版本
+
+```bash
+npm run course:verify -- --all
+# 或只验证一课
+npm run course:verify -- --tag course-v1-06
+```
+
+每次验证在 `.verification/course-history-lesson-NN-*` 新建独立副本：
+
+1. 用 Git archive 读取对应标签，并对该命令关闭 autocrlf 转换；提取后逐个核对原文件的 Git blob 哈希。
+2. 使用该标签自己的 `package-lock.json` 执行 `npm ci`，优先使用仓库缓存；缺失包仍可能访问网络，不能称为保证离线安装。
+3. 运行该版本自己的 `npm test`，再运行该版本的 scripted CLI。第三、六课使用显式演示批准；样例复制到独立 workspace，避免修改原始源码。
+4. 再核对全部原文件与标签 SHA，记录 `verification.json` 及 `install.log`、`test.log`、`cli.log`。
+
+副本没有新建的 `.git`，不会复制当前 checkout 的未提交文件，也不借用当前根目录的 node_modules。每次依赖安装使用真实 npm 入口，不修改全局 npm 或 Git 配置。安装、测试和 CLI 分别有 600、180、60 秒超时；安装启用 foreground-scripts 以保留生命周期输出，失败日志也记录子进程错误原因，失败返回非零退出码。
+
+验证目录、缓存和失败样本均不自动删除。此过程只运行固定的 scripted 演示，不访问真实模型，不执行模型生成的程序。
+
+## 任务边界
+
+T09 固定的是课程源码与 Diff。已有公开轨迹保留各自原始录制信息，不能把课程包的 pinned 来源直接冒充轨迹已从历史版本重新录制。完整回放的源码/Diff 界面属于 T10；历史轨迹与真实模型录制的发布验收按后续任务和单独授权推进。

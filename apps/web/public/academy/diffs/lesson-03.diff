@@ -1,0 +1,640 @@
+diff --git a/apps/cli/src/approval.ts b/apps/cli/src/approval.ts
+new file mode 100644
+index 0000000..8dff979
+--- /dev/null
++++ b/apps/cli/src/approval.ts
+@@ -0,0 +1,29 @@
++import { createInterface } from "node:readline/promises";
++import type { ApprovalPort } from "@harness/core";
++
++type TerminalIO = { input: NodeJS.ReadableStream & { readonly isTTY?: boolean }; output: NodeJS.WritableStream };
++
++export function createTerminalApproval(io: TerminalIO = { input: process.stdin, output: process.stdout }): ApprovalPort {
++  return {
++    async decide(request, signal) {
++      if (!io.input.isTTY) return { decision: "deny", reason: "NON_INTERACTIVE：非交互终端默认拒绝，未读取 stdin" };
++      if (signal.aborted) return { decision: "deny", reason: "CANCELLED：审批已取消" };
++      const reader = createInterface({ input: io.input, output: io.output, terminal: false });
++      try {
++        const closed = new Promise<string>(resolve => { reader.once("close", () => resolve("")); });
++        const answer = await Promise.race([reader.question(`\n${request.summary}\n调用：${request.callId}\n摘要：${request.digest}\n输入 yes 批准本次操作，其余回答均拒绝：`, { signal }), closed]);
++        return answer.trim().toLowerCase() === "yes" && !signal.aborted
++          ? { decision: "allow", reason: "用户在终端明确批准本次请求" }
++          : { decision: "deny", reason: "用户未批准本次请求" };
++      } catch { return { decision: "deny", reason: "CANCELLED：确认取消或输入不可用" }; }
++      finally { reader.close(); }
++    },
++  };
++}
++
++export function createDemoApproval(writeDecision: "allow" | "deny"): ApprovalPort {
++  return { decide: request => Promise.resolve({
++    decision: request.kind === "plan" ? "allow" : request.kind === "tool" ? writeDecision : "deny",
++    reason: "显式 scripted 演示审批，只用于本地确定性案例",
++  }) };
++}
+diff --git a/apps/cli/src/main.ts b/apps/cli/src/main.ts
+index a7e0ddf..ace60cf 100644
+--- a/apps/cli/src/main.ts
++++ b/apps/cli/src/main.ts
+@@ -2,14 +2,17 @@ import { open, mkdtemp, realpath } from "node:fs/promises";
+ import os from "node:os";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { createLesson01Model, createLesson02Model, createLiveModel, createRuntime } from "@harness/runtime";
++import { createLesson01Model, createLesson02Model, createLesson03Model, createLiveModel, createRuntime, HELLO_WORKSPACE_INPUT } from "@harness/runtime";
+ import type { ModelPort } from "@harness/core";
++import { createDemoApproval, createTerminalApproval } from "./approval.js";
+ 
+-const HELP = `用法：npm run cli -- run --lesson lesson-01|lesson-02 --workspace <演示目录> [--model scripted|live] [--record <仓库外的新文件>]
++const HELP = `用法：npm run cli -- run (--lesson lesson-01|lesson-02|lesson-03 | --case hello-workspace) --workspace <演示目录> [--model scripted|live] [--demo-approval allow|deny] [--record <仓库外的新文件>]
+ 默认使用确定性演示；只有显式 --model live 才会读取 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY。
+-第一课只读 request.md；第二课增加 list_dir，但仍不提供写文件或执行程序的工具。\n`;
+-type LessonId = "lesson-01" | "lesson-02";
+-type Options = { lessonId: LessonId; workspace: string; mode: "scripted" | "live"; recordPath: string | null };
++第三课加入计划确认和逐次写入审批；--demo-approval 仅允许 scripted 第三课/hello 案例显式使用。live 始终使用终端人工确认。
++非交互终端默认拒绝；所有课程均不执行生成程序。\n`;
++type LessonId = "lesson-01" | "lesson-02" | "lesson-03";
++type Target = { kind: "lesson"; lessonId: LessonId } | { kind: "case"; caseId: "hello-workspace" };
++type Options = { target: Target; workspace: string; mode: "scripted" | "live"; demoApproval: "allow" | "deny" | null; recordPath: string | null };
+ 
+ function parseOptions(argv: readonly string[]): Options | null {
+   if (argv[0] !== "run") return null;
+@@ -17,15 +20,22 @@ function parseOptions(argv: readonly string[]): Options | null {
+   for (let index = 1; index < argv.length; index += 2) {
+     const key = argv[index];
+     const value = argv[index + 1];
+-    if (!key || !["--lesson", "--workspace", "--model", "--record"].includes(key) || !value || value.startsWith("--") || values.has(key)) return null;
++    if (!key || !["--lesson", "--case", "--workspace", "--model", "--record", "--demo-approval"].includes(key) || !value || value.startsWith("--") || values.has(key)) return null;
+     values.set(key, value);
+   }
+   const lessonId = values.get("--lesson");
++  const caseId = values.get("--case");
+   const workspace = values.get("--workspace");
+   const mode = values.get("--model") ?? "scripted";
+-  if (lessonId !== "lesson-01" && lessonId !== "lesson-02") return null;
++  let target: Target;
++  if (caseId === "hello-workspace" && lessonId === undefined) target = { kind: "case", caseId };
++  else if (caseId === undefined && (lessonId === "lesson-01" || lessonId === "lesson-02" || lessonId === "lesson-03")) target = { kind: "lesson", lessonId };
++  else return null;
+   if (!workspace || (mode !== "scripted" && mode !== "live")) return null;
+-  return { lessonId, workspace, mode, recordPath: values.get("--record") ?? null };
++  const demoApproval = values.get("--demo-approval") ?? null;
++  if (demoApproval !== null && (demoApproval !== "allow" && demoApproval !== "deny")) return null;
++  if (demoApproval !== null && (mode !== "scripted" || (target.kind === "lesson" && target.lessonId !== "lesson-03"))) return null;
++  return { target, workspace, mode, demoApproval, recordPath: values.get("--record") ?? null };
+ }
+ 
+ function isInside(root: string, target: string): boolean {
+@@ -43,7 +53,7 @@ async function privateRecordPath(filename: string, workspace: string): Promise<s
+ }
+ 
+ function selectModel(lessonId: LessonId, mode: Options["mode"]): { model: ModelPort; label: string } | null {
+-  if (mode === "scripted") return { model: lessonId === "lesson-01" ? createLesson01Model() : createLesson02Model(), label: "固定脚本模型" };
++  if (mode === "scripted") return { model: lessonId === "lesson-01" ? createLesson01Model() : lessonId === "lesson-02" ? createLesson02Model() : createLesson03Model(), label: "固定脚本模型" };
+   const baseURL = process.env.MODEL_BASE_URL;
+   const model = process.env.MODEL_ID;
+   const apiKey = process.env.MODEL_API_KEY;
+@@ -51,7 +61,7 @@ function selectModel(lessonId: LessonId, mode: Options["mode"]): { model: ModelP
+   return { model: createLiveModel({ baseURL, model, apiKey }), label: model };
+ }
+ 
+-export async function main(argv: readonly string[]): Promise<number> {
++export async function main(argv: readonly string[], terminal?: Parameters<typeof createTerminalApproval>[0]): Promise<number> {
+   if (argv.length === 1 && ["--help", "-h"].includes(argv[0] ?? "")) { process.stdout.write(HELP); return 0; }
+   const options = parseOptions(argv);
+   if (!options) { process.stderr.write(HELP); return 2; }
+@@ -62,17 +72,20 @@ export async function main(argv: readonly string[]): Promise<number> {
+   try {
+     const workspace = await realpath(options.workspace);
+     const recordPath = options.recordPath ? await privateRecordPath(options.recordPath, workspace) : null;
+-    const selected = selectModel(options.lessonId, options.mode);
++    const lessonId = options.target.kind === "lesson" ? options.target.lessonId : "lesson-03";
++    const selected = selectModel(lessonId, options.mode);
+     if (!selected) { process.stderr.write("MODEL_CONFIG_REQUIRED：显式 live 模式需要 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY，未创建模型请求。\n"); return 2; }
+     if (recordPath) record = await open(recordPath, "wx", 0o600);
+     const stateDir = await mkdtemp(path.join(os.tmpdir(), "harness-academy-state-"));
+-    const runtime = createRuntime({ workspace, stateDir, lessonId: options.lessonId, model: selected.model, signal: controller.signal });
++    const approval = options.demoApproval === null ? createTerminalApproval(terminal) : createDemoApproval(options.demoApproval);
++    const runtime = createRuntime({ workspace, stateDir, lessonId, model: selected.model, approval, signal: controller.signal });
+     const recordedAt = new Date().toISOString();
+     process.stdout.write(`模式：${options.mode === "scripted" ? "确定性演示 · 真实内核执行" : "真实模型运行"}\n`);
+-    const input = options.lessonId === "lesson-01"
++    if (options.demoApproval !== null) process.stdout.write(`演示审批：计划允许，文件写入 ${options.demoApproval}；仅用于本次 scripted 演示。\n`);
++    const input = lessonId === "lesson-01"
+       ? "读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。"
+-      : "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。";
+-    const result = await runtime.run(input, "readonly");
++      : lessonId === "lesson-02" ? "先列出工作区，再读取 request.md，说明工具调用与结果如何配对。当前只读，不生成或执行代码。" : HELLO_WORKSPACE_INPUT;
++    const result = await runtime.run(input, lessonId === "lesson-03" ? "plan" : "readonly");
+     const recording = runtime.recording();
+     for (const event of recording.events) {
+       if (event.type === "tool.requested") process.stdout.write(`工具：${event.payload.call.name} ${JSON.stringify(event.payload.call.arguments)}\n`);
+@@ -80,7 +93,7 @@ export async function main(argv: readonly string[]): Promise<number> {
+     }
+     process.stdout.write(`状态：${result.status}${result.code ? `（${result.code}）` : ""}\n${result.content}\n`);
+     if (record) {
+-      await record.writeFile(JSON.stringify({ schemaVersion: "raw-1", lessonId: options.lessonId, caseId: null,
++      await record.writeFile(JSON.stringify({ schemaVersion: "raw-1", lessonId, caseId: options.target.kind === "case" ? options.target.caseId : null,
+         capture: { mode: options.mode, recordedAt, modelLabel: selected.label }, recording, result: { status: result.status, code: result.code, content: result.content },
+       }, null, 2), "utf8");
+       process.stdout.write("私有录制已保存；公开数据仍需脱敏和人工审阅。\n");
+diff --git a/examples/hello-workspace/README.md b/examples/hello-workspace/README.md
+new file mode 100644
+index 0000000..0e2ccc2
+--- /dev/null
++++ b/examples/hello-workspace/README.md
+@@ -0,0 +1,25 @@
++# hello-workspace 确定性案例
++
++本目录提供第三课固定需求。请新建专用演示目录，只复制 `request.md`；不要把生成文件写进其他工作项目。
++
++```powershell
++$demo = Join-Path ([IO.Path]::GetTempPath()) ("academy-hello-" + [guid]::NewGuid())
++New-Item -ItemType Directory -Path $demo
++Copy-Item ./examples/hello-workspace/request.md (Join-Path $demo "request.md")
++npm run cli -- run --case hello-workspace --workspace $demo --model scripted --demo-approval allow
++```
++
++流程为：读取需求 → 更新计划 → 确认计划 → 确认完整写入内容 → 写入 `hello.ts` → 读回比对。`--demo-approval` 是显式演示配置；`allow` 允许两步，`deny` 允许计划但拒绝文件写入。省略该参数使用终端人工确认，非交互终端默认拒绝。
++
++拒绝分支应在新的演示目录运行，结果是没有 `hello.ts`，任务返回失败状态；它不会改名重试被拒绝操作。拒绝不会删除之前已经存在的文件。
++
++成功分支的预期文件内容：
++
++```typescript
++export function greet(name: string): string {
++  const displayName = name.trim() || "朋友";
++  return `你好，${displayName}！`;
++}
++```
++
++程序只检查读回文本，不执行此文件，也不能声称其运行测试通过。真实模型模式禁止使用演示审批；需要自行配置模型环境变量，并在取得真实调用授权后再运行。默认 scripted 模式不读取模型凭证，也不访问网络。
+diff --git a/packages/core/src/loop.ts b/packages/core/src/loop.ts
+index c820643..1d1670f 100644
+--- a/packages/core/src/loop.ts
++++ b/packages/core/src/loop.ts
+@@ -71,7 +71,7 @@ export async function runAgent(input: string, deps: RunDependencies): Promise<Ru
+         result = await withCancellation(() => deps.tools.execute(structuredClone(call), scope, signal), signal);
+         if (result.callId !== call.id || (result.denied && !result.isError)) throw new Error("无效工具结果");
+       } catch {
+-        result = { callId: call.id, content: signal.aborted ? "CANCELLED：工具调用已取消" : "TOOL_ERROR：工具执行失败", isError: true, denied: false };
++        result = { callId: call.id, content: signal.aborted ? "CANCELLED：工具调用已取消" : "TOOL_ERROR：工具执行失败", isError: true, denied: signal.aborted };
+       }
+       recorder.emit("tool.finished", result, context);
+       const id = `${scope.agentId}-tool-${step + 1}-${calls.indexOf(call) + 1}`;
+diff --git a/packages/runtime/src/extensions/planning.ts b/packages/runtime/src/extensions/planning.ts
+new file mode 100644
+index 0000000..c12f370
+--- /dev/null
++++ b/packages/runtime/src/extensions/planning.ts
+@@ -0,0 +1,73 @@
++import { JsonObjectSchema, type JsonValue } from "@harness/contracts";
++import type { ApprovalPort, RunScope, TraceRecorder } from "@harness/core";
++import { approvalDigest, requestApproval } from "../policy/approval.js";
++import { ToolDeniedError, ToolInputError, type RuntimeTool } from "../tools/registry.js";
++
++function parseItems(input: unknown): Record<string, JsonValue> {
++  const parsed = JsonObjectSchema.safeParse(input);
++  const items = parsed.success ? parsed.data.items : null;
++  if (!parsed.success || Object.keys(parsed.data).length !== 1 || !Array.isArray(items) || items.length === 0 || items.length > 20
++    || items.some(item => typeof item !== "string" || !item.trim() || item.length > 1000)) throw new ToolInputError("计划需要 1—20 条非空文字，每条最多 1000 字符");
++  return { items };
++}
++
++function parseEmpty(input: unknown): Record<string, JsonValue> {
++  const parsed = JsonObjectSchema.safeParse(input);
++  if (!parsed.success || Object.keys(parsed.data).length !== 0) throw new ToolInputError("submit_plan 不接受额外参数");
++  return {};
++}
++
++export function createPlanningTools(scope: RunScope, approval: ApprovalPort, recorder: TraceRecorder, workspace: string): RuntimeTool[] {
++  let items: string[] = [];
++  let version = 0;
++  const rejected = new Set<string>();
++  const context = { agentId: scope.agentId, parentAgentId: scope.parentAgentId, anchorId: "plan-submit" };
++  const assertCanPlan = () => {
++    if (scope.mode === "readonly" || scope.depth !== 0) throw new ToolDeniedError("READONLY：只读任务不能借审批切换写入权限");
++  };
++  return [{
++    definition: { name: "update_plan", description: "保存完整计划并进入只读计划模式；更新计划不会批准写入。",
++      inputSchema: JsonObjectSchema.parse({ type: "object", properties: { items: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 20 } }, required: ["items"], additionalProperties: false }) },
++    effect: "read", parse: parseItems,
++    run: (args, _scope, signal) => {
++      assertCanPlan();
++      if (signal.aborted) throw new ToolDeniedError("CANCELLED：任务已取消");
++      const next = args.items;
++      if (!Array.isArray(next) || next.some(item => typeof item !== "string")) throw new ToolInputError("计划条目必须为文字");
++      items = next.filter((item): item is string => typeof item === "string");
++      version += 1;
++      scope.mode = "plan";
++      recorder.emit("plan.updated", { planId: `plan-${version}`, items, status: "draft" }, context);
++      return Promise.resolve(`已保存 ${items.length} 条计划；当前保持只读，尚未批准执行。`);
++    },
++  }, {
++    definition: { name: "submit_plan", description: "将当前完整计划交给用户确认；批准后恢复 normal，每个写操作仍需单独确认。",
++      inputSchema: { type: "object", properties: {}, additionalProperties: false } },
++    effect: "read", parse: parseEmpty,
++    async run(_args, _scope, signal, call) {
++      assertCanPlan();
++      if (!items.length) throw new ToolDeniedError("PLAN_REQUIRED：请先提供完整计划");
++      if (scope.mode !== "plan") throw new ToolDeniedError("PLAN_ALREADY_APPROVED：请先更新计划再提交");
++      const submission = { ...call, arguments: { items: [...items] } };
++      const fingerprint = approvalDigest({ ...submission, id: "plan-fingerprint" }, scope, workspace);
++      if (rejected.has(fingerprint)) throw new ToolDeniedError("PREVIOUSLY_DENIED：本任务已拒绝相同计划，不自动重新询问");
++      const digest = approvalDigest(submission, scope, workspace);
++      const submittedVersion = version;
++      // @anchor plan-submit：批准计划只切换模式，不授予任何文件写入批准
++      const result = await requestApproval({ kind: "plan", callId: call.id, digest,
++        summary: `完整计划：\n${items.map((item, index) => `${index + 1}. ${item}`).join("\n")}\n批准后每次写文件仍会单独确认。`,
++      }, { approval, scope, recorder, signal });
++      // 取消的审批已同步记录拒绝；循环可能已终止，不能再追加计划事件。
++      if (signal.aborted) throw new ToolDeniedError("CANCELLED：计划审批已取消");
++      if (result.decision === "allow" && !signal.aborted && submittedVersion === version
++        && approvalDigest(submission, scope, workspace) === digest) {
++        scope.mode = "normal";
++        recorder.emit("plan.updated", { planId: `plan-${version}`, items, status: "approved" }, context);
++        return "计划已批准，模式恢复 normal；尚未批准任何文件写入。";
++      }
++      rejected.add(fingerprint);
++      recorder.emit("plan.updated", { planId: `plan-${submittedVersion}`, items, status: "rejected" }, context);
++      throw new ToolDeniedError(`PLAN_DENIED：${result.reason}`);
++    },
++  }];
++}
+diff --git a/packages/runtime/src/index.ts b/packages/runtime/src/index.ts
+index 74bcc63..14083ef 100644
+--- a/packages/runtime/src/index.ts
++++ b/packages/runtime/src/index.ts
+@@ -1,5 +1,8 @@
+ export { createRecorder } from "./trace/recorder.js";
+ export { resolveWorkspacePath } from "./policy/workspace.js";
++export { approvalDigest, denyApproval } from "./policy/approval.js";
++export { createPolicyExecutor } from "./policy/executor.js";
++export { createPlanningTools } from "./extensions/planning.js";
+ export { createFileRuntimeTools, createFileTools } from "./tools/files.js";
+ export { createRegistryExecutor, createToolRegistry, MAX_TOOL_OUTPUT_BYTES, ToolInputError, truncateToolOutput } from "./tools/registry.js";
+ export type { RuntimeTool, ToolRegistry } from "./tools/registry.js";
+@@ -10,3 +13,4 @@ export { createRuntime } from "./runtime.js";
+ export type { Runtime, RuntimeOptions } from "./runtime.js";
+ export { createLesson01Model } from "./models/lesson-01.js";
+ export { createLesson02Model } from "./models/lesson-02.js";
++export { createLesson03Model, HELLO_WORKSPACE_CODE, HELLO_WORKSPACE_INPUT } from "./models/lesson-03.js";
+diff --git a/packages/runtime/src/models/lesson-03.ts b/packages/runtime/src/models/lesson-03.ts
+new file mode 100644
+index 0000000..4ef1767
+--- /dev/null
++++ b/packages/runtime/src/models/lesson-03.ts
+@@ -0,0 +1,41 @@
++import { createHash } from "node:crypto";
++import type { ModelPort, ModelResponse } from "@harness/core";
++import { createScriptedModel } from "./scripted.js";
++
++export const HELLO_WORKSPACE_CODE = [
++  "export function greet(name: string): string {",
++  '  const displayName = name.trim() || "朋友";',
++  "  return `你好，${displayName}！`;",
++  "}", "",
++].join("\n");
++
++export const HELLO_WORKSPACE_INPUT = "读取 request.md，提出完整计划并提交确认；计划批准后为 hello.ts 单独申请写入，再读回核对文件内容。只检查文本，不执行生成的程序。";
++// 固定示例输入的指纹；只归一化换行和首尾空白，不把修改后的需求当作同一案例。
++const REQUEST_SHA256 = "2744c617297544220052025c480543bfb8a098da86dd05efacfb2bbcf0e9165c";
++
++export function createLesson03Model(): ModelPort {
++  const usage: ModelResponse["usage"] = { source: "unknown", inputTokens: null, outputTokens: null };
++  const scripted = createScriptedModel([
++    { message: { id: "lesson-03-read", role: "assistant", source: "model", content: "先读取实际需求。", toolCalls: [{ id: "read-request", name: "read_file", arguments: { path: "request.md" } }] }, finish: "tools", usage },
++    { message: { id: "lesson-03-plan", role: "assistant", source: "model", content: "将需求拆成可检查的计划。", toolCalls: [{ id: "update-plan", name: "update_plan", arguments: { items: [
++      "依据 request.md 创建导出 greet(name: string): string 的 hello.ts。",
++      "为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。",
++      "读回核对文本符合预期；不执行生成程序，不声称测试运行通过。",
++    ] } }] }, finish: "tools", usage },
++    { message: { id: "lesson-03-submit", role: "assistant", source: "model", content: "等待计划审批。", toolCalls: [{ id: "submit-plan", name: "submit_plan", arguments: {} }] }, finish: "tools", usage },
++    { message: { id: "lesson-03-write", role: "assistant", source: "model", content: "计划已经通过；具体文件写入仍需单独批准。", toolCalls: [{ id: "write-hello", name: "write_file", arguments: { path: "hello.ts", content: HELLO_WORKSPACE_CODE } }] }, finish: "tools", usage },
++    { message: { id: "lesson-03-verify", role: "assistant", source: "model", content: "读回已写入文件，只核对文本。", toolCalls: [{ id: "read-verify", name: "read_file", arguments: { path: "hello.ts" } }] }, finish: "tools", usage },
++    { message: { id: "lesson-03-answer", role: "assistant", source: "model", content: "已读回核对 hello.ts，文件内容符合要求；未执行生成程序，也未运行其测试。" }, finish: "complete", usage },
++  ]);
++  return {
++    complete(request, signal) {
++      const latest = [...request.messages].reverse().find(message => message.role === "tool");
++      let failure: string | null = null;
++      if (latest && /^(?:[A-Z_]+)：/u.test(latest.content)) failure = "工具被拒绝或执行失败；本次任务尚未完成，已停止，不自动重试被拒绝操作。";
++      if (!failure && latest?.toolCallId === "read-request" && createHash("sha256").update(latest.content.replaceAll("\r\n", "\n").trim()).digest("hex") !== REQUEST_SHA256) failure = "本确定性演示只支持附带的 hello-workspace 需求，当前需求不匹配，未写入文件。";
++      if (!failure && latest?.toolCallId === "read-verify" && latest.content !== HELLO_WORKSPACE_CODE) failure = "读回内容与本案例固定预期不同，不能报告核对通过。";
++      if (failure) return Promise.resolve({ message: { id: "lesson-03-stopped", role: "assistant", source: "model", content: failure }, finish: "refusal", usage });
++      return scripted.complete(request, signal);
++    },
++  };
++}
+diff --git a/packages/runtime/src/policy/approval.ts b/packages/runtime/src/policy/approval.ts
+new file mode 100644
+index 0000000..be2a93a
+--- /dev/null
++++ b/packages/runtime/src/policy/approval.ts
+@@ -0,0 +1,51 @@
++import { createHash, randomUUID } from "node:crypto";
++import type { ApprovalRequest, JsonValue, ToolCall } from "@harness/contracts";
++import type { ApprovalPort, RunScope, TraceRecorder } from "@harness/core";
++
++function canonicalJson(value: JsonValue): string {
++  if (value === null || typeof value !== "object") return JSON.stringify(value);
++  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
++  return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key] ?? null)}`).join(",")}}`;
++}
++
++export function approvalDigest(call: ToolCall, scope: RunScope, workspace: string): string {
++  return createHash("sha256").update(canonicalJson({
++    call, mode: scope.mode, agentId: scope.agentId, depth: scope.depth, parentAgentId: scope.parentAgentId, workspace,
++  })).digest("hex");
++}
++
++export const denyApproval: ApprovalPort = {
++  decide: () => Promise.resolve({ decision: "deny", reason: "APPROVAL_UNAVAILABLE：未提供人工审批入口" }),
++};
++
++// 宿主控制等待期限；适配器异常、取消、无效回答和迟到的允许均不能产生权限。
++export function requestApproval(request: Omit<ApprovalRequest, "id">, options: {
++  approval: ApprovalPort; scope: RunScope; recorder: TraceRecorder; signal: AbortSignal;
++}): Promise<Awaited<ReturnType<ApprovalPort["decide"]>>> {
++  const approval = { ...request, id: `approval-${randomUUID()}` };
++  const context = { agentId: options.scope.agentId, parentAgentId: options.scope.parentAgentId, anchorId: "approval-decision" };
++  options.recorder.emit("approval.requested", { approval }, context);
++  return new Promise(resolve => {
++    const controller = new AbortController();
++    let settled = false;
++    const timer = setTimeout(() => settle("deny", "APPROVAL_TIMEOUT：60 秒内未取得确认"), 60_000);
++    const settle = (decision: "allow" | "deny", reason: string) => {
++      if (settled) return;
++      settled = true;
++      clearTimeout(timer);
++      options.signal.removeEventListener("abort", cancel);
++      // @anchor approval-decision：决定先记录，再恢复等待中的工具
++      options.recorder.emit("approval.resolved", { approvalId: approval.id, digest: approval.digest, decision, reason }, context);
++      controller.abort();
++      resolve({ decision, reason });
++    };
++    const cancel = () => { settle("deny", "CANCELLED：审批已取消"); };
++    if (options.signal.aborted) { cancel(); return; }
++    options.signal.addEventListener("abort", cancel, { once: true });
++    Promise.resolve().then(() => options.approval.decide(structuredClone(approval), controller.signal)).then(result => {
++      if ((result.decision !== "allow" && result.decision !== "deny") || typeof result.reason !== "string") {
++        settle("deny", "INVALID_APPROVAL：确认结果无效");
++      } else settle(result.decision, result.reason);
++    }).catch(() => { settle("deny", "APPROVAL_ERROR：确认入口未能完成"); });
++  });
++}
+diff --git a/packages/runtime/src/policy/executor.ts b/packages/runtime/src/policy/executor.ts
+new file mode 100644
+index 0000000..a31ed09
+--- /dev/null
++++ b/packages/runtime/src/policy/executor.ts
+@@ -0,0 +1,58 @@
++import { realpath, stat } from "node:fs/promises";
++import path from "node:path";
++import type { ToolCall } from "@harness/contracts";
++import type { ApprovalPort, ToolExecutor, ToolResult, TraceRecorder } from "@harness/core";
++import { runRegisteredTool, ToolDeniedError, toolFailure, ToolInputError, type ToolRegistry } from "../tools/registry.js";
++import { approvalDigest, requestApproval } from "./approval.js";
++import { resolveWorkspacePath } from "./workspace.js";
++
++export function createPolicyExecutor(registry: ToolRegistry, options: { workspace: string; approval: ApprovalPort; recorder: TraceRecorder }): ToolExecutor {
++  const consumed = new Set<string>();
++  const denied = new Set<string>();
++  return {
++    definitions: () => registry.definitions(),
++    async execute(call, scope, signal): Promise<ToolResult> {
++      try {
++        if (signal.aborted) throw new Error("CANCELLED");
++        const key = `${scope.agentId}:${call.id}`;
++        if (consumed.has(key)) throw new ToolDeniedError("CALL_REPLAY：同一调用不能重复执行");
++        consumed.add(key);
++        const tool = registry.get(call.name);
++        if (!tool) return { callId: call.id, content: "UNKNOWN_TOOL：本课未登记该工具", isError: true, denied: false };
++        const args = tool.parse(structuredClone(call.arguments));
++        if (tool.effect === "read") return runRegisteredTool(call, tool, args, scope, signal);
++        if (scope.mode !== "normal" || scope.depth > 0) throw new ToolDeniedError("READONLY：计划、只读模式和子任务不允许写入");
++        if (typeof args.path !== "string") throw new ToolInputError("写工具需要工作区相对路径");
++        const workspace = await realpath(options.workspace);
++        const filename = await resolveWorkspacePath(workspace, args.path, "write");
++        try {
++          if (!(await stat(filename)).isFile()) throw new Error("NOT_A_FILE");
++        } catch (error) {
++          if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
++        }
++        const relativePath = path.relative(workspace, filename).split(path.sep).join("/");
++        const boundCall: ToolCall = { ...call, arguments: { ...args, path: relativePath } };
++        const fingerprint = approvalDigest({ ...boundCall, id: "denial-fingerprint" }, scope, workspace);
++        if (denied.has(fingerprint)) throw new ToolDeniedError("PREVIOUSLY_DENIED：本任务已拒绝相同操作，不自动重试");
++        const originalDigest = approvalDigest(call, scope, workspace);
++        const digest = approvalDigest(boundCall, scope, workspace);
++        // @anchor policy-approval：审批绑定本次调用、规范化参数、模式与真实工作区
++        const result = await requestApproval({ kind: "tool", callId: call.id, digest,
++          summary: `工具：${call.name}\n路径：${relativePath}\n规范化参数：\n${JSON.stringify(boundCall.arguments, null, 2)}\n完整写入内容：\n${typeof boundCall.arguments.content === "string" ? boundCall.arguments.content : "（无文本内容）"}`,
++        }, { approval: options.approval, scope, recorder: options.recorder, signal });
++        if (result.decision === "deny") {
++          denied.add(fingerprint);
++          throw new ToolDeniedError(`APPROVAL_DENIED：${result.reason}`);
++        }
++        if (signal.aborted) throw new Error("CANCELLED");
++        if (approvalDigest(call, scope, workspace) !== originalDigest || approvalDigest(boundCall, scope, workspace) !== digest
++          || await realpath(options.workspace) !== workspace) throw new ToolDeniedError("APPROVAL_CHANGED：调用或运行范围已改变，批准失效");
++        if (await resolveWorkspacePath(workspace, args.path, "write") !== filename
++          || await resolveWorkspacePath(workspace, relativePath, "write") !== filename) {
++          throw new ToolDeniedError("APPROVAL_CHANGED：写入目标已改变，批准失效");
++        }
++        return runRegisteredTool(boundCall, tool, structuredClone(boundCall.arguments), scope, signal);
++      } catch (error) { return toolFailure(call.id, error, signal); }
++    },
++  };
++}
+diff --git a/packages/runtime/src/runtime.ts b/packages/runtime/src/runtime.ts
+index 7e8a6a1..a94f395 100644
+--- a/packages/runtime/src/runtime.ts
++++ b/packages/runtime/src/runtime.ts
+@@ -1,9 +1,13 @@
+ import { realpath, stat } from "node:fs/promises";
+ import type { RunMode } from "@harness/contracts";
+ import { runAgent } from "@harness/core";
+-import type { ApprovalPort, ModelPort, RecordedRun, RunResult } from "@harness/core";
++import type { ApprovalPort, ModelPort, RecordedRun, RunResult, RunScope } from "@harness/core";
+ import { isWithinPath } from "./policy/workspace.js";
+-import { createFileTools } from "./tools/files.js";
++import { createFileRuntimeTools, createFileTools } from "./tools/files.js";
++import { createToolRegistry } from "./tools/registry.js";
++import { createPolicyExecutor } from "./policy/executor.js";
++import { denyApproval } from "./policy/approval.js";
++import { createPlanningTools } from "./extensions/planning.js";
+ import { createRecorder } from "./trace/recorder.js";
+ 
+ export interface RuntimeOptions {
+@@ -25,13 +29,18 @@ export function createRuntime(options: RuntimeOptions): Runtime {
+     async run(input, mode = "normal") {
+       if (used) throw new Error("RUNTIME_ALREADY_USED");
+       used = true;
+-      if (options.lessonId !== "lesson-01" && options.lessonId !== "lesson-02") throw new Error("UNKNOWN_LESSON");
++      if (!["lesson-01", "lesson-02", "lesson-03"].includes(options.lessonId)) throw new Error("UNKNOWN_LESSON");
+       const workspace = await realpath(options.workspace);
+       const stateDir = await realpath(options.stateDir);
+       if (!(await stat(workspace)).isDirectory() || !(await stat(stateDir)).isDirectory()) throw new Error("RUNTIME_DIRECTORY_REQUIRED");
+       if (isWithinPath(workspace, stateDir)) throw new Error("STATE_INSIDE_WORKSPACE");
+-      return runAgent(input, { model: options.model, tools: createFileTools(workspace, { includeListDir: options.lessonId === "lesson-02" }), recorder,
+-        scope: { agentId: "main", parentAgentId: null, depth: 0, mode, budget: { remaining: 40 } },
++      const scope: RunScope = { agentId: "main", parentAgentId: null, depth: 0, mode, budget: { remaining: 40 } };
++      const approval = options.approval ?? denyApproval;
++      const tools = options.lessonId === "lesson-03"
++        ? createPolicyExecutor(createToolRegistry([...createFileRuntimeTools(workspace, true, true), ...createPlanningTools(scope, approval, recorder, workspace)]), { workspace, approval, recorder })
++        : createFileTools(workspace, { includeListDir: options.lessonId === "lesson-02" });
++      return runAgent(input, { model: options.model, tools, recorder,
++        scope,
+         maxSteps: 20, signal: options.signal ?? new AbortController().signal,
+       });
+     },
+diff --git a/packages/runtime/src/tools/files.ts b/packages/runtime/src/tools/files.ts
+index 9c172e7..722981d 100644
+--- a/packages/runtime/src/tools/files.ts
++++ b/packages/runtime/src/tools/files.ts
+@@ -1,4 +1,5 @@
+-import { open, readdir } from "node:fs/promises";
++import { mkdir, open, readdir } from "node:fs/promises";
++import path from "node:path";
+ import { JsonObjectSchema } from "@harness/contracts";
+ import type { JsonValue } from "@harness/contracts";
+ import type { RunScope, ToolExecutor } from "@harness/core";
+@@ -15,6 +16,19 @@ const listDirDefinition = {
+   name: "list_dir", description: "列出工作区内目录的直接条目；不递归、不运行程序。",
+   inputSchema: JsonObjectSchema.parse({ type: "object", properties: { path: { type: "string", description: "工作区内的相对目录路径" } }, required: ["path"], additionalProperties: false }),
+ };
++const writeFileDefinition = {
++  name: "write_file", description: "经单次审批写入工作区内的 UTF-8 普通文件；内容上限 256 KiB，不执行文件。",
++  inputSchema: JsonObjectSchema.parse({ type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"], additionalProperties: false }),
++};
++
++function parseWrite(input: unknown): Record<string, JsonValue> {
++  const parsed = JsonObjectSchema.safeParse(input);
++  if (!parsed.success || Object.keys(parsed.data).length !== 2 || typeof parsed.data.path !== "string" || !parsed.data.path || typeof parsed.data.content !== "string") {
++    throw new ToolInputError("需要且仅需要字符串 path 与 content");
++  }
++  if (Buffer.byteLength(parsed.data.content, "utf8") > MAX_FILE_BYTES) throw new Error("FILE_TOO_LARGE");
++  return parsed.data;
++}
+ 
+ function parsePath(input: unknown): Record<string, JsonValue> {
+   const parsed = JsonObjectSchema.safeParse(input);
+@@ -57,7 +71,29 @@ async function listDirectory(args: Record<string, JsonValue>, _scope: RunScope,
+     `${entry.isDirectory() ? "dir" : entry.isFile() ? "file" : "other"}\t${entry.name}`).join("\n") || "（空目录）";
+ }
+ 
+-export function createFileRuntimeTools(workspace: string, includeListDir = false): RuntimeTool[] {
++async function writeFile(args: Record<string, JsonValue>, _scope: RunScope, signal: AbortSignal, workspace: string): Promise<string> {
++  const content = args.content;
++  if (typeof content !== "string" || Buffer.byteLength(content, "utf8") > MAX_FILE_BYTES) throw new Error("FILE_TOO_LARGE");
++  const filename = await resolveWorkspacePath(workspace, pathValue(args), "write");
++  if (signal.aborted) throw new Error("CANCELLED");
++  await mkdir(path.dirname(filename), { recursive: true });
++  if (await resolveWorkspacePath(workspace, pathValue(args), "write") !== filename) throw new Error("PATH_OUTSIDE_WORKSPACE");
++  if (signal.aborted) throw new Error("CANCELLED");
++  // @anchor write-file：批准之后再次校验真实路径，再写入文本，不执行程序
++  const file = await open(filename, "r+").catch((error: unknown) => {
++    if (error instanceof Error && "code" in error && error.code === "ENOENT") return open(filename, "wx+");
++    throw error;
++  });
++  try {
++    if (!(await file.stat()).isFile()) throw new Error("NOT_A_FILE");
++    if (signal.aborted) throw new Error("CANCELLED");
++    await file.truncate(0);
++    await file.writeFile(content, "utf8");
++    return `已写入 ${pathValue(args)}（${Buffer.byteLength(content, "utf8")} 字节），未执行文件。`;
++  } finally { await file.close(); }
++}
++
++export function createFileRuntimeTools(workspace: string, includeListDir = false, includeWrite = false): RuntimeTool[] {
+   const tools: RuntimeTool[] = [{
+     definition: readFileDefinition,
+     effect: "read",
+@@ -70,6 +106,8 @@ export function createFileRuntimeTools(workspace: string, includeListDir = false
+     parse: parsePath,
+     run: (args, scope, signal) => listDirectory(args, scope, signal, workspace),
+   });
++  if (includeWrite) tools.push({ definition: writeFileDefinition, effect: "write", parse: parseWrite,
++    run: (args, scope, signal) => writeFile(args, scope, signal, workspace) });
+   return tools;
+ }
+ 
+diff --git a/packages/runtime/src/tools/registry.ts b/packages/runtime/src/tools/registry.ts
+index 3ee3136..e6953c4 100644
+--- a/packages/runtime/src/tools/registry.ts
++++ b/packages/runtime/src/tools/registry.ts
+@@ -6,7 +6,7 @@ export type RuntimeTool = {
+   definition: ToolDefinition;
+   effect: "read" | "write";
+   parse(input: unknown): Record<string, JsonValue>;
+-  run(args: Record<string, JsonValue>, scope: RunScope, signal: AbortSignal): Promise<string>;
++  run(args: Record<string, JsonValue>, scope: RunScope, signal: AbortSignal, call: Readonly<ToolCall>): Promise<string>;
+ };
+ 
+ export class ToolInputError extends Error {
+@@ -16,6 +16,10 @@ export class ToolInputError extends Error {
+   }
+ }
+ 
++export class ToolDeniedError extends Error {
++  constructor(message: string) { super(message); this.name = "ToolDeniedError"; }
++}
++
+ export const MAX_TOOL_OUTPUT_BYTES = 16 * 1024;
+ const TRUNCATION = "\n\n[输出已截断：仅展示工具结果开头。]";
+ 
+@@ -47,6 +51,26 @@ function errorResult(callId: string, content: string): ToolResult {
+   return { callId, content, isError: true, denied: false };
+ }
+ 
++export function toolFailure(callId: string, error: unknown, signal: AbortSignal): ToolResult {
++  if (signal.aborted) return { callId, content: "CANCELLED：工具调用已取消", isError: true, denied: true };
++  if (error instanceof ToolDeniedError) return { callId, content: error.message, isError: true, denied: true };
++  if (error instanceof ToolInputError) return errorResult(callId, `INVALID_ARGUMENTS：${error.message}`);
++  if (error instanceof Error && /^(?:INVALID_PATH|PATH_OUTSIDE_WORKSPACE|FILE_NOT_FOUND|WORKSPACE_INVALID|NOT_A_FILE|FILE_TOO_LARGE)$/u.test(error.message)) {
++    return errorResult(callId, `${error.message}：工具路径或大小检查未通过`);
++  }
++  return errorResult(callId, "TOOL_ERROR：工具执行失败");
++}
++
++export async function runRegisteredTool(call: ToolCall, tool: RuntimeTool, args: Record<string, JsonValue>, scope: RunScope, signal: AbortSignal): Promise<ToolResult> {
++  try {
++    if (signal.aborted) return errorResult(call.id, "CANCELLED：工具调用已取消");
++    const content = await tool.run(args, scope, signal, structuredClone(call));
++    if (signal.aborted) return errorResult(call.id, "CANCELLED：工具调用已取消");
++    if (typeof content !== "string") return errorResult(call.id, "TOOL_ERROR：工具结果不是文本");
++    return { callId: call.id, content: truncateToolOutput(content), isError: false, denied: false };
++  } catch (error) { return toolFailure(call.id, error, signal); }
++}
++
+ export function createRegistryExecutor(registry: ToolRegistry): ToolExecutor {
+   return {
+     definitions: () => registry.definitions(),
+@@ -54,22 +78,12 @@ export function createRegistryExecutor(registry: ToolRegistry): ToolExecutor {
+       if (signal.aborted) return errorResult(call.id, "CANCELLED：工具调用已取消");
+       const tool = registry.get(call.name);
+       if (!tool) return errorResult(call.id, "UNKNOWN_TOOL：本课未登记该工具");
++      if (tool.effect === "write") return { callId: call.id, content: "APPROVAL_REQUIRED：写工具必须经过策略执行器", isError: true, denied: true };
+       try {
+         // @anchor registry-execute：校验参数后执行已登记的 handler
+         const args = tool.parse(structuredClone(call.arguments));
+-        if (signal.aborted) return errorResult(call.id, "CANCELLED：工具调用已取消");
+-        const content = await tool.run(args, scope, signal);
+-        if (signal.aborted) return errorResult(call.id, "CANCELLED：工具调用已取消");
+-        if (typeof content !== "string") return errorResult(call.id, "TOOL_ERROR：工具结果不是文本");
+-        return { callId: call.id, content: truncateToolOutput(content), isError: false, denied: false };
+-      } catch (error) {
+-        if (signal.aborted) return errorResult(call.id, "CANCELLED：工具调用已取消");
+-        if (error instanceof ToolInputError) return errorResult(call.id, `INVALID_ARGUMENTS：${error.message}`);
+-        if (error instanceof Error && /^(?:INVALID_PATH|PATH_OUTSIDE_WORKSPACE|FILE_NOT_FOUND|WORKSPACE_INVALID|NOT_A_FILE|FILE_TOO_LARGE)$/u.test(error.message)) {
+-          return errorResult(call.id, `${error.message}：工具路径检查未通过`);
+-        }
+-        return errorResult(call.id, "TOOL_ERROR：工具执行失败");
+-      }
++        return runRegisteredTool(call, tool, args, scope, signal);
++      } catch (error) { return toolFailure(call.id, error, signal); }
+     },
+   };
+ }

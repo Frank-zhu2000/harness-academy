@@ -22,8 +22,9 @@ const SourceFilesSchema = z.array(SourceFileSchema).superRefine((files, ctx) => 
   });
 });
 
+export const PinnedSourceSchema = z.object({ kind: z.literal("pinned"), tag: IdSchema,
+  commit: z.string().regex(/^[a-f0-9]{40}$/, "源码版本必须是完整的 40 位提交 SHA"), files: SourceFilesSchema }).strict();
+
 export const SourceSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("draft"), files: SourceFilesSchema }).strict(),
-  z.object({ kind: z.literal("pinned"), tag: IdSchema,
-    commit: z.string().regex(/^[a-f0-9]{40}$/, "源码版本必须是完整的 40 位提交 SHA"), files: SourceFilesSchema }).strict(),
+  z.object({ kind: z.literal("draft"), files: SourceFilesSchema }).strict(), PinnedSourceSchema,
 ]);

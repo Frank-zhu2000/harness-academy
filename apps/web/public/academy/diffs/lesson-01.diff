@@ -1,0 +1,726 @@
+diff --git a/apps/cli/src/main.ts b/apps/cli/src/main.ts
+new file mode 100644
+index 0000000..6e8cabd
+--- /dev/null
++++ b/apps/cli/src/main.ts
+@@ -0,0 +1,97 @@
++import { open, mkdtemp, realpath } from "node:fs/promises";
++import os from "node:os";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++import { createLesson01Model, createLiveModel, createRuntime } from "@harness/runtime";
++import type { ModelPort } from "@harness/core";
++
++const HELP = `用法：npm run cli -- run --lesson lesson-01 --workspace <演示目录> [--model scripted|live] [--record <仓库外的新文件>]
++默认使用确定性演示；只有显式 --model live 才会读取 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY。
++第一课只读 request.md，不提供写文件或执行程序的工具。\n`;
++type Options = { lessonId: string; workspace: string; mode: "scripted" | "live"; recordPath: string | null };
++
++function parseOptions(argv: readonly string[]): Options | null {
++  if (argv[0] !== "run") return null;
++  const values = new Map<string, string>();
++  for (let index = 1; index < argv.length; index += 2) {
++    const key = argv[index];
++    const value = argv[index + 1];
++    if (!key || !["--lesson", "--workspace", "--model", "--record"].includes(key) || !value || value.startsWith("--") || values.has(key)) return null;
++    values.set(key, value);
++  }
++  const lessonId = values.get("--lesson");
++  const workspace = values.get("--workspace");
++  const mode = values.get("--model") ?? "scripted";
++  if (lessonId !== "lesson-01" || !workspace || (mode !== "scripted" && mode !== "live")) return null;
++  return { lessonId, workspace, mode, recordPath: values.get("--record") ?? null };
++}
++
++function isInside(root: string, target: string): boolean {
++  const relative = path.relative(root, target);
++  return relative === "" || (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
++}
++
++async function privateRecordPath(filename: string, workspace: string): Promise<string> {
++  const root = await realpath(fileURLToPath(new URL("../../../", import.meta.url)));
++  const target = path.resolve(filename);
++  const actualParent = await realpath(path.dirname(target));
++  const actual = path.join(actualParent, path.basename(target));
++  if (isInside(root, actual) || isInside(workspace, actual)) throw new Error("RECORD_OUTSIDE_REQUIRED");
++  return actual;
++}
++
++function selectModel(mode: Options["mode"]): { model: ModelPort; label: string } | null {
++  if (mode === "scripted") return { model: createLesson01Model(), label: "固定脚本模型" };
++  const baseURL = process.env.MODEL_BASE_URL;
++  const model = process.env.MODEL_ID;
++  const apiKey = process.env.MODEL_API_KEY;
++  if (!baseURL?.trim() || !model?.trim() || !apiKey?.trim()) return null;
++  return { model: createLiveModel({ baseURL, model, apiKey }), label: model };
++}
++
++export async function main(argv: readonly string[]): Promise<number> {
++  if (argv.length === 1 && ["--help", "-h"].includes(argv[0] ?? "")) { process.stdout.write(HELP); return 0; }
++  const options = parseOptions(argv);
++  if (!options) { process.stderr.write(HELP); return 2; }
++  const controller = new AbortController();
++  const cancel = () => { controller.abort(); };
++  process.once("SIGINT", cancel);
++  let record: Awaited<ReturnType<typeof open>> | undefined;
++  try {
++    const workspace = await realpath(options.workspace);
++    const recordPath = options.recordPath ? await privateRecordPath(options.recordPath, workspace) : null;
++    const selected = selectModel(options.mode);
++    if (!selected) { process.stderr.write("MODEL_CONFIG_REQUIRED：显式 live 模式需要 MODEL_BASE_URL、MODEL_ID、MODEL_API_KEY，未创建模型请求。\n"); return 2; }
++    if (recordPath) record = await open(recordPath, "wx", 0o600);
++    const stateDir = await mkdtemp(path.join(os.tmpdir(), "harness-academy-state-"));
++    const runtime = createRuntime({ workspace, stateDir, lessonId: options.lessonId, model: selected.model, signal: controller.signal });
++    const recordedAt = new Date().toISOString();
++    process.stdout.write(`模式：${options.mode === "scripted" ? "确定性演示 · 真实内核执行" : "真实模型运行"}\n`);
++    const result = await runtime.run("读取 request.md，概括需求。当前是第一课，只读取文件，不生成或执行代码。", "readonly");
++    const recording = runtime.recording();
++    for (const event of recording.events) {
++      if (event.type === "tool.requested") process.stdout.write(`工具：${event.payload.call.name} ${JSON.stringify(event.payload.call.arguments)}\n`);
++      if (event.type === "tool.finished") process.stdout.write(`工具结果${event.payload.isError ? "（错误）" : ""}：\n${event.payload.content}\n`);
++    }
++    process.stdout.write(`状态：${result.status}${result.code ? `（${result.code}）` : ""}\n${result.content}\n`);
++    if (record) {
++      await record.writeFile(JSON.stringify({ schemaVersion: "raw-1", lessonId: options.lessonId, caseId: null,
++        capture: { mode: options.mode, recordedAt, modelLabel: selected.label }, recording, result: { status: result.status, code: result.code, content: result.content },
++      }, null, 2), "utf8");
++      process.stdout.write("私有录制已保存；公开数据仍需脱敏和人工审阅。\n");
++    }
++    return result.status === "completed" ? 0 : 1;
++  } catch (error) {
++    if (error instanceof Error && error.message === "RECORD_OUTSIDE_REQUIRED") process.stderr.write("RECORD_OUTSIDE_REQUIRED：录制文件必须位于仓库和工作区之外。\n");
++    else if (error instanceof Error && "code" in error && error.code === "EEXIST") process.stderr.write("RECORD_EXISTS：拒绝覆盖已有文件。\n");
++    else process.stderr.write("CLI_ERROR：参数、目录或本地录制不可用，请检查配置；原始错误未写入轨迹。\n");
++    return 2;
++  } finally {
++    await record?.close();
++    process.removeListener("SIGINT", cancel);
++  }
++}
++
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
++  main(process.argv.slice(2)).then(code => { process.exitCode = code; }).catch(() => { process.stderr.write("CLI_ERROR：命令未能完成。\n"); process.exitCode = 1; });
++}
+diff --git a/examples/hello-workspace/request.md b/examples/hello-workspace/request.md
+new file mode 100644
+index 0000000..8c18f5a
+--- /dev/null
++++ b/examples/hello-workspace/request.md
+@@ -0,0 +1,9 @@
++# 生成第一个问候文件
++
++请创建一个 `hello.ts` 文件，导出 `greet(name: string): string`。
++
++- 对非空名字返回 `你好，<name>！`。
++- 空字符串按“朋友”处理。
++- 本案例只检查文件内容，不执行生成的程序。
++
++第一课先读取并理解这份需求。计划、审批、写文件和读回检查会在后续课程逐步加入。
+diff --git a/packages/core/package.json b/packages/core/package.json
+index 9e4bb76..d9c5884 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -3,6 +3,6 @@
+   "version": "0.1.0",
+   "private": true,
+   "type": "module",
+-  "exports": { ".": "./src/index.ts" },
++  "exports": { ".": "./src/index.ts", "./replay": "./src/replay.ts" },
+   "dependencies": { "@harness/contracts": "0.1.0" }
+ }
+diff --git a/packages/core/src/errors.ts b/packages/core/src/errors.ts
+new file mode 100644
+index 0000000..4168013
+--- /dev/null
++++ b/packages/core/src/errors.ts
+@@ -0,0 +1,16 @@
++export class ModelError extends Error {
++  constructor(readonly code: "MODEL_ERROR" | "MODEL_TIMEOUT" | "MODEL_RATE_LIMIT" | "INVALID_MODEL_RESPONSE" | "SCRIPT_EXHAUSTED") {
++    super(code);
++    this.name = "ModelError";
++  }
++}
++
++// 宿主必须能终止等待；即使适配器没有实现取消，也不让循环永久悬挂。
++export function withCancellation<T>(operation: () => Promise<T>, signal: AbortSignal): Promise<T> {
++  return new Promise<T>((resolve, reject) => {
++    const cancel = () => { reject(new Error("CANCELLED")); };
++    if (signal.aborted) { cancel(); return; }
++    signal.addEventListener("abort", cancel, { once: true });
++    Promise.resolve().then(operation).then(resolve, reject).finally(() => signal.removeEventListener("abort", cancel)).catch(reject);
++  });
++}
+diff --git a/packages/core/src/index.ts b/packages/core/src/index.ts
+index cb0ff5c..531ad82 100644
+--- a/packages/core/src/index.ts
++++ b/packages/core/src/index.ts
+@@ -1 +1,3 @@
+-export {};
++export type * from "./ports.js";
++export { runAgent } from "./loop.js";
++export { ModelError } from "./errors.js";
+diff --git a/packages/core/src/loop.ts b/packages/core/src/loop.ts
+new file mode 100644
+index 0000000..c820643
+--- /dev/null
++++ b/packages/core/src/loop.ts
+@@ -0,0 +1,84 @@
++import { MessageSchema, SnapshotSchema, UsageSchema } from "@harness/contracts";
++import type { Message } from "@harness/contracts";
++import { ModelError, withCancellation } from "./errors.js";
++import type { EventContext, ModelResponse, RunDependencies, RunResult, ToolResult } from "./ports.js";
++
++export async function runAgent(input: string, deps: RunDependencies): Promise<RunResult> {
++  const { scope, signal, recorder } = deps;
++  const context: EventContext = { agentId: scope.agentId, parentAgentId: scope.parentAgentId, anchorId: null };
++  let messages: Message[] = [
++    { id: `${scope.agentId}-system`, role: "system", source: "instruction", content: "你是 Harness Academy 教学助手。依据工具实际结果回答；工具失败时说明原因，不声称完成未执行的操作。" },
++    { id: `${scope.agentId}-user`, role: "user", source: "user", content: input },
++  ];
++  const callIds = new Set<string>();
++  const messageIds = new Set(messages.map(message => message.id));
++  const finish = (status: RunResult["status"], content: string, code: string | null): RunResult => {
++    recorder.emit("run.finished", { status, content, code }, context);
++    return { status, content, code, messages: structuredClone(messages) };
++  };
++  recorder.emit("run.started", { input, mode: scope.mode }, context);
++
++  for (let step = 0; step < deps.maxSteps; step++) {
++    if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
++    if (scope.budget.remaining <= 0) return finish("step-limit", "达到模型调用预算", "REQUEST_BUDGET");
++
++    const requestId = `${scope.agentId}-request-${step + 1}`;
++    let snapshot;
++    try {
++      const prepared = deps.prepare ? await withCancellation(() => deps.prepare ? deps.prepare(structuredClone(messages)) : Promise.resolve(messages), signal) : messages;
++      snapshot = SnapshotSchema.parse({ id: `${requestId}-snapshot`, messages: structuredClone(prepared), tools: structuredClone(deps.tools.definitions()) });
++    } catch {
++      return signal.aborted ? finish("cancelled", "任务已取消", "CANCELLED") : finish("failed", "无法准备模型请求上下文", "CONTEXT_ERROR");
++    }
++    if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
++    messages = structuredClone(snapshot.messages);
++    recorder.snapshot(snapshot);
++    scope.budget.remaining -= 1;
++    // @anchor model-request：发出模型请求
++    recorder.emit("model.requested", { requestId, snapshotId: snapshot.id, purpose: "task" }, { ...context, anchorId: "model-request" });
++    let response: ModelResponse;
++    try {
++      response = await withCancellation(() => deps.model.complete({ messages: structuredClone(snapshot.messages), tools: structuredClone(snapshot.tools), purpose: "task" }, signal), signal);
++    } catch (error) {
++      if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
++      const code = error instanceof ModelError ? error.code : "MODEL_ERROR";
++      return finish("failed", code === "MODEL_TIMEOUT" ? "模型请求超时" : "模型请求失败", code);
++    }
++    if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
++    const message = MessageSchema.safeParse(response.message);
++    const usage = UsageSchema.safeParse(response.usage);
++    const calls = message.success ? message.data.toolCalls ?? [] : [];
++    if (!message.success || !usage.success || message.data.role !== "assistant" || message.data.source !== "model"
++      || messageIds.has(message.data.id) || calls.some(call => callIds.has(call.id))
++      || !["complete", "tools", "refusal", "limit"].includes(response.finish)
++      || (response.finish === "tools") !== (calls.length > 0)) {
++      return finish("failed", "模型响应不符合消息与调用契约", "INVALID_MODEL_RESPONSE");
++    }
++    messageIds.add(message.data.id);
++    calls.forEach(call => callIds.add(call.id));
++    recorder.emit("model.responded", { requestId, message: message.data, usage: usage.data, finish: response.finish }, context);
++    messages.push(message.data);
++    if (response.finish === "refusal") return finish("failed", message.data.content, "MODEL_REFUSAL");
++    if (response.finish === "limit") return finish("step-limit", message.data.content, "MODEL_LIMIT");
++    if (response.finish === "complete") return finish("completed", message.data.content, null);
++
++    for (const call of calls) {
++      if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
++      // @anchor tool-execute：执行受控工具
++      recorder.emit("tool.requested", { call }, { ...context, anchorId: "tool-execute" });
++      let result: ToolResult;
++      try {
++        result = await withCancellation(() => deps.tools.execute(structuredClone(call), scope, signal), signal);
++        if (result.callId !== call.id || (result.denied && !result.isError)) throw new Error("无效工具结果");
++      } catch {
++        result = { callId: call.id, content: signal.aborted ? "CANCELLED：工具调用已取消" : "TOOL_ERROR：工具执行失败", isError: true, denied: false };
++      }
++      recorder.emit("tool.finished", result, context);
++      const id = `${scope.agentId}-tool-${step + 1}-${calls.indexOf(call) + 1}`;
++      messages.push({ id, role: "tool", source: "tool", toolCallId: call.id, content: result.content });
++      messageIds.add(id);
++      if (signal.aborted) return finish("cancelled", "任务已取消", "CANCELLED");
++    }
++  }
++  return signal.aborted ? finish("cancelled", "任务已取消", "CANCELLED") : finish("step-limit", "达到单 Agent 轮数上限", "STEP_LIMIT");
++}
+diff --git a/packages/core/src/ports.ts b/packages/core/src/ports.ts
+new file mode 100644
+index 0000000..7b624d3
+--- /dev/null
++++ b/packages/core/src/ports.ts
+@@ -0,0 +1,61 @@
++import type { ApprovalRequest, Message, RunMode, RunStatus, Snapshot, ToolCall, ToolDefinition, TraceEvent, Usage } from "@harness/contracts";
++
++export interface ModelRequest {
++  messages: readonly Message[];
++  tools: readonly ToolDefinition[];
++  purpose: "task" | "summary";
++}
++export interface ModelResponse {
++  message: Message;
++  usage: Usage;
++  finish: "complete" | "tools" | "refusal" | "limit";
++}
++export interface ModelPort {
++  complete(request: ModelRequest, signal: AbortSignal): Promise<ModelResponse>;
++}
++export interface RunScope {
++  agentId: string;
++  parentAgentId: string | null;
++  depth: number;
++  mode: RunMode;
++  budget: { remaining: number };
++}
++export interface ToolResult {
++  callId: string;
++  content: string;
++  isError: boolean;
++  denied: boolean;
++}
++export interface ToolExecutor {
++  definitions(): readonly ToolDefinition[];
++  execute(call: ToolCall, scope: RunScope, signal: AbortSignal): Promise<ToolResult>;
++}
++export interface EventContext {
++  agentId: string;
++  parentAgentId: string | null;
++  anchorId: string | null;
++}
++export interface RecordedRun { events: TraceEvent[]; snapshots: Snapshot[] }
++export interface TraceRecorder {
++  emit<T extends TraceEvent["type"]>(type: T, payload: Extract<TraceEvent, { type: T }>["payload"], context: EventContext): void;
++  snapshot(snapshot: Snapshot): void;
++  read(): RecordedRun;
++}
++export interface ApprovalPort {
++  decide(request: ApprovalRequest, signal: AbortSignal): Promise<{ decision: "allow" | "deny"; reason: string }>;
++}
++export interface RunDependencies {
++  model: ModelPort;
++  tools: ToolExecutor;
++  recorder: TraceRecorder;
++  scope: RunScope;
++  signal: AbortSignal;
++  maxSteps: number;
++  prepare?: (messages: readonly Message[]) => Promise<readonly Message[]>;
++}
++export interface RunResult {
++  status: RunStatus;
++  content: string;
++  code: string | null;
++  messages: Message[];
++}
+diff --git a/packages/core/src/replay.ts b/packages/core/src/replay.ts
+new file mode 100644
+index 0000000..b763c12
+--- /dev/null
++++ b/packages/core/src/replay.ts
+@@ -0,0 +1,28 @@
++import type { PublicTrace, RunStatus, TraceEvent } from "@harness/contracts";
++
++export interface ReplayState {
++  step: number;
++  activeAgentId: string;
++  visibleEvents: TraceEvent[];
++  snapshotId: string | null;
++  lastContent: string;
++  status: "idle" | RunStatus;
++}
++export function projectTrace(trace: PublicTrace, requestedStep: number): ReplayState {
++  const step = Math.max(0, Math.min(trace.events.length - 1, Number.isFinite(requestedStep) ? Math.floor(requestedStep) : 0));
++  const rootId = trace.events[0]?.agentId ?? "main";
++  const visibleEvents = structuredClone(trace.events.slice(0, step + 1));
++  let snapshotId: string | null = null;
++  let lastContent = "";
++  let status: ReplayState["status"] = "idle";
++  for (const event of visibleEvents) {
++    if (event.type === "model.requested") snapshotId = event.payload.snapshotId;
++    if (event.type === "model.responded") lastContent = event.payload.message.content;
++    if (event.type === "tool.finished") lastContent = event.payload.content;
++    if (event.type === "run.finished") {
++      lastContent = event.payload.content;
++      if (event.agentId === rootId) status = event.payload.status;
++    }
++  }
++  return { step, activeAgentId: visibleEvents.at(-1)?.agentId ?? rootId, visibleEvents, snapshotId, lastContent, status };
++}
+diff --git a/packages/runtime/package.json b/packages/runtime/package.json
+index b834c30..2660cb4 100644
+--- a/packages/runtime/package.json
++++ b/packages/runtime/package.json
+@@ -3,6 +3,12 @@
+   "version": "0.1.0",
+   "private": true,
+   "type": "module",
+-  "exports": { ".": "./src/index.ts" },
+-  "dependencies": { "@harness/contracts": "0.1.0", "@harness/core": "0.1.0" }
++  "exports": {
++    ".": "./src/index.ts"
++  },
++  "dependencies": {
++    "@harness/contracts": "0.1.0",
++    "@harness/core": "0.1.0",
++    "openai": "7.65.0"
++  }
+ }
+diff --git a/packages/runtime/src/index.ts b/packages/runtime/src/index.ts
+index cb0ff5c..20eddf1 100644
+--- a/packages/runtime/src/index.ts
++++ b/packages/runtime/src/index.ts
+@@ -1 +1,9 @@
+-export {};
++export { createRecorder } from "./trace/recorder.js";
++export { resolveWorkspacePath } from "./policy/workspace.js";
++export { createFileTools } from "./tools/files.js";
++export { createScriptedModel } from "./models/scripted.js";
++export { createLiveModel } from "./models/openai-compatible.js";
++export type { LiveModelConfig } from "./models/openai-compatible.js";
++export { createRuntime } from "./runtime.js";
++export type { Runtime, RuntimeOptions } from "./runtime.js";
++export { createLesson01Model } from "./models/lesson-01.js";
+diff --git a/packages/runtime/src/models/lesson-01.ts b/packages/runtime/src/models/lesson-01.ts
+new file mode 100644
+index 0000000..5bacb97
+--- /dev/null
++++ b/packages/runtime/src/models/lesson-01.ts
+@@ -0,0 +1,20 @@
++import type { ModelPort, ModelResponse } from "@harness/core";
++import { createScriptedModel } from "./scripted.js";
++
++export function createLesson01Model(): ModelPort {
++  const usage: ModelResponse["usage"] = { source: "unknown", inputTokens: null, outputTokens: null };
++  const scripted = createScriptedModel([
++    { message: { id: "lesson-01-read", role: "assistant", source: "model", content: "先读取 request.md，再根据工具结果说明需求。", toolCalls: [{ id: "read-request", name: "read_file", arguments: { path: "request.md" } }] }, finish: "tools", usage },
++    { message: { id: "lesson-01-answer", role: "assistant", source: "model", content: "已读取 request.md。当前课程只提供读取工具；本次完成需求阅读，后续课程再加入计划与写入审批。" }, finish: "complete", usage },
++  ]);
++  return {
++    complete(request, signal) {
++      const lastResult = [...request.messages].reverse().find(message => message.role === "tool" && message.toolCallId === "read-request");
++      // 脚本只固定模型回答；工具失败仍须终止，不能靠固定结尾冒充成功。
++      if (lastResult && /^(?:[A-Z_]+)：/u.test(lastResult.content)) return Promise.resolve({
++        message: { id: "lesson-01-read-failed", role: "assistant", source: "model", content: "工具未能读到需求，因此本次需求阅读尚未完成。" }, finish: "refusal", usage,
++      });
++      return scripted.complete(request, signal);
++    },
++  };
++}
+diff --git a/packages/runtime/src/models/openai-compatible.ts b/packages/runtime/src/models/openai-compatible.ts
+new file mode 100644
+index 0000000..67c0cb5
+--- /dev/null
++++ b/packages/runtime/src/models/openai-compatible.ts
+@@ -0,0 +1,92 @@
++import OpenAI from "openai";
++import type { ChatCompletion, ChatCompletionMessageParam } from "openai/resources/chat/completions";
++import { JsonObjectSchema, MessageSchema, ToolCallSchema, UsageSchema } from "@harness/contracts";
++import type { Message } from "@harness/contracts";
++import { ModelError } from "@harness/core";
++import type { ModelPort, ModelResponse } from "@harness/core";
++
++export interface LiveModelConfig {
++  baseURL: string;
++  model: string;
++  apiKey: string;
++  fetch?: typeof globalThis.fetch;
++}
++function toSdkMessage(message: Message): ChatCompletionMessageParam {
++  switch (message.role) {
++    case "system": return { role: "system", content: message.content };
++    case "user": return { role: "user", content: message.content };
++    case "assistant": return {
++      role: "assistant", content: message.content,
++      ...(message.toolCalls?.length ? { tool_calls: message.toolCalls.map(call => ({ id: call.id, type: "function", function: { name: call.name, arguments: JSON.stringify(call.arguments) } })) } : {}),
++    };
++    case "tool": {
++      if (!message.toolCallId) throw new ModelError("INVALID_MODEL_RESPONSE");
++      return { role: "tool", content: message.content, tool_call_id: message.toolCallId };
++    }
++    default: {
++      const unreachable: never = message.role;
++      return unreachable;
++    }
++  }
++}
++
++function normalize(response: ChatCompletion, id: string): ModelResponse {
++  const choice = response.choices?.[0];
++  if (!choice || !choice.message || choice.message.role !== "assistant") throw new ModelError("INVALID_MODEL_RESPONSE");
++  const { message, finish_reason: reason } = choice;
++  let finish: ModelResponse["finish"];
++  switch (reason) {
++    case "stop": finish = message.refusal ? "refusal" : "complete"; break;
++    case "tool_calls": finish = "tools"; break;
++    case "length": finish = "limit"; break;
++    case "content_filter": finish = "refusal"; break;
++    default: throw new ModelError("INVALID_MODEL_RESPONSE");
++  }
++  const calls = (message.tool_calls ?? []).map(call => {
++    if (call.type !== "function") throw new ModelError("INVALID_MODEL_RESPONSE");
++    const parsed: unknown = JSON.parse(call.function.arguments);
++    return ToolCallSchema.parse({ id: call.id, name: call.function.name, arguments: JsonObjectSchema.parse(parsed) });
++  });
++  if ((finish === "tools") !== (calls.length > 0)) throw new ModelError("INVALID_MODEL_RESPONSE");
++  const inputTokens = response.usage?.prompt_tokens ?? null;
++  const outputTokens = response.usage?.completion_tokens ?? null;
++  return {
++    message: MessageSchema.parse({ id, role: "assistant", source: "model", content: message.refusal || message.content || (finish === "refusal" ? "模型拒绝了请求" : ""), ...(calls.length ? { toolCalls: calls } : {}) }),
++    usage: UsageSchema.parse({ source: inputTokens === null && outputTokens === null ? "unknown" : "reported", inputTokens, outputTokens }),
++    finish,
++  };
++}
++
++function modelFailure(error: unknown, signal: AbortSignal): Error {
++  if (signal.aborted) return new Error("CANCELLED");
++  if (error instanceof OpenAI.APIConnectionTimeoutError) return new ModelError("MODEL_TIMEOUT");
++  if (error instanceof OpenAI.APIError && error.status === 429) return new ModelError("MODEL_RATE_LIMIT");
++  if (error instanceof SyntaxError) return new ModelError("INVALID_MODEL_RESPONSE");
++  return new ModelError("MODEL_ERROR");
++}
++
++export function createLiveModel(config: LiveModelConfig): ModelPort {
++  if (!config.baseURL.trim() || !config.model.trim() || !config.apiKey.trim()) throw new Error("MODEL_CONFIG_REQUIRED");
++  const endpoint = new URL(config.baseURL);
++  if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new Error("MODEL_CONFIG_INVALID");
++  const client = new OpenAI({ baseURL: config.baseURL, apiKey: config.apiKey, timeout: 30_000, maxRetries: 2, logLevel: "off", ...(config.fetch ? { fetch: config.fetch } : {}) });
++  let sequence = 0;
++  return {
++    async complete(request, signal) {
++      signal.throwIfAborted();
++      let response: ChatCompletion;
++      try {
++        response = await client.chat.completions.create({ model: config.model, messages: request.messages.map(toSdkMessage),
++          ...(request.tools.length ? { tools: request.tools.map(tool => ({ type: "function", function: { name: tool.name, description: tool.description, parameters: structuredClone(tool.inputSchema) } })) } : {}), stream: false,
++        }, { signal });
++      } catch (error) {
++        throw modelFailure(error, signal);
++      }
++      try {
++        return normalize(response, `model-response-${++sequence}`);
++      } catch {
++        throw new ModelError("INVALID_MODEL_RESPONSE");
++      }
++    },
++  };
++}
+diff --git a/packages/runtime/src/models/scripted.ts b/packages/runtime/src/models/scripted.ts
+new file mode 100644
+index 0000000..bf176d8
+--- /dev/null
++++ b/packages/runtime/src/models/scripted.ts
+@@ -0,0 +1,16 @@
++import type { ModelPort, ModelResponse } from "@harness/core";
++import { ModelError } from "@harness/core";
++
++export function createScriptedModel(responses: readonly ModelResponse[]): ModelPort {
++  const script = structuredClone(responses);
++  let cursor = 0;
++  return {
++    complete(_request, signal) {
++      if (signal.aborted) return Promise.reject(new Error("CANCELLED"));
++      const response = script[cursor];
++      if (!response) return Promise.reject(new ModelError("SCRIPT_EXHAUSTED"));
++      cursor++;
++      return Promise.resolve(structuredClone(response));
++    },
++  };
++}
+diff --git a/packages/runtime/src/policy/workspace.ts b/packages/runtime/src/policy/workspace.ts
+new file mode 100644
+index 0000000..518645e
+--- /dev/null
++++ b/packages/runtime/src/policy/workspace.ts
+@@ -0,0 +1,57 @@
++import { lstat, realpath, stat } from "node:fs/promises";
++import path from "node:path";
++
++export class WorkspaceError extends Error {
++  constructor(readonly code: "INVALID_PATH" | "PATH_OUTSIDE_WORKSPACE" | "FILE_NOT_FOUND" | "WORKSPACE_INVALID") {
++    super(code);
++    this.name = "WorkspaceError";
++  }
++}
++
++export function isWithinPath(root: string, candidate: string): boolean {
++  const relative = path.relative(root, candidate);
++  return relative === "" || (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
++}
++
++function missing(error: unknown): boolean {
++  return error instanceof Error && "code" in error && error.code === "ENOENT";
++}
++
++// 缺失的写入目标向上查找真实父目录；每一层已存在的链接都必须留在工作区内。
++async function resolveTarget(target: string, root: string, access: "read" | "write"): Promise<string> {
++  try {
++    const actual = await realpath(target);
++    if (!isWithinPath(root, actual)) throw new WorkspaceError("PATH_OUTSIDE_WORKSPACE");
++    return actual;
++  } catch (error) {
++    if (error instanceof WorkspaceError) throw error;
++    if (!missing(error)) throw new WorkspaceError("INVALID_PATH");
++    if (access === "read") throw new WorkspaceError("FILE_NOT_FOUND");
++    // 悬空链接不能被误当作普通缺失文件。
++    try {
++      if ((await lstat(target)).isSymbolicLink()) throw new WorkspaceError("INVALID_PATH");
++    } catch (linkError) {
++      if (!missing(linkError)) throw new WorkspaceError("INVALID_PATH");
++    }
++    const parent = path.dirname(target);
++    if (parent === target || !isWithinPath(root, parent)) throw new WorkspaceError("PATH_OUTSIDE_WORKSPACE");
++    return path.join(await resolveTarget(parent, root, "write"), path.basename(target));
++  }
++}
++
++export async function resolveWorkspacePath(root: string, relative: string, access: "read" | "write"): Promise<string> {
++  if (!relative || Array.from(relative).some(character => character.charCodeAt(0) < 32) || /[:%]/u.test(relative) || /^[\\/]/u.test(relative) || path.win32.isAbsolute(relative) || path.posix.isAbsolute(relative)
++    || relative.split(/[\\/]/u).some(part => part === ".." || (part !== "." && /[. ]$/u.test(part)))) {
++    throw new WorkspaceError("INVALID_PATH");
++  }
++  let actualRoot: string;
++  try {
++    actualRoot = await realpath(root);
++    if (!(await stat(actualRoot)).isDirectory()) throw new WorkspaceError("WORKSPACE_INVALID");
++  } catch {
++    throw new WorkspaceError("WORKSPACE_INVALID");
++  }
++  const target = path.resolve(actualRoot, relative);
++  if (!isWithinPath(actualRoot, target)) throw new WorkspaceError("PATH_OUTSIDE_WORKSPACE");
++  return resolveTarget(target, actualRoot, access);
++}
+diff --git a/packages/runtime/src/runtime.ts b/packages/runtime/src/runtime.ts
+new file mode 100644
+index 0000000..79a683f
+--- /dev/null
++++ b/packages/runtime/src/runtime.ts
+@@ -0,0 +1,40 @@
++import { realpath, stat } from "node:fs/promises";
++import type { RunMode } from "@harness/contracts";
++import { runAgent } from "@harness/core";
++import type { ApprovalPort, ModelPort, RecordedRun, RunResult } from "@harness/core";
++import { isWithinPath } from "./policy/workspace.js";
++import { createFileTools } from "./tools/files.js";
++import { createRecorder } from "./trace/recorder.js";
++
++export interface RuntimeOptions {
++  workspace: string;
++  stateDir: string;
++  lessonId: string;
++  model: ModelPort;
++  approval?: ApprovalPort;
++  signal?: AbortSignal;
++}
++export interface Runtime {
++  run(input: string, mode?: RunMode): Promise<RunResult>;
++  recording(): RecordedRun;
++}
++export function createRuntime(options: RuntimeOptions): Runtime {
++  const recorder = createRecorder();
++  let used = false;
++  return {
++    async run(input, mode = "normal") {
++      if (used) throw new Error("RUNTIME_ALREADY_USED");
++      used = true;
++      if (options.lessonId !== "lesson-01") throw new Error("UNKNOWN_LESSON");
++      const workspace = await realpath(options.workspace);
++      const stateDir = await realpath(options.stateDir);
++      if (!(await stat(workspace)).isDirectory() || !(await stat(stateDir)).isDirectory()) throw new Error("RUNTIME_DIRECTORY_REQUIRED");
++      if (isWithinPath(workspace, stateDir)) throw new Error("STATE_INSIDE_WORKSPACE");
++      return runAgent(input, { model: options.model, tools: createFileTools(workspace), recorder,
++        scope: { agentId: "main", parentAgentId: null, depth: 0, mode, budget: { remaining: 40 } },
++        maxSteps: 20, signal: options.signal ?? new AbortController().signal,
++      });
++    },
++    recording: () => recorder.read(),
++  };
++}
+diff --git a/packages/runtime/src/tools/files.ts b/packages/runtime/src/tools/files.ts
+new file mode 100644
+index 0000000..863f388
+--- /dev/null
++++ b/packages/runtime/src/tools/files.ts
+@@ -0,0 +1,49 @@
++import { open } from "node:fs/promises";
++import { JsonObjectSchema } from "@harness/contracts";
++import type { ToolExecutor } from "@harness/core";
++import { resolveWorkspacePath, WorkspaceError } from "../policy/workspace.js";
++
++const MAX_FILE_BYTES = 256 * 1024;
++const MAX_OUTPUT_BYTES = 16 * 1024;
++const TRUNCATION = "\n\n[输出已截断：仅展示文件开头，完整文件仍保留在工作区。]";
++const definition = {
++  name: "read_file", description: "读取工作区内的 UTF-8 普通文件；上限 256 KiB，输出最多 16 KiB。",
++  inputSchema: JsonObjectSchema.parse({ type: "object", properties: { path: { type: "string", description: "工作区内的相对文件路径" } }, required: ["path"], additionalProperties: false }),
++};
++
++export function createFileTools(workspace: string): ToolExecutor {
++  return {
++    definitions: () => structuredClone([definition]),
++    async execute(call, _scope, signal) {
++      const result = (content: string, isError = true) => ({ callId: call.id, content, isError, denied: false });
++      if (signal.aborted) return result("CANCELLED：工具调用已取消");
++      if (call.name !== "read_file") return result("UNKNOWN_TOOL：本课未登记该工具");
++      if (typeof call.arguments.path !== "string" || Object.keys(call.arguments).length !== 1) return result("INVALID_ARGUMENTS：需要且仅需要字符串参数 path");
++      try {
++        const filename = await resolveWorkspacePath(workspace, call.arguments.path, "read");
++        // @anchor read-file：验证文件类型与大小后再读取
++        const file = await open(filename, "r");
++        try {
++          const info = await file.stat();
++          if (!info.isFile()) return result("NOT_A_FILE：只能读取普通文件");
++          if (info.size > MAX_FILE_BYTES) return result("FILE_TOO_LARGE：文件超过 256 KiB 上限");
++          signal.throwIfAborted();
++          const buffer = Buffer.alloc(MAX_FILE_BYTES + 1);
++          const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
++          signal.throwIfAborted();
++          if (bytesRead > MAX_FILE_BYTES) return result("FILE_TOO_LARGE：文件超过 256 KiB 上限");
++          const bytes = buffer.subarray(0, bytesRead);
++          if (bytes.length <= MAX_OUTPUT_BYTES) return result(bytes.toString("utf8"), false);
++          const prefix = new TextDecoder().decode(bytes.subarray(0, MAX_OUTPUT_BYTES - Buffer.byteLength(TRUNCATION)), { stream: true });
++          return result(prefix + TRUNCATION, false);
++        } finally {
++          await file.close();
++        }
++      } catch (error) {
++        if (signal.aborted) return result("CANCELLED：工具调用已取消");
++        if (error instanceof WorkspaceError) return result(`${error.code}：文件路径检查未通过`);
++        return result("FILE_READ_ERROR：无法读取文件");
++      }
++    },
++  };
++}
+diff --git a/packages/runtime/src/trace/recorder.ts b/packages/runtime/src/trace/recorder.ts
+new file mode 100644
+index 0000000..fb2e711
+--- /dev/null
++++ b/packages/runtime/src/trace/recorder.ts
+@@ -0,0 +1,24 @@
++import { randomUUID } from "node:crypto";
++import { SnapshotSchema, TraceEventSchema } from "@harness/contracts";
++import type { RecordedRun, TraceRecorder } from "@harness/core";
++
++export function createRecorder(clock: () => number = Date.now): TraceRecorder {
++  const recording: RecordedRun = { events: [], snapshots: [] };
++  const snapshotIds = new Set<string>();
++  const startedAt = clock();
++  const prefix = randomUUID();
++  let atMs = 0;
++  return {
++    emit(type, payload, context) {
++      atMs = Math.max(atMs, Math.round(clock() - startedAt), 0);
++      const seq = recording.events.length + 1;
++      recording.events.push(TraceEventSchema.parse({ ...context, id: `${prefix}-${seq}`, seq, atMs, type, payload }));
++    },
++    snapshot(snapshot) {
++      if (snapshotIds.has(snapshot.id)) throw new Error("快照 ID 重复");
++      recording.snapshots.push(SnapshotSchema.parse(snapshot));
++      snapshotIds.add(snapshot.id);
++    },
++    read: () => structuredClone(recording),
++  };
++}

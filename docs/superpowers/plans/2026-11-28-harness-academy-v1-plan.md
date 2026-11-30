@@ -751,9 +751,9 @@ Run: `npm test -- tests/runtime/delegate.test.ts`。
 - [x] **步骤 3：测试拒绝记忆不落盘、确认后新会话才加载。** 使用独立临时 stateDir；当前会话的 system 快照不能被新记忆回写。长度限制按字符：单条 300，总量 2,000。
 - [x] **步骤 4：实现原子写入。** 对 stateDir 中专用记忆文件写入新的临时文件后 rename，不能让模型指定记忆路径。`proposeMemory` 展示原文、绑定审批摘要；损坏记忆文件返回中文错误，不覆盖原文件。
 - [x] **步骤 5：验证取消、一个子任务失败、预算耗尽和只读副作用拒绝。** 主任务汇总不能把失败任务包装成成功。
-- [ ] **步骤 6：完成第六课两个独立小节、短演示与 `--case repo-review` CLI 路径。** 本课同时加入可信 Markdown 链接检查工具 `tools/links.ts` 和样例内容；案例必须在本课标签自己就能运行，不能等 T12 才补上执行所需代码。回归全部内核行为，授权后记录 `course-v1-06`。
+- [x] **步骤 6：完成第六课两个独立小节、短演示与 `--case repo-review` CLI 路径。** 本课同时加入可信 Markdown 链接检查工具 `tools/links.ts` 和样例内容；案例必须在本课标签自己就能运行，不能等 T12 才补上执行所需代码。回归全部内核行为，授权后记录 `course-v1-06`。
 
-  实现与验证已于 2026-11-29 完成：266 项测试、typecheck、lint、六课静态导出、实际 CLI 和 9 项浏览器用例通过。四份第六课/案例轨迹共用真实内核记录，包含新会话加载记忆。见 [T08 验证记录](../../verification/2026-11-29-t08.md)。按用户新流程，变更保留在 `codex/t08-subagents-memory`；本轮用户明确要求先 PR，已授权本次提交、推送与 PR。用户确认合并后再在 main 建立 `course-v1-06`。因此本步骤仍未勾选，未进入 T09。
+  2026-11-29 初版通过 266 项测试；PR #1 审阅后的 R1 增补容量回归并重录四份回放，合并前 275 项测试、typecheck、lint、静态构建与 9 项浏览器用例通过。用户授权后 PR #1 squash 合并到 `ef88e053e7a4b03c4a928aed82158afbc1abd345`，本地 `course-v1-06` 已固定该提交，尚未推送标签。随后在 `codex/t09-course-provenance` 开始 T09。原始 T08 证据见 [T08 验证记录](../../verification/2026-11-29-t08.md)，后续检查点见 [T09 验证记录](../../verification/2026-11-29-t09.md)。
 
 **完成条件：** 六个课程里程碑真实存在；若 Git 未授权则停止，不虚构最终标签。
 
@@ -772,7 +772,7 @@ Run: `npm test -- tests/runtime/delegate.test.ts`。
 - `CourseBundle = {lessonId:string;source:Extract<PublicTrace["source"],{kind:"pinned"}>;files:{path:string;text:string;sha256:string}[];anchors:PublicTrace["anchors"];diff:string}`。
 - `checkProvenance(repo:string, curriculum:Curriculum): Promise<void>` 与 `verifyCourse(repo:string, tag:string): Promise<void>`。
 
-- [ ] **步骤 1：用授权后建立的课程仓库测试，不动当前工作树。** 将导出前后 `git status --short` 保存为字符串，断言相等；读取不允许使用 `git checkout` 切换用户分支。
+- [x] **步骤 1：用授权后建立的课程仓库测试，不动当前工作树。** 将导出前后 `git status --short` 保存为字符串，断言相等；读取不允许使用 `git checkout` 切换用户分支。
 
 ```typescript
 import { expect, it } from "vitest";
@@ -801,12 +801,14 @@ it("固定版本导出不切换分支或修改工作树", async () => {
 
 该集成测试在取得课程 Git 授权且真实标签已建立后运行；不在测试里偷偷创建或提交另一个仓库。
 
-- [ ] **步骤 2：实现固定版本读取与 Diff。** 用 `execFile` 参数数组运行 `git rev-parse tag^{commit}`、`git show SHA:path`、`git diff from to -- paths`；参数预先验证，不能拼接 shell 字符串。记录完整 SHA，文件 hash 使用 SHA-256，统一路径为 `/`。
-- [ ] **步骤 3：生成源码锚点。** 课程实现从 T02 起在稳定位置标注中文注释，例如 `// @anchor model-request：发出模型请求`。导出器读取对应 SHA 定位标记，缺失或重复即报错；不靠最终工作区行号解释旧版源码。
-- [ ] **步骤 4：独立验证历史版本。** 将每个标签导出到新建临时目录，安装该标签锁定依赖，运行其已存在的测试和 scripted CLI。输出每份目录供人工清理，不自动删除。六个标签不能全部解析到同一个 SHA。
-- [ ] **步骤 5：生成公开课程包。** 写入 `apps/web/public/academy/courses/<lessonId>.json`、`diffs/<lessonId>.diff`，更新清单 pinned 引用。已有目标文件先读再更新；生成失败不覆盖上一个完整包。
+- [x] **步骤 2：实现固定版本读取与 Diff。** 用 `execFile` 参数数组运行 `git rev-parse tag^{commit}`、`git show SHA:path`、`git diff from to -- paths`；参数预先验证，不能拼接 shell 字符串。记录完整 SHA，文件 hash 使用 SHA-256，统一路径为 `/`。
+- [x] **步骤 3：生成源码锚点。** 课程实现从 T02 起在稳定位置标注中文注释，例如 `// @anchor model-request：发出模型请求`。导出器读取对应 SHA 定位标记，缺失或重复即报错；不靠最终工作区行号解释旧版源码。
+- [x] **步骤 4：独立验证历史版本。** 将每个标签导出到新建临时目录，安装该标签锁定依赖，运行其已存在的测试和 scripted CLI。输出每份目录供人工清理，不自动删除。六个标签不能全部解析到同一个 SHA。
+- [x] **步骤 5：生成公开课程包。** 写入 `apps/web/public/academy/courses/<lessonId>.json`、`diffs/<lessonId>.diff`，更新清单 pinned 引用。已有目标文件先读再更新；生成失败不覆盖上一个完整包。
 
 Run: `npm run course:verify -- --all`、`npm run content:provenance`、`npm test -- tests/content/provenance.test.ts`。在根 scripts 中登记相应 `tsx scripts/...` 命令。
+
+2026-11-29 本地完成：六个真实 SHA 的源码包、独立 Diff、61 份文件引用与 63 个锚点核验通过；历史副本分别通过 157、163、191、219、238、275 项原版测试和各自 scripted CLI。首次 `--all` 在第二课安装触及 300 秒上限，保留现场后补充安装诊断并以 600 秒有界上限从第二课逐课继续，未重复第一课。T09 定向 13 项、全量回归 287 项、typecheck、lint、静态构建与 9 项 E2E 通过。证据和各次命令结果见 [T09 验证记录](../../verification/2026-11-29-t09.md)。T09 尚未提交、推送或创建 PR；第六课标签尚未推送，T10 未开始。
 
 **完成条件：** Git 用于作者生成和追溯，网站展示不依赖 Git API 或浏览器中的执行权限。
 
