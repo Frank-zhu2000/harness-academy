@@ -1,0 +1,146 @@
+[
+  {
+    "lessonId": "lesson-01",
+    "tag": "course-v1-01",
+    "commit": "4922e79f900f30bfb023f8efd4a609cb3b8ea6ad",
+    "tests": 157,
+    "stages": [
+      {
+        "name": "install",
+        "exitCode": 0,
+        "milliseconds": 223276
+      },
+      {
+        "name": "test",
+        "exitCode": 0,
+        "milliseconds": 10480
+      },
+      {
+        "name": "cli",
+        "exitCode": 0,
+        "milliseconds": 1876
+      }
+    ],
+    "status": "passed"
+  },
+  {
+    "lessonId": "lesson-02",
+    "tag": "course-v1-02",
+    "commit": "7719c4bc117accdd59875152774153df0df376b6",
+    "tests": 163,
+    "stages": [
+      {
+        "name": "install",
+        "exitCode": 0,
+        "milliseconds": 203413
+      },
+      {
+        "name": "test",
+        "exitCode": 0,
+        "milliseconds": 10255
+      },
+      {
+        "name": "cli",
+        "exitCode": 0,
+        "milliseconds": 1861
+      }
+    ],
+    "status": "passed"
+  },
+  {
+    "lessonId": "lesson-03",
+    "tag": "course-v1-03",
+    "commit": "7f36727bed4d90c27a51ce497751b831160d9ee0",
+    "tests": 191,
+    "stages": [
+      {
+        "name": "install",
+        "exitCode": 0,
+        "milliseconds": 221189
+      },
+      {
+        "name": "test",
+        "exitCode": 0,
+        "milliseconds": 16819
+      },
+      {
+        "name": "cli",
+        "exitCode": 0,
+        "milliseconds": 2005
+      }
+    ],
+    "status": "passed"
+  },
+  {
+    "lessonId": "lesson-04",
+    "tag": "course-v1-04",
+    "commit": "6c3802d6cde47f71d0df39eb8eeac2d04f089a25",
+    "tests": 219,
+    "stages": [
+      {
+        "name": "install",
+        "exitCode": 0,
+        "milliseconds": 210522
+      },
+      {
+        "name": "test",
+        "exitCode": 0,
+        "milliseconds": 17447
+      },
+      {
+        "name": "cli",
+        "exitCode": 0,
+        "milliseconds": 2290
+      }
+    ],
+    "status": "passed"
+  },
+  {
+    "lessonId": "lesson-05",
+    "tag": "course-v1-05",
+    "commit": "5430a7f1cabc4e8b88b49f122c96cdd8ded58773",
+    "tests": 238,
+    "stages": [
+      {
+        "name": "install",
+        "exitCode": 0,
+        "milliseconds": 209360
+      },
+      {
+        "name": "test",
+        "exitCode": 0,
+        "milliseconds": 18316
+      },
+      {
+        "name": "cli",
+        "exitCode": 0,
+        "milliseconds": 1951
+      }
+    ],
+    "status": "passed"
+  },
+  {
+    "lessonId": "lesson-06",
+    "tag": "course-v1-06",
+    "commit": "ef88e053e7a4b03c4a928aed82158afbc1abd345",
+    "tests": 275,
+    "stages": [
+      {
+        "name": "install",
+        "exitCode": 0,
+        "milliseconds": 215483
+      },
+      {
+        "name": "test",
+        "exitCode": 0,
+        "milliseconds": 24985
+      },
+      {
+        "name": "cli",
+        "exitCode": 0,
+        "milliseconds": 2058
+      }
+    ],
+    "status": "passed"
+  }
+]

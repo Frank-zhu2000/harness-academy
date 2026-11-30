@@ -22,6 +22,7 @@
     "course:export": "tsx scripts/export-course.ts",
     "course:verify": "tsx scripts/verify-course.ts",
     "content:provenance": "tsx scripts/check-provenance.ts",
+    "content:check": "tsx scripts/check-content.ts",
     "build:web": "npm run build --workspace @harness/web",
     "test:e2e": "playwright test"
   },

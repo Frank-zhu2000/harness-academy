@@ -1,0 +1,2 @@
+# 历史报告逐字存档：保留原始 CRLF 字节，不作为本次代码差异渲染。
+pr1-review-original.md -text -diff

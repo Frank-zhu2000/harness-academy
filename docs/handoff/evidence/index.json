@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30",
+  "historical": true,
+  "files": [
+    {
+      "path": "t09-history-results.json",
+      "source": ".verification/t09-history-results.json",
+      "originalSha256": "7c70012b9104aad54e4fb7fea9a4f870c6b1ffa1324c0ad6544dd0321fce2d99",
+      "sha256": "b121a29261c97dc9aa295b68dc3d6faab4581dcb4e6f5f592e496a0dea394918",
+      "transformation": "保留结果字段，省略本机 directory 字段；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-tests.txt",
+      "source": ".verification/t10-pr-2026-11-30/tests.log",
+      "originalSha256": "3ee9f63f6b08292fe4f33abe84674db80dc25b1a102b8096e02ff271269dfe45",
+      "sha256": "43fddbbb42bc0e77b71888cd223e96b74741e674a3873f63ac9ed0981aaa2294",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-typecheck.txt",
+      "source": ".verification/t10-pr-2026-11-30/typecheck.log",
+      "originalSha256": "f71f6e26ae4df3c9d7fa8f45567d0be1f6691399871ca7b836a51b80aa520f78",
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-lint.txt",
+      "source": ".verification/t10-pr-2026-11-30/lint.log",
+      "originalSha256": "016ce9862d492d05b6c0fd3936d0ef7d146d728ba5ddc94e9d78d89cf38a367d",
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-provenance.txt",
+      "source": ".verification/t10-pr-2026-11-30/provenance.log",
+      "originalSha256": "ad8767b472fcdb220498a7921eb968ff15e2f4211c3a14f10dd27732617e6abe",
+      "sha256": "14a6cbbd1df321b836d2e008dad794a2aa832955b5739ad89694153aef346788",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-build-root.txt",
+      "source": ".verification/t10-player-2026-11-30/build-root.log",
+      "originalSha256": "3f5dc254a9d4431b7d66b0a61db29d31104029f89869c173330ebddc6e87167a",
+      "sha256": "ad82bd346a5743c702d6e24f4e1bc50a9890dc773d50e22187e2deb921726c71",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-build-subpath.txt",
+      "source": ".verification/t10-player-2026-11-30/build-subpath.log",
+      "originalSha256": "184373b409ba1ea01c6992c8acd5523e74a8b86104045583fff7c139a4931084",
+      "sha256": "bb8cfc4d1f0b6562f4b8bd602fdaea3731633df7709268a164b46aa2b4eede3e",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-e2e-root.txt",
+      "source": ".verification/t10-player-2026-11-30/e2e-root.log",
+      "originalSha256": "e3c2f8daf7289f20c8b2cefb1206dc1e3164d0f6078abba00d17f1a6a17eef17",
+      "sha256": "988b3396bf727efd54fcafcccd272debb4d451b0a0e78090adc6ddbfa7d9990d",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-e2e-subpath.txt",
+      "source": ".verification/t10-player-2026-11-30/e2e-subpath.log",
+      "originalSha256": "5a62fd91f7d1910163a3c61715cafdf5c7b804b2c16144103b25a07d50a093b1",
+      "sha256": "4574711a42bc8ac1d514f7d2dd5e71149a2ee838ec5dddd91bac7d7c30355330",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-merged-pr.json",
+      "source": ".verification/t10-pr-2026-11-30/merged-pr.json",
+      "originalSha256": "bd01fa6af061c679ddc9160d049c28be2208387e12a136446d9c3e2879ca0dfb",
+      "sha256": "fb452122dc0d03cb9cbac2b6e5da989f2d12aba73c7611db7b43112cf01be851",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t10-local-sync.json",
+      "source": ".verification/t10-pr-2026-11-30/local-sync.json",
+      "originalSha256": "887f3a314e55d6963a8f96a0df9b0bdaefdb6b44ee0c777add39b4baf461719d",
+      "sha256": "4d30ea089b28f30a4c48cccb11b185feabd908424203657bba449d09b9ad6d25",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-tests.txt",
+      "source": ".verification/t11-content-2026-11-30/full-tests-final.log",
+      "originalSha256": "83ff16fdfb00fc99ceedadaa014c2b26c6bff314f791ee41d53f2a567694ed24",
+      "sha256": "5d8a5c5c6175f7799b09af21e85b460dd85fca36e028c714bb6b2f85f5f3cdd5",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-typecheck.txt",
+      "source": ".verification/t11-content-2026-11-30/typecheck-final.log",
+      "originalSha256": "f71f6e26ae4df3c9d7fa8f45567d0be1f6691399871ca7b836a51b80aa520f78",
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-lint.txt",
+      "source": ".verification/t11-content-2026-11-30/lint-final.log",
+      "originalSha256": "016ce9862d492d05b6c0fd3936d0ef7d146d728ba5ddc94e9d78d89cf38a367d",
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-draft.txt",
+      "source": ".verification/t11-content-2026-11-30/draft-final.log",
+      "originalSha256": "28e365868461effc293f22bda007e9a1e41dd2e51ff2bfc474d35bc37f4cf442",
+      "sha256": "6126c206cc5d972d955cf0ff48973b1a8526d1058dd54cf9119a75dffa306f5a",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-release.txt",
+      "source": ".verification/t11-content-2026-11-30/release-final.log",
+      "originalSha256": "2b016b7530cfb0281cfe059aa22ae93445d328880c07fdba34c2768d2459cf6e",
+      "sha256": "a5bd6a836a6fb7d4cf68c4fad1fbe3ae7b96671e7cc2ad804fd33c5057850487",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-invalid-mode.txt",
+      "source": ".verification/t11-content-2026-11-30/invalid-mode.log",
+      "originalSha256": "2908c72c38436c8bd95d1b1251feb31585451a5de4ea3d3b5ea4e566afdfc78f",
+      "sha256": "36744b8c768b412c3f5c41cd500fb9f820092b0c6015dbf756682f9fbcd409ea",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "t11-content-exits.json",
+      "source": ".verification/t11-content-2026-11-30/content-exits-final.json",
+      "originalSha256": "6fcd734837a08401f80d6edff7f4298d802719a1b24aeecae7c33e8ec4fe6e73",
+      "sha256": "62932810dd7d5d0c03194b67c4c95575d619b324d172e3530ec87d03cb40ed9c",
+      "transformation": "去除终端控制符，替换机器仓库根路径；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "handoff-tests.txt",
+      "source": ".verification/handoff-2026-11-30/tests.log",
+      "originalSha256": "7f2ce797ec1e996f0c1fb0ba0e658cdfe84220b2a6129461b87a6c6533645189",
+      "sha256": "0c04ea7bba1da8cc4895c6ef0094161f7889c3e9a70acb7fa2fb096ea83a10b4",
+      "transformation": "替换机器根路径/终端控制符；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "handoff-typecheck.txt",
+      "source": ".verification/handoff-2026-11-30/typecheck.log",
+      "originalSha256": "f71f6e26ae4df3c9d7fa8f45567d0be1f6691399871ca7b836a51b80aa520f78",
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa",
+      "transformation": "替换机器根路径/终端控制符；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "handoff-lint.txt",
+      "source": ".verification/handoff-2026-11-30/lint.log",
+      "originalSha256": "016ce9862d492d05b6c0fd3936d0ef7d146d728ba5ddc94e9d78d89cf38a367d",
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58",
+      "transformation": "替换机器根路径/终端控制符；统一 LF 并移除行末空白和多余尾空行"
+    },
+    {
+      "path": "handoff-provenance.txt",
+      "source": ".verification/handoff-2026-11-30/provenance.log",
+      "originalSha256": "ad8767b472fcdb220498a7921eb968ff15e2f4211c3a14f10dd27732617e6abe",
+      "sha256": "14a6cbbd1df321b836d2e008dad794a2aa832955b5739ad89694153aef346788",
+      "transformation": "替换机器根路径/终端控制符；统一 LF 并移除行末空白和多余尾空行"
+    }
+  ]
+}

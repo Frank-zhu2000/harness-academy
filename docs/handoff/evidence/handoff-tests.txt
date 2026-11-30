@@ -1,0 +1,36 @@
+
+> harness-academy@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 [REPO_ROOT]
+
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-epVwaT
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-wWy0SF
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-76upmV
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-Xxjcej
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-MIrLZB
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-M0r5tU
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-gRB6H4
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-QktG3F
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-rF3YRw
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-qxofmP
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-gSI5Im
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-z3WXms
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-29PKZz
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-VfDUnl
+计划测试目录保留：[REPO_ROOT]\.verification\planning-msBP4e
+计划测试目录保留：[REPO_ROOT]\.verification\planning-ozycDO
+计划测试目录保留：[REPO_ROOT]\.verification\planning-DQJw9n
+计划测试目录保留：[REPO_ROOT]\.verification\planning-Kspuzf
+计划测试目录保留：[REPO_ROOT]\.verification\planning-B08lRv
+计划测试目录保留：[REPO_ROOT]\.verification\planning-QbzGX7
+读回核对测试目录保留：[REPO_ROOT]\.verification\hello-verify-YT91ZD
+
+ Test Files  30 passed (30)
+      Tests  331 passed (331)
+   Start at  19:51:26
+   Duration  53.72s (tests 76%, import 22%, environment 2%, transform 1%, worker 1%)
+
+    Isolate  30 workers spawned · ~230ms startup each (spawn + environment, per file)
+             at least ~6.66s faster with isolate: false — reuses workers across files instead of one per file

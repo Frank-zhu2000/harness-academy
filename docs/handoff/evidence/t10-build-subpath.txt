@@ -1,0 +1,50 @@
+
+> harness-academy@0.1.0 build:web
+> npm run build --workspace @harness/web
+
+
+> @harness/web@0.1.0 build
+> next build --webpack && node ../../scripts/normalize-next-static-export.mjs out
+
+▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.ts took 74ms
+- Experiments (use with caution):
+  · extensionAlias
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 23.9s
+  Running TypeScript ...
+  Finished TypeScript in 2.9s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/25) ...
+  Generating static pages using 7 workers (6/25)
+  Generating static pages using 7 workers (12/25)
+  Generating static pages using 7 workers (18/25)
+✓ Generating static pages using 7 workers (25/25) in 2.5s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├   /diff/[lessonId]
+│ ├ ● /diff/lesson-01
+│ ├ ● /diff/lesson-02
+│ ├ ● /diff/lesson-03
+│ └ ● [+3 more paths]
+├   /learn/[slug]
+│ ├ ● /learn/minimal-loop
+│ ├ ● /learn/tools-events
+│ ├ ● /learn/permissions-planning
+│ └ ● [+3 more paths]
+└   /playground/[traceId]
+  ├ ● /playground/lesson-01-scripted
+  ├ ● /playground/lesson-02-scripted
+  ├ ● /playground/lesson-03-scripted
+  └ ● [+7 more paths]
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+静态导出分段校正完成：新增 23 个扁平文件。

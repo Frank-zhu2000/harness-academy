@@ -869,7 +869,7 @@ Run: `npm test -- tests/core/replay.test.ts tests/web/player.test.tsx`；`npm ru
 - `loadCases(): Promise<CaseEntry[]>`，引用 T01 定义；`loadGlossary(): Promise<{term:string;definition:string;lessonIds:string[]}[]>`。
 - MDX 组件仅开放受控 `CodeExcerpt`、`TraceLink`、`Callout`、`Exercise`，源码从课程包读取，不能再复制一份手写展示版本。
 
-- [ ] **步骤 1：测试 draft 与 release 不是一回事。**
+- [x] **步骤 1：测试 draft 与 release 不是一回事。**
 
 ```typescript
 import { expect, it } from "vitest";
