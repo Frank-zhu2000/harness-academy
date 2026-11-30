@@ -10,7 +10,9 @@
       "prerequisites": [],
       "articlePath": "content/lessons/01-minimal-loop.mdx",
       "codeRef": {
-        "kind": "draft",
+        "kind": "pinned",
+        "tag": "course-v1-01",
+        "commit": "4922e79f900f30bfb023f8efd4a609cb3b8ea6ad",
         "files": [
           {
             "path": "packages/core/src/loop.ts",
@@ -21,20 +23,20 @@
             "sha256": "2845c541ccc54593d79cb719592daa93155da518a4ff3984616745bb7f701778"
           },
           {
-            "path": "packages/runtime/src/tools/files.ts",
-            "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940"
+            "path": "packages/runtime/src/models/lesson-01.ts",
+            "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
           },
           {
             "path": "packages/runtime/src/policy/workspace.ts",
             "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
           },
           {
-            "path": "packages/runtime/src/trace/recorder.ts",
-            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "df51e7b21809d47374e3d80f7236b1d852eb23aa383fcfcf9d9aea0a59796490"
           },
           {
-            "path": "packages/runtime/src/models/lesson-01.ts",
-            "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
           }
         ]
       },
@@ -54,27 +56,29 @@
       ],
       "articlePath": "content/lessons/02-tools-events.mdx",
       "codeRef": {
-        "kind": "draft",
+        "kind": "pinned",
+        "tag": "course-v1-02",
+        "commit": "7719c4bc117accdd59875152774153df0df376b6",
         "files": [
           {
             "path": "packages/core/src/loop.ts",
             "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20"
           },
           {
-            "path": "packages/runtime/src/tools/registry.ts",
-            "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da"
+            "path": "packages/runtime/src/models/lesson-02.ts",
+            "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
           },
           {
             "path": "packages/runtime/src/tools/files.ts",
             "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940"
           },
           {
-            "path": "packages/runtime/src/trace/recorder.ts",
-            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da"
           },
           {
-            "path": "packages/runtime/src/models/lesson-02.ts",
-            "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
           }
         ]
       },
@@ -94,19 +98,21 @@
       ],
       "articlePath": "content/lessons/03-permissions-planning.mdx",
       "codeRef": {
-        "kind": "draft",
+        "kind": "pinned",
+        "tag": "course-v1-03",
+        "commit": "7f36727bed4d90c27a51ce497751b831160d9ee0",
         "files": [
           {
             "path": "packages/core/src/loop.ts",
             "sha256": "41078a58543eed9e7187c2c50b877ff18ce8401f71c9a755e8c4b815d9444a5c"
           },
           {
-            "path": "packages/runtime/src/tools/registry.ts",
-            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+            "path": "packages/runtime/src/extensions/planning.ts",
+            "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
           },
           {
-            "path": "packages/runtime/src/tools/files.ts",
-            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+            "path": "packages/runtime/src/models/lesson-03.ts",
+            "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
           },
           {
             "path": "packages/runtime/src/policy/approval.ts",
@@ -121,12 +127,12 @@
             "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
           },
           {
-            "path": "packages/runtime/src/extensions/planning.ts",
-            "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
           },
           {
-            "path": "packages/runtime/src/models/lesson-03.ts",
-            "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
           }
         ]
       },
@@ -147,39 +153,29 @@
       ],
       "articlePath": "content/lessons/04-context-engineering.mdx",
       "codeRef": {
-        "kind": "draft",
+        "kind": "pinned",
+        "tag": "course-v1-04",
+        "commit": "6c3802d6cde47f71d0df39eb8eeac2d04f089a25",
         "files": [
           {
             "path": "packages/core/src/context.ts",
             "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
           },
           {
-            "path": "packages/core/src/loop.ts",
-            "sha256": "002a7f088c16733fd69b2f02af5a29fde786140005790cea5db49f74793793c0"
-          },
-          {
             "path": "packages/core/src/errors.ts",
             "sha256": "a22ecf89d59af0a3fcf8d7c8777e0270283790be989baa3bb7b9de36c7fa6ce1"
+          },
+          {
+            "path": "packages/core/src/loop.ts",
+            "sha256": "002a7f088c16733fd69b2f02af5a29fde786140005790cea5db49f74793793c0"
           },
           {
             "path": "packages/runtime/src/extensions/context.ts",
             "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
           },
           {
-            "path": "packages/runtime/src/runtime.ts",
-            "sha256": "dadde58002db3a2b4fa812c07a66b128d52b47e73bd3c194ffe6ce23024faa27"
-          },
-          {
             "path": "packages/runtime/src/models/lesson-04.ts",
             "sha256": "d528e3e49759138d3e628160d5a06b855f931c47e1c7a365bdf07dfc01b26614"
-          },
-          {
-            "path": "packages/runtime/src/tools/files.ts",
-            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
-          },
-          {
-            "path": "packages/runtime/src/tools/registry.ts",
-            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
           },
           {
             "path": "packages/runtime/src/policy/executor.ts",
@@ -188,6 +184,18 @@
           {
             "path": "packages/runtime/src/policy/workspace.ts",
             "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+          },
+          {
+            "path": "packages/runtime/src/runtime.ts",
+            "sha256": "dadde58002db3a2b4fa812c07a66b128d52b47e73bd3c194ffe6ce23024faa27"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
           },
           {
             "path": "packages/runtime/src/trace/recorder.ts",
@@ -211,8 +219,18 @@
       ],
       "articlePath": "content/lessons/05-skills-hooks.mdx",
       "codeRef": {
-        "kind": "draft",
+        "kind": "pinned",
+        "tag": "course-v1-05",
+        "commit": "5430a7f1cabc4e8b88b49f122c96cdd8ded58773",
         "files": [
+          {
+            "path": "content/skills/document-review.md",
+            "sha256": "2b63354a74ad017ddd417f6727545575292e18efb6714753eb29b97e76512f25"
+          },
+          {
+            "path": "packages/core/src/context.ts",
+            "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
+          },
           {
             "path": "packages/core/src/loop.ts",
             "sha256": "cf74d5f09aba2af6f2e903f3fb1ec42e0eece3b6fb6a62d046eedc2a0f70ec98"
@@ -222,28 +240,28 @@
             "sha256": "62d96ba4e17dad8cf52ddad099668811b7ed5faedd70b9352be35c0829607277"
           },
           {
-            "path": "packages/core/src/context.ts",
-            "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
-          },
-          {
-            "path": "packages/runtime/src/extensions/skills.ts",
-            "sha256": "14574b4fbcc81f38ab572719793499b0d78c092bd337d2cf6c0788aad3b87236"
+            "path": "packages/runtime/src/extensions/context.ts",
+            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
           },
           {
             "path": "packages/runtime/src/extensions/hooks.ts",
             "sha256": "36e060224c03e0599870356d20487443ec791029b2c8588f1b844efdf1b1cea5"
           },
           {
-            "path": "packages/runtime/src/extensions/context.ts",
-            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
+            "path": "packages/runtime/src/extensions/skills.ts",
+            "sha256": "14574b4fbcc81f38ab572719793499b0d78c092bd337d2cf6c0788aad3b87236"
           },
           {
-            "path": "packages/runtime/src/runtime.ts",
-            "sha256": "df73c83c23aa761989fbc7ed0e6076070a92b48a60eafda28b4708111950620f"
+            "path": "packages/runtime/src/models/lesson-05.ts",
+            "sha256": "5db7f5c2e2b41b69622b72e8deb192079ee3fd6c78dfa5ab1ff0e81583e4e26b"
           },
           {
             "path": "packages/runtime/src/policy/executor.ts",
             "sha256": "87317ba54b478e78edaa5aa2a501560da94e4108fff7123e77561215c58f3869"
+          },
+          {
+            "path": "packages/runtime/src/runtime.ts",
+            "sha256": "df73c83c23aa761989fbc7ed0e6076070a92b48a60eafda28b4708111950620f"
           },
           {
             "path": "packages/runtime/src/tools/files.ts",
@@ -256,14 +274,6 @@
           {
             "path": "packages/runtime/src/trace/recorder.ts",
             "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
-          },
-          {
-            "path": "packages/runtime/src/models/lesson-05.ts",
-            "sha256": "5db7f5c2e2b41b69622b72e8deb192079ee3fd6c78dfa5ab1ff0e81583e4e26b"
-          },
-          {
-            "path": "content/skills/document-review.md",
-            "sha256": "2b63354a74ad017ddd417f6727545575292e18efb6714753eb29b97e76512f25"
           }
         ]
       },
@@ -283,11 +293,17 @@
       ],
       "articlePath": "content/lessons/06-subagents-memory.mdx",
       "codeRef": {
-        "kind": "draft",
+        "kind": "pinned",
+        "tag": "course-v1-06",
+        "commit": "ef88e053e7a4b03c4a928aed82158afbc1abd345",
         "files": [
           {
             "path": "packages/contracts/src/model.ts",
             "sha256": "00f2fb516ce33270cccfd121d1ff835b07d5d84ad288a9038c95ae4d106d3564"
+          },
+          {
+            "path": "packages/core/src/context.ts",
+            "sha256": "a9e147c174dc283386d160248d5e369d2eaa70f301f8c5445cb18e89e88f446d"
           },
           {
             "path": "packages/core/src/loop.ts",
@@ -298,16 +314,8 @@
             "sha256": "4605ecbf04bcdddbb398c91546019f79037ff38ca280c0133589e009693dd2a6"
           },
           {
-            "path": "packages/core/src/context.ts",
-            "sha256": "a9e147c174dc283386d160248d5e369d2eaa70f301f8c5445cb18e89e88f446d"
-          },
-          {
-            "path": "packages/runtime/src/runtime.ts",
-            "sha256": "b2e97fce611a4119155402e34c4e9208ecc0618ffe8e38adb259987f57dd222e"
-          },
-          {
-            "path": "packages/runtime/src/runtime-06.ts",
-            "sha256": "63073569aa5d0fec16ce3ddf08e69ae95c58223947d1bba0b74be666f41c0d50"
+            "path": "packages/runtime/src/extensions/context.ts",
+            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
           },
           {
             "path": "packages/runtime/src/extensions/delegate.ts",
@@ -322,40 +330,44 @@
             "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
           },
           {
-            "path": "packages/runtime/src/extensions/context.ts",
-            "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
-          },
-          {
-            "path": "packages/runtime/src/tools/links.ts",
-            "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
-          },
-          {
-            "path": "packages/runtime/src/tools/files.ts",
-            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
-          },
-          {
-            "path": "packages/runtime/src/tools/registry.ts",
-            "sha256": "c6fc45a8df47efb304bd3f7634f383748da8adaecf728aad8f71aaeab4982848"
-          },
-          {
-            "path": "packages/runtime/src/policy/executor.ts",
-            "sha256": "f4584a86882557bc28c3fbdedb9d948a16b953963ff2fcb7780d182742beb195"
+            "path": "packages/runtime/src/models/lesson-06.ts",
+            "sha256": "53e8f1b3e8c53466f9d5ade00e3d491fdd72cb807f64fa03e4cad0d505a65f03"
           },
           {
             "path": "packages/runtime/src/policy/approval.ts",
             "sha256": "31eca97b909cef74e6ee75ad69715fe2ae2d36272543156311cc2f09045be2c2"
           },
           {
+            "path": "packages/runtime/src/policy/executor.ts",
+            "sha256": "f4584a86882557bc28c3fbdedb9d948a16b953963ff2fcb7780d182742beb195"
+          },
+          {
             "path": "packages/runtime/src/policy/workspace.ts",
             "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
           },
           {
-            "path": "packages/runtime/src/trace/recorder.ts",
-            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+            "path": "packages/runtime/src/runtime-06.ts",
+            "sha256": "63073569aa5d0fec16ce3ddf08e69ae95c58223947d1bba0b74be666f41c0d50"
           },
           {
-            "path": "packages/runtime/src/models/lesson-06.ts",
-            "sha256": "53e8f1b3e8c53466f9d5ade00e3d491fdd72cb807f64fa03e4cad0d505a65f03"
+            "path": "packages/runtime/src/runtime.ts",
+            "sha256": "b2e97fce611a4119155402e34c4e9208ecc0618ffe8e38adb259987f57dd222e"
+          },
+          {
+            "path": "packages/runtime/src/tools/files.ts",
+            "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/links.ts",
+            "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
+          },
+          {
+            "path": "packages/runtime/src/tools/registry.ts",
+            "sha256": "c6fc45a8df47efb304bd3f7634f383748da8adaecf728aad8f71aaeab4982848"
+          },
+          {
+            "path": "packages/runtime/src/trace/recorder.ts",
+            "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
           }
         ]
       },
