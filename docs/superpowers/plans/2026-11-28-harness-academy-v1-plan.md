@@ -826,7 +826,7 @@ Run: `npm run course:verify -- --all`、`npm run content:provenance`、`npm test
 - `readPlayerLocation(url:URL, trace:PublicTrace): {step:number;agentId:string}`，内部 step 0-based。
 - `writePlayerLocation(url:URL, state:{step:number;agentId:string}): string`，对外 query step 从 1 开始。
 
-- [ ] **步骤 1：写深链接、跳步和注入测试。**
+- [x] **步骤 1：写深链接、跳步和注入测试。**
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -846,10 +846,10 @@ test("深链接刷新保持步骤，暂停后不会继续跳动", async ({ page 
 
 固定 1× 间隔 1,000ms；测试等待覆盖两个 tick。计时器的精确行为主要用 Vitest fake timers 检查，E2E 只验证用户可见结果。
 
-- [ ] **步骤 2：实现控制、URL 和生命周期。** `useEffect` 管理计时器，组件卸载或案例切换时清理；客户端 effect 读取浏览器 URL，避免静态构建时访问 window。非法 step/agent 使用明确回退。筛选子 Agent 不重排全局事件、不重新执行任务。
-- [ ] **步骤 3：实现上下文检查器。** 按请求 ID 展示独立快照，消息标注 system/user/model/tool/skill/memory/summary 来源；显示工具定义，区别“本次请求”与“全部历史”。缺少 usage 显示“未知”，估算显示“估算”。
-- [ ] **步骤 4：实现代码与 Diff 检查。** 读取 T09 的固定版本文本，显示代码版本、文件与锚点行范围。Diff 可先使用带增删行样式的纯文本渲染，不引入重型编辑器。片段和工具文本即使含 `<script>` 也只能显示为字面文本。
-- [ ] **步骤 5：加入加载/损坏数据错误、重试、最后一步自动暂停、重置、倍速测试。** 仅在播放器区域有焦点且不是输入框时处理键盘左右键与空格。
+- [x] **步骤 2：实现控制、URL 和生命周期。** `useEffect` 管理计时器，组件卸载或案例切换时清理；客户端 effect 读取浏览器 URL，避免静态构建时访问 window。非法 step/agent 使用明确回退。筛选子 Agent 不重排全局事件、不重新执行任务。
+- [x] **步骤 3：实现上下文检查器。** 按请求 ID 展示独立快照，消息标注 system/user/model/tool/skill/memory/summary 来源；显示工具定义，区别“本次请求”与“全部历史”。缺少 usage 显示“未知”，估算显示“估算”。
+- [x] **步骤 4：实现代码与 Diff 检查。** 读取 T09 的固定版本文本，显示代码版本、文件与锚点行范围。Diff 可先使用带增删行样式的纯文本渲染，不引入重型编辑器。片段和工具文本即使含 `<script>` 也只能显示为字面文本。
+- [x] **步骤 5：加入加载/损坏数据错误、重试、最后一步自动暂停、重置、倍速测试。** 仅在播放器区域有焦点且不是输入框时处理键盘左右键与空格。
 
 Run: `npm test -- tests/core/replay.test.ts tests/web/player.test.tsx`；`npm run test:e2e -- tests/e2e/player.spec.ts`。
 

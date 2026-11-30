@@ -20,3 +20,16 @@ it("拒绝未知版本、不配对事件、错误 ID 与网络错误，不播放
     await expect(createStaticTraceSource("").load("test-trace", new AbortController().signal)).rejects.toThrow(/轨迹/);
   }
 });
+
+it("损坏 JSON 和网络拒绝保留中文错误，已取消请求不再读取", async () => {
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response("<html>missing")));
+  await expect(createStaticTraceSource("").load("test-trace", new AbortController().signal)).rejects.toThrow(/轨迹.*JSON/u);
+  vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
+  await expect(createStaticTraceSource("").load("test-trace", new AbortController().signal)).rejects.toThrow(/轨迹.*重试/u);
+  const fetcher = vi.fn(() => Promise.resolve(Response.json(makeTrace())));
+  vi.stubGlobal("fetch", fetcher);
+  const controller = new AbortController();
+  controller.abort();
+  await expect(createStaticTraceSource("").load("test-trace", controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+  expect(fetcher).not.toHaveBeenCalled();
+});
