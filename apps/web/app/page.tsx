@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { loadCurriculum } from "../lib/content.js";
+import { SystemOverview } from "../components/SystemOverview.js";
+import "../styles/overview.css";
 
 export default async function Home() {
   const curriculum = await loadCurriculum();
@@ -24,6 +26,7 @@ export default async function Home() {
       </div>
     </section>
     <section className="reading-principles" aria-label="学习方式"><div><span className="principle-index">读</span><p><strong>从问题进入源码</strong><span>每课只增加一个机制，理解它为何存在。</span></p></div><div><span className="principle-index">看</span><p><strong>沿真实记录检查</strong><span>模型、工具、宿主分开展示，来源清楚。</span></p></div><div><span className="principle-index">做</span><p><strong>无密钥也能复现</strong><span>固定模型响应，真实运行循环与文件工具。</span></p></div></section>
+    <SystemOverview />
     <section className="curriculum-section" id="curriculum"><div className="section-heading"><div><p className="eyebrow">循序搭建你的 Harness</p><h2>六课，逐步接上运行机制。</h2></div><p>当前开放 {curriculum.lessons.length} 课。<br />后续课程随代码里程碑逐课验证。</p></div>
       <ol className="lesson-list">{curriculum.lessons.map(lesson => <li key={lesson.id} className="lesson-row available"><span className="lesson-number">{String(lesson.order).padStart(2, "0")}</span><div><span className="lesson-tag">{lesson.order === 1 ? "最小可运行版本" : lesson.order === 2 ? "工具边界与记录" : lesson.order === 3 ? "计划与写入分别确认" : lesson.order === 4 ? "历史与请求分开保存" : lesson.order === 5 ? "技能资料与宿主钩子" : "只读委派与确认记忆"}</span><h3><Link href={`/learn/${lesson.slug}/`}>{lesson.title}</Link></h3><p>{lesson.description}</p></div><Link href={`/learn/${lesson.slug}/`} className="lesson-open" aria-label={`学习${lesson.title}`}>开始学习 <span aria-hidden="true">↗</span></Link></li>)}
       </ol>
