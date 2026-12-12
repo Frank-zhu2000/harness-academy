@@ -57,11 +57,11 @@ export interface Moment {
   tool: boolean;
 }
 
-export function LoopDiagram({ moments, traceId }: { moments: Moment[]; traceId: string }) {
+export function LoopDiagram({ moments, traceId, label }: { moments: Moment[]; traceId: string; label: string }) {
   const [index, setIndex] = useState(0);
   const selected = moments[index];
   if (!selected) return null;
-  return <div className="loop-study" role="group" aria-label="两次请求之间">
+  return <div className="loop-study" role="group" aria-label={label}>
     <div className="loop-track">
       {moments.map(({ step, title, tool }, position) =>
         <button key={step} type="button" aria-pressed={position === index} data-tool={tool} onClick={() => setIndex(position)}>

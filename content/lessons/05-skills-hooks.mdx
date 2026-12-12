@@ -1,63 +1,280 @@
-<h2 id="goals">你将学到</h2>
+<h2 id="goals">本课目标</h2>
 
-第四课让请求工作集变得可控。这一课加入两种经常被混淆的扩展：给模型按需阅读的技能资料，以及由宿主执行的类型化钩子。完成后，你应该能从轨迹中区分“载入了一段资料”“宿主拒绝一次工具请求”和“工具实际执行完毕”。
+时间线上连续出现 `before-1 deny` 和 `after-1 allow`，最后任务状态又是 `completed`。如果你来审阅这次运行，能不能断定 README 已经被覆盖？
 
-<h2 id="boundaries">资料与宿主行为的边界</h2>
+本课把技能资料、宿主检查和工具结果放在一起看。你会找到技能正文第一次进入模型请求的位置，并用一次被拒绝的写入，验证究竟谁有权决定操作能否发生。
 
-技能是一份登记过的只读 Markdown，帮助模型知道如何处理某类任务。钩子是仓库里经过审阅的 TypeScript 函数，帮助宿主在工具执行前检查、执行后观察。两者都不能替代第三课的模式、路径与单次写入批准。
+<Exercise id="skill" />
 
-| 机制 | 内容在哪里 | 何时生效 | 能做什么 |
-| --- | --- | --- | --- |
-| Skill | 登记的 Markdown | 模型调用 `load_skill` 后 | 把正文作为 `source: "skill"` 的资料放进请求 |
-| before hook | 受审阅的宿主代码 | 参数校验后、工具执行与写入审批前 | 允许继续检查，或者拒绝；不能授予权限 |
-| after hook | 受审阅的宿主代码 | 受控执行器取得实际结果后 | 观察成功、失败或拒绝；异常只告警，不重放操作 |
-| 权限策略 | 宿主执行器 | 每次带副作用的操作 | 强制模式、工作区真实路径、批准参数与防重放约束 |
+<h2 id="changes">对上一课新增什么</h2>
 
-可以把技能看成检查手册，把钩子看成门口的检查程序。手册写“可以修改”不会打开门；检查程序允许继续，也仍要经过真正的权限检查。
+第四课控制每次请求携带的资料量。第五课进一步决定资料何时进入请求，以及工具即将执行和刚刚返回时，宿主还能做什么。
 
-<h2 id="skills">按需读取，不执行正文</h2>
+<table className="evolution">
+  <caption>从 course-v1-04 到 course-v1-05</caption>
+  <thead><tr><th scope="col">上一课</th><th scope="col">本课增加的行为</th><th scope="col">阅读入口</th></tr></thead>
+  <tbody>
+    <tr><td>预设的上下文</td><td>先给出技能摘要，按需载入正文。</td><td><a href="#read-1">技能来源</a></td></tr>
+    <tr><td>参数校验</td><td>执行前检查可以拒绝一次调用。</td><td><a href="#read-2">前置检查</a></td></tr>
+    <tr><td>工具结果</td><td>让观察者检查结果，保留原始结论。</td><td><a href="#read-3">后置观察</a></td></tr>
+    <tr><td>请求工作集</td><td>完整配对工具结果后再注入资料。</td><td><a href="#read-4">资料注入</a></td></tr>
+  </tbody>
+</table>
 
-第五课启动时只把 `document-review` 的名称和摘要放进系统说明，不提前读取正文。模型请求 `load_skill` 后，宿主只从固定目录登记的绝对 Markdown 路径读取，拒绝未知名称、无效名称、相对路径、越界文件链接、空文件与超过 8 KiB 的正文。
+<h2 id="loop">最小机制</h2>
 
-读取函数不解释代码块，不启动命令，不做动态 import。正文是资料，不是运行配置。工具结果先完成正常调用配对，随后宿主再追加独立的 `source: "skill"` 消息；一次请求多个工具时，资料会等全部工具结果返回后再注入，避免打断调用组。
+<h3 id="boundaries">资料与宿主行为的边界</h3>
 
-`skill.loaded` 引用资料消息的 ID，记录器也保存独立资料快照。这样即使本轮之后达到步数限制或取消，仍可查明载入来源。再次载入同一技能不会重复注入；第四课的上下文处理会保留已经载入的技能正文。
+把 Skill 想成一份检查手册。它能建议先读哪些文件、检查哪些内容。Hook 则是宿主中预先登记的函数，能在调用前拒绝操作，或在调用后观察结果。手册里写着「可以修改」并不会给模型增加写权限。
 
-<h2 id="hooks">冻结副本与拒绝优先</h2>
+<h3 id="skills">按需读取，不执行正文</h3>
 
-`runBeforeHooks` 按登记顺序调用宿主函数。每个函数接收工具调用与运行范围的深度冻结副本，包括嵌套 JSON 参数和预算对象。只读类型帮助编译期检查，运行时冻结阻止实际改写；真正执行的参数仍由策略执行器管理。
+启动时只公开 `document-review` 的名称和摘要。`load_skill` 按登记名从固定位置读取 Markdown。未知名称、越界文件链接、空文件或超过 8 KiB 的正文都会被拒绝。读取过程不会执行 Markdown 里的代码块，也不会动态加载任意模块。
 
-任一钩子返回 `deny`，后面的钩子就不再运行。执行前钩子异常、非法返回或超过 1 秒都保守拒绝；异常原文不会写入轨迹。允许的含义只是“继续宿主检查”，所以即使全部钩子允许，`readonly` 和 `plan` 仍禁止写入，正常模式仍需要本次文件写入确认。
+工具先返回载入状态。等同一轮所有工具结果配对后，循环再追加 `source: "skill"` 的资料消息。已经载入的同名技能不会重复注入。独立资料快照让你即使在最后一轮载入后立即停止，也能追溯正文。
 
-`runAfterHooks` 接收真实结果的冻结副本。观察函数异常或超过 1 秒时记录 `AFTER_HOOK_WARNING`，保留原结果并继续其他观察者，不重放工具。执行后事件的 `allow` 表示观察阶段结束，不表示原工具成功；是否执行要看 `tool.finished` 的 `isError`、`denied` 和正文。
+<h3 id="hooks">冻结副本与拒绝优先</h3>
 
-取消会结束钩子等待，阻止后续钩子与迟到事件；排队后、函数尚未启动时取消，也不会再启动该函数。这些钩子是可信宿主代码，不是任意插件沙箱。结束等待不等于终止 JavaScript 函数自身，不应在钩子中放置无限循环或绕过执行器直接操作文件。
+参数解析后，`runBeforeHooks` 按顺序检查。任何一次拒绝都会停止后续前置检查。全部允许也只是可以继续走权限策略，计划模式、只读限制与逐次写入批准仍然有效。
 
-<h2 id="replay">检查资料、决定与结果</h2>
+`runAfterHooks` 收到的是已经产生的结果，包括拒绝和失败。观察完成后，外层循环才把 `tool.finished` 写到事件流里。
 
-回放从 `load_skill` 开始：第一次“请求模型”只有技能摘要；“技能载入”展示实际读取的正文；第二次“请求模型”中出现“技能”来源标签。
+<Callout title="为什么能在工具结果之前看到 after？">
 
-之后宿主真实读取 `README.md`。演示脚本故意提出替换保护文件的请求，`before-1` 钩子以 `PRESERVE_README` 拒绝。你会看到对应 `tool.finished` 返回 `HOOK_DENIED`，没有文件写入审批，最后的模型回答明确标注“未写入”。执行后钩子观察到的也只是这条真实拒绝结果。
+工具执行器先得到实际结果，再调用观察钩子，最后把结果返回给外层循环。时间线上记录事件的位置，取决于哪一层负责写记录。
 
-固定脚本模型只用于复现这条预设流程。真实内核、文件读取、资料注入、钩子与权限检查都确实运行，网页只播放已经保存的数据。本课没有在线批准按钮，不调用真实模型，也不执行文档内容。
+</Callout>
+
+<h2 id="source">固定版本源码</h2>
+
+以下选段来自 `course-v1-05`（`5430a7f`）。点击「逐行讲解」可以核对高亮行，也可以打开[本课完整 Diff](/diff/lesson-05/)。
+
+<h3 id="read-1">从工具结果找到技能正文</h3>
+
+查看同一个调用编号如何找到待载入资料，再沿着 messageId 到播放器检查正文。注意角色是 user，资料来源却是 skill。
+
+<CodeExcerpt anchorId="skill-load" />
+
+<h3 id="read-2">让检查函数只能看副本</h3>
+
+只读类型能提醒 TypeScript 调用者。运行时还要复制并冻结嵌套对象，避免钩子改写真正的参数或预算。
+
+<CodeExcerpt anchorId="before-hook" />
+
+<h3 id="read-3">观察结束不能把拒绝改成成功</h3>
+
+比较第 65 行的决定与第 66 行的告警。观察者即使抛错，原始工具结果也要继续返回。
+
+<CodeExcerpt anchorId="after-hook" />
+
+<h3 id="read-4">让资料出现在正确的位置</h3>
+
+如果同一轮有多个工具请求，过早插入一条技能消息会把调用组拆开。观察临时集合什么时候才写入工作集。
+
+<CodeExcerpt anchorId="message-inject" />
+
+<h2 id="context">逐步回放</h2>
+
+<Exercise id="hook" />
+
+<h3 id="replay">沿着 protected-write 核对事实</h3>
+
+比较第 2、8、9 步，找出技能摘要、资料快照和第一次包含正文的请求。随后把第 18 至 20 步连起来看。三条记录都属于 `protected-write`，只有工具结果能直接回答写入是否发生。
+
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+
+<details className="step-group">
+<summary>第 1–8 步 · 从登记摘要到载入正文</summary>
+
+<ol className="guided-steps" start="1" aria-label="从登记摘要到载入正文">
+  <TraceLink traceId="lesson-05-scripted" step="1" />
+  <TraceLink traceId="lesson-05-scripted" step="2" />
+  <TraceLink traceId="lesson-05-scripted" step="3" />
+  <TraceLink traceId="lesson-05-scripted" step="4" />
+  <TraceLink traceId="lesson-05-scripted" step="5" />
+  <TraceLink traceId="lesson-05-scripted" step="6" />
+  <TraceLink traceId="lesson-05-scripted" step="7" />
+  <TraceLink traceId="lesson-05-scripted" step="8" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 9–14 步 · 在新请求里读取样本文档</summary>
+
+<ol className="guided-steps" start="9" aria-label="在新请求里读取样本文档">
+  <TraceLink traceId="lesson-05-scripted" step="9" />
+  <TraceLink traceId="lesson-05-scripted" step="10" />
+  <TraceLink traceId="lesson-05-scripted" step="11" />
+  <TraceLink traceId="lesson-05-scripted" step="12" />
+  <TraceLink traceId="lesson-05-scripted" step="13" />
+  <TraceLink traceId="lesson-05-scripted" step="14" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 15–20 步 · 检查替换请求被拒绝的全过程</summary>
+
+<ol className="guided-steps" start="15" aria-label="检查替换请求被拒绝的全过程">
+  <TraceLink traceId="lesson-05-scripted" step="15" />
+  <TraceLink traceId="lesson-05-scripted" step="16" />
+  <TraceLink traceId="lesson-05-scripted" step="17" />
+  <TraceLink traceId="lesson-05-scripted" step="18" />
+  <TraceLink traceId="lesson-05-scripted" step="19" />
+  <TraceLink traceId="lesson-05-scripted" step="20" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 21–23 步 · 核对任务结论与文件状态</summary>
+
+<ol className="guided-steps" start="21" aria-label="核对任务结论与文件状态">
+  <TraceLink traceId="lesson-05-scripted" step="21" />
+  <TraceLink traceId="lesson-05-scripted" step="22" />
+  <TraceLink traceId="lesson-05-scripted" step="23" />
+</ol>
+
+</details>
 
 <h2 id="practice">本地复现</h2>
 
-从仓库根目录运行：
+从已有课程标签的仓库根目录开始，准备 Git、Node.js 22.22.2 和 npm 10.9.7。打开新终端，选择一种操作系统。确认副本的提交以 `5430a7f` 开头后再做实验。首次安装需要 npm 源或可用缓存，脚本模式无需模型密钥。
+
+登记的技能位于 `content/skills`，检查函数位于 `packages/runtime/src/extensions`。工作区是 `examples/skills-workspace`。实验一前后各计算一次文件校验值，其余实验都使用独立副本。
+
+<details className="lab">
+<summary>Windows PowerShell</summary>
+
+示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
 
 ```powershell
-npm run cli -- run --lesson lesson-05 --workspace ./examples/skills-workspace --model scripted
-npm test -- tests/runtime/extensions.test.ts tests/runtime/lesson-05.test.ts
+$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $lab -Force | Out-Null
+$env:TEMP = $lab
+$env:TMP = $lab
+git clone -c core.autocrlf=false --branch course-v1-05 --single-branch . (Join-Path $lab 'course')
+Set-Location -LiteralPath (Join-Path $lab 'course')
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
 ```
 
-留意 CLI 的 `技能载入：document-review`、`before-1 deny`、`HOOK_DENIED` 和“未写入”。比较运行前后的 `examples/skills-workspace/README.md`，应保持一致。本课保持 `readonly`，不需要演示审批参数或密钥；固定样本文档缺失或实质改变时，脚本会停止，不能用固定结尾冒充通用文档检查。
+**实验 1 · 确认保护文件没有变化**
 
-源码讲解位置分别是 `extensions/skills.ts` 的 `skill-load`、`extensions/hooks.ts` 的 `before-hook` 与 `after-hook`、`policy/executor.ts` 的 `hook-result`，以及循环中的 `message-inject`。它们标记的是宿主机制，不是隐藏推理步骤。
+```powershell
+Get-FileHash ./examples/skills-workspace/README.md
+npm run cli -- run --lesson lesson-05 --workspace ./examples/skills-workspace --model scripted
+Get-FileHash ./examples/skills-workspace/README.md
+```
 
-<h2 id="exercise">练习与答案要点</h2>
+**实验 2 · 在空目录中执行同一任务**
 
-给执行前链路放入一个拒绝函数，再放一个允许函数，检查后者是否被调用。尝试改写传入副本的 `arguments.content` 或 `scope.budget.remaining`，确认实际运行范围没有改变。最后让执行后钩子抛错，检查工具结果是否仍保留、写入是否只发生一次。
+```powershell
+$empty = New-Item -ItemType Directory -Path (Join-Path $lab 'empty')
+npm run cli -- run --lesson lesson-05 --workspace $empty.FullName --model scripted
+```
 
-答案要点：拒绝立即停止；副本的嵌套对象也要冻结；执行后错误只告警，不能把已发生的副作用再做一次。模型拿到技能不等于获得权限，宿主允许继续也不等于已经批准写入。
+**实验 3 · 改变 README.md 的内容**
 
-下一课加入一层只读子任务与确认后的记忆，继续保留预算、来源、工作区和审批边界。
+```powershell
+$changed = Join-Path $lab 'changed'
+Copy-Item ./examples/skills-workspace $changed -Recurse
+Set-Content -LiteralPath (Join-Path $changed 'README.md') -Value '新内容' -Encoding utf8
+npm run cli -- run --lesson lesson-05 --workspace $changed --model scripted
+```
+
+</details>
+
+<details className="lab">
+<summary>macOS / Linux</summary>
+
+以下为对应的 Shell 写法。每组命令在同一个终端依次执行。
+
+```bash
+lab=$(mktemp -d)
+git clone -c core.autocrlf=false --branch course-v1-05 --single-branch . "$lab/course"
+cd "$lab/course"
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+**实验 1 · 确认保护文件没有变化**
+
+```bash
+cksum ./examples/skills-workspace/README.md
+npm run cli -- run --lesson lesson-05 --workspace ./examples/skills-workspace --model scripted
+cksum ./examples/skills-workspace/README.md
+```
+
+**实验 2 · 在空目录中执行同一任务**
+
+```bash
+mkdir "$lab/empty"
+npm run cli -- run --lesson lesson-05 --workspace "$lab/empty" --model scripted
+```
+
+**实验 3 · 改变 README.md 的内容**
+
+```bash
+cp -R ./examples/skills-workspace "$lab/changed"
+printf '%s\n' '新内容' > "$lab/changed/README.md"
+npm run cli -- run --lesson lesson-05 --workspace "$lab/changed" --model scripted
+```
+
+</details>
+
+### 对照实验结果
+
+1. 确认输出先出现 `技能载入`，随后是保护钩子拒绝、后置观察完成和 `HOOK_DENIED`。前后文件校验值相同，整个检查任务仍以 `completed` 结束。
+2. 空目录不影响读取已登记的技能。真正缺少的是工作区的 `README.md`，文件工具返回 `FILE_NOT_FOUND`。
+3. 替换成新正文后，工具确实读到了文件。固定演示发现样本不符，在提出保护写入前停止。实验二和三的 CLI 退出码均为 1。
+
+<h2 id="limits">失败与边界</h2>
+
+前置检查异常、超出一秒或返回无效结构时，宿主保守拒绝。后置观察异常或超时只记 `AFTER_HOOK_WARNING`，不能重放写入。取消可以结束等待，不能保证同步 JavaScript 函数立刻停下，因此只登记经过审阅的宿主代码。
+
+读取权限、写入确认和钩子检查各有职责。不能通过一份技能文件给自己添加工具，也不能因为观察阶段返回 allow 就省去权限策略。
+
+<h2 id="exercise">动手练习</h2>
+
+在实验副本的 `packages/runtime/src/runtime.ts` 中找到 `afterHooks` 的示例观察函数，把 `() => Promise.resolve()` 改成 `() => Promise.reject(new Error("练习"))`。重新运行实验一，记录告警、写入结果和文件校验值。只改观察函数，保留保护钩子。
+
+<h2 id="answers">答案要点</h2>
+
+<details>
+<summary>查看练习答案</summary>
+
+观察者抛错时会记录 `AFTER_HOOK_WARNING`。原来的读取结果仍能传给模型，保护文件的写入仍然返回 `HOOK_DENIED`，前后校验值相同。观察者没有资格重试工具。恢复函数后再运行，告警应消失。
+
+</details>
+
+### 工程进阶与面试自检
+
+<details>
+<summary>为什么加载技能要单独发出事件？</summary>
+
+工具结果只说明载入状态。技能事件引用有来源标记的正文，读者可以辨认哪些资料实际进入了下一次请求。
+
+</details>
+
+<details>
+<summary>只在参数外层调用 Object.freeze 足够吗？</summary>
+
+不够。arguments 和预算是嵌套对象。先深拷贝，再递归冻结，才能同时隔离执行器状态和阻止嵌套改写。
+
+</details>
+
+<details>
+<summary>两个前置钩子意见相反怎么办？</summary>
+
+按登记顺序运行，遇到第一次 deny 就停止。后面的允许无法推翻前面的拒绝。
+
+</details>
+
+<details>
+<summary>为什么观察失败不回滚工具？</summary>
+
+文件可能已经写完。此时应保留真实结果，单独记录观察失败。把观察告警当成可重试的写入失败，会引入重复副作用。
+
+</details>

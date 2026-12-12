@@ -126,6 +126,11 @@
 .study-next { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 20px; display: flex; justify-content: end; }
 .study-next a { padding-block: 10px; font-size: 16px; font-weight: 600; color: var(--blue); }
 .study-next a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.study-next { flex-wrap: wrap; gap: 8px 24px; }
+.study-next .previous { margin-right: auto; }
+.study .prose .step-group .guided-steps { margin: 0 12px 12px; }
+.study .step-group summary { font-variant-numeric: tabular-nums; }
+.study .prose .step-group li:last-child { border-bottom: 0; }
 @media (max-width: 1050px) {
   .lesson-layout.study { grid-template-columns: 180px minmax(0, 1fr); gap: 36px; }
   .guided-steps a { grid-template-columns: 24px 108px 1fr; }
