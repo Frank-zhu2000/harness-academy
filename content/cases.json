@@ -1,0 +1,54 @@
+[
+  {
+    "id": "hello-workspace",
+    "title": "写出第一个问候文件",
+    "description": "从读需求开始，分别确认计划和写入，再用实际读回的文件核对结果。",
+    "lessonId": "lesson-03",
+    "recordingKind": "lesson-short",
+    "steps": [
+      "读取独立演示目录中的需求，提交完整计划。",
+      "计划获批后进入可申请写入的模式；写 hello.ts 仍须单独确认。",
+      "获准才写入并读回文件；遇到拒绝则明确说明没有完成。"
+    ],
+    "allow": {
+      "summary": "计划和这次写入分别获批。宿主写入 hello.ts，再读回检查内容。结果只证明文件内容符合要求，不代表程序跑通。",
+      "traceId": "lesson-03-scripted"
+    },
+    "deny": {
+      "summary": "计划已获批，但本次写入被拒绝。演示目录没有新增 hello.ts；运行明确报告任务未完成，不会自动重试。",
+      "traceId": "lesson-03-denied"
+    },
+    "boundary": "练习只在新建的演示目录进行。不会运行生成的 hello.ts，也没有运行它的测试。这里提供的是第三课短演示，不是独立的完整案例回放。",
+    "examplePath": "examples/hello-workspace",
+    "artifacts": [
+      "hello.ts"
+    ]
+  },
+  {
+    "id": "repo-review",
+    "title": "修复仓库里的文档链接",
+    "description": "让两个只读子任务收集坏链证据，再由主任务在获准后修正和复查。",
+    "lessonId": "lesson-06",
+    "recordingKind": "case-scripted",
+    "steps": [
+      "两个只读子任务分别检查入口说明和指南；主任务汇总读取和链接检查的证据。",
+      "提交修订计划；每个文件的具体写入需再次获准。",
+      "读回两份文档并运行本地链接检查；如要留给下次运行，另行确认并保存一条项目约定。"
+    ],
+    "allow": {
+      "summary": "计划、两次写入和记忆分别获批。宿主修正了两份文档，经读回和本地链接检查后确认，并保存了一条供下次加载的约定。",
+      "traceId": "repo-review-scripted"
+    },
+    "deny": {
+      "summary": "修订计划获批，但首个 README 写入被拒绝。宿主未声明整体完成；查看回放区分已完成的读取与未执行的修订。",
+      "traceId": "repo-review-denied"
+    },
+    "boundary": "子任务只能用工作区内的只读工具，不能写入或再委派。链接检查只读文本和相对路径，不访问网络，也不安装或执行样例仓库中的代码。",
+    "examplePath": "examples/repo-review",
+    "artifacts": [
+      "README.md",
+      "docs/guide.md"
+    ],
+    "workspaceNote": "如显式指定记忆状态目录，应使用仓库和示例工作区之外的已有目录。"
+  }
+]

@@ -1,0 +1,109 @@
+[
+  {
+    "id": "harness",
+    "term": "Harness（运行宿主）",
+    "definition": "把模型请求、工具执行、权限检查和事件记录连在一起的程序。模型提出动作，宿主决定能否执行。",
+    "lessonIds": [
+      "lesson-01"
+    ]
+  },
+  {
+    "id": "agent-loop",
+    "term": "Agent Loop（智能体循环）",
+    "definition": "宿主反复准备请求、读取模型回答并回填工具结果；模型直接回答或运行达到边界时，循环结束。",
+    "lessonIds": [
+      "lesson-01"
+    ]
+  },
+  {
+    "id": "tool-call",
+    "term": "工具调用",
+    "definition": "模型给出工具名、参数和调用编号。宿主校验后决定是否执行，工具输出和拒绝结果都用同一个调用编号配对。",
+    "lessonIds": [
+      "lesson-02"
+    ]
+  },
+  {
+    "id": "approval",
+    "term": "审批",
+    "definition": "对当前计划或一项具体操作的决定。计划获批不等于写入获批；被拒绝的调用不能当作成功。",
+    "lessonIds": [
+      "lesson-03"
+    ]
+  },
+  {
+    "id": "plan-mode",
+    "term": "计划模式",
+    "definition": "可以调查和拟定计划，但不能写文件。计划获批后，写入仍要按具体调用确认。",
+    "lessonIds": [
+      "lesson-03"
+    ]
+  },
+  {
+    "id": "request-snapshot",
+    "term": "请求快照",
+    "definition": "发出模型请求时保存的消息和工具定义。后来清理或摘要下一轮的上下文，不会改变旧快照。",
+    "lessonIds": [
+      "lesson-01",
+      "lesson-04"
+    ]
+  },
+  {
+    "id": "context",
+    "term": "上下文管理",
+    "definition": "为下一轮选择要发给模型的内容，必要时清理或摘要旧消息；不等于删除已保存的历史。",
+    "lessonIds": [
+      "lesson-04"
+    ]
+  },
+  {
+    "id": "skill",
+    "term": "技能（Skill）",
+    "definition": "宿主按需读取、交给模型参考的已登记资料，本身不能扩大工具权限。",
+    "lessonIds": [
+      "lesson-05"
+    ]
+  },
+  {
+    "id": "hook",
+    "term": "钩子（Hook）",
+    "definition": "宿主的前置钩子可以拒绝调用；后置钩子只观察结果，不能推翻拒绝或扩大权限。",
+    "lessonIds": [
+      "lesson-05"
+    ]
+  },
+  {
+    "id": "subtask",
+    "term": "只读子任务",
+    "definition": "由主任务委派的小范围调查。子任务有独立请求上下文，使用受限的只读工具，把实际结果交回主任务。",
+    "lessonIds": [
+      "lesson-06"
+    ]
+  },
+  {
+    "id": "memory",
+    "term": "跨会话记忆",
+    "definition": "经用户逐条确认后保存的项目约定，供下一次会话加载。它不等于历史记录，也不会修改本轮快照。",
+    "lessonIds": [
+      "lesson-06"
+    ]
+  },
+  {
+    "id": "scripted",
+    "term": "确定性脚本演示",
+    "definition": "用预设的模型响应驱动真实教学内核和已登记工具，不向远程模型发送请求。",
+    "lessonIds": [
+      "lesson-01",
+      "lesson-03"
+    ]
+  },
+  {
+    "id": "live",
+    "term": "真实模型录制",
+    "definition": "得到授权后，记录真实模型与教学内核实际运行的公开可检查事件。没有实录时不能用脚本演示代替。",
+    "lessonIds": [
+      "lesson-01",
+      "lesson-06"
+    ]
+  }
+]

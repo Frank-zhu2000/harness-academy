@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
-import { parseCourseBundle, parseCurriculum, parseLessonNotes, parseTrace } from "@harness/contracts";
+import { parseCaseIntroductions, parseCourseBundle, parseCurriculum, parseGlossary, parseLessonNotes, parseTrace } from "@harness/contracts";
 import type { Curriculum, Lesson } from "@harness/contracts";
 
 // npm workspace 构建从 apps/web 启动；本地检查也支持从仓库根目录调用。
@@ -44,3 +44,49 @@ export async function loadStudyGuide(lesson: Lesson) {
   return { course, trace, notes: parseLessonNotes(annotations, trace, course) };
 }
 export type StudyGuide = NonNullable<Awaited<ReturnType<typeof loadStudyGuide>>>;
+
+
+// 导读只链接已经能打开的回放，不登记为满足发布要求的完整案例。
+async function verifyIntroBranch(lesson: Lesson, traceId: string, status: "completed" | "failed") {
+  if (!lesson.traceIds.includes(traceId)) throw new Error("案例回放未登记在关联课程中：" + traceId);
+  const trace = parseTrace(await readJson("apps/web/public/academy/traces/" + traceId + ".json"));
+  const last = trace.events.at(-1);
+  if (trace.id !== traceId || trace.lessonId !== lesson.id || trace.capture.mode !== "scripted" ||
+      last?.type !== "run.finished" || last.payload.status !== status) {
+    throw new Error("案例回放与导读的模式、课程或结果不一致：" + traceId);
+  }
+}
+
+export async function loadCaseIntroductions() {
+  const [curriculum, json] = await Promise.all([loadCurriculum(), readJson("content/cases.json")]);
+  const cases = parseCaseIntroductions(json);
+  return Promise.all(cases.map(async entry => {
+    const lesson = curriculum.lessons.find(item => item.id === entry.lessonId);
+    if (!lesson) throw new Error("案例关联课程不存在：" + entry.lessonId);
+    const shortTrace = lesson.traceIds[0];
+    if ((entry.recordingKind === "lesson-short") !== (entry.allow.traceId === shortTrace) || entry.deny.traceId === shortTrace) {
+      throw new Error("案例录制与课程短演示不可混用：" + entry.id);
+    }
+    if (entry.recordingKind === "case-scripted" &&
+        [entry.allow.traceId, entry.deny.traceId].some(id => !id.startsWith(entry.id + "-"))) {
+      throw new Error("独立案例回放未使用对应案例编号：" + entry.id);
+    }
+    await Promise.all([
+      verifyIntroBranch(lesson, entry.allow.traceId, "completed"),
+      verifyIntroBranch(lesson, entry.deny.traceId, "failed"),
+    ]);
+    return { ...entry, lesson };
+  }));
+}
+
+export async function loadGlossary() {
+  const [curriculum, json] = await Promise.all([loadCurriculum(), readJson("content/glossary.json")]);
+  return parseGlossary(json).map(entry => ({
+    ...entry,
+    lessons: entry.lessonIds.map(id => {
+      const match = curriculum.lessons.find(lesson => lesson.id === id);
+      if (!match) throw new Error("术语关联课程不存在：" + id);
+      return match;
+    }),
+  }));
+}
