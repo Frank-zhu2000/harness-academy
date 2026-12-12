@@ -7,9 +7,11 @@ import { parseCourseBundle, parseCurriculum, parseLessonNotes, parseTrace, Relat
 import type { CourseBundle, Curriculum, Lesson, LessonNotes, PublicTrace } from "@harness/contracts";
 import { inspectMarkdown } from "./content-markdown.js";
 import type { MarkdownContent } from "./content-markdown.js";
+import { RouteIdSchema } from "../packages/contracts/src/shared.js";
 
 type Report = { errors: string[]; warnings: string[] };
 type ReadText = (relative: string) => Promise<string>;
+const officialCases = new Map([["hello-workspace", "lesson-03"], ["repo-review", "lesson-06"]]);
 const sections = [
   ["本课目标", /本课目标|你将学到/u], ["新增机制", /对上一课新增什么|新增机制/u],
   ["最小机制", /最小机制/u], ["固定版本源码", /固定版本源码|源码定位/u],
@@ -55,11 +57,36 @@ async function checkLinks(articlePath: string, content: MarkdownContent, routes:
   }
 }
 
+async function registerCaseGuides(read: ReadText, routes: Map<string, string>, report: Report): Promise<void> {
+  // 构建按导读数据生成案例页；正式发布清单只描述必需的录制。
+  try {
+    const input: unknown = JSON.parse(await read("content/cases.json"));
+    if (!Array.isArray(input) || input.length === 0) throw new Error("导读列表缺失");
+    const entries: readonly unknown[] = input;
+    const ids = new Set<string>();
+    for (const entry of entries) {
+      if (typeof entry !== "object" || entry === null || !("id" in entry)) throw new Error("导读缺少 ID");
+      const id = RouteIdSchema.parse(entry.id);
+      if (ids.has(id)) throw new Error("导读 ID 重复");
+      ids.add(id);
+    }
+    for (const id of ids) routes.set("/cases/" + id + "/", "");
+  } catch { report.errors.push("案例导读数据无效：content/cases.json"); }
+}
+
 function checkArticle(content: MarkdownContent, lesson: Lesson, release: boolean, report: Report, bundles: ReadonlyMap<string, CourseBundle>, traces: ReadonlyMap<string, PublicTrace>, notes?: LessonNotes): void {
   const incomplete = release ? report.errors : report.warnings;
   for (const [label, pattern] of sections) if (!content.headings.some(heading => pattern.test(heading))) incomplete.push(`文章缺少${label}：${lesson.articlePath}`);
   const runCommand = /npm run cli\s+--\s+run\b[^\n]*--workspace\s+\S+/u;
-  if (!content.code.some(code => runCommand.test(code))) incomplete.push(`文章缺少包含 --workspace 的本地运行指令：${lesson.articlePath}`);
+  if (!content.sections.some(section => /本地复现/u.test(section.title) && section.code.some(code => runCommand.test(code)))) {
+    incomplete.push("文章缺少包含 --workspace 的本地运行指令：" + lesson.articlePath);
+  }
+  if (!content.sections.some(section => /练习/u.test(section.title) && !/答案/u.test(section.title) && section.hasBody)) {
+    incomplete.push("文章缺少实质练习内容：" + lesson.articlePath);
+  }
+  if (!content.sections.some(section => /答案/u.test(section.title) && section.hasBody)) {
+    incomplete.push("文章缺少实质答案内容：" + lesson.articlePath);
+  }
   for (const component of content.components) {
     if (component.name === "TraceLink") {
       const id = component.attributes.get("traceId");
@@ -135,11 +162,20 @@ export async function checkContent(directory: string, mode: "draft" | "release")
   }
   const read: ReadText = relative => readWithin(root, relative);
   if (release && (curriculum.lessons.length !== 6 || [1, 2, 3, 4, 5, 6].some(order => !curriculum.lessons.some(lesson => lesson.order === order)))) report.errors.push("发布需要六篇完整课程");
-  if (release && curriculum.cases.length !== 2) report.errors.push("发布需要两个完整案例");
+  if (release && (curriculum.cases.length !== officialCases.size || curriculum.cases.some(entry => !officialCases.has(entry.id)))) {
+    report.errors.push("发布需要两个完整案例");
+  }
   const bundles = new Map<string, CourseBundle>();
   const articles = new Map<string, string>();
   const traces = new Map<string, PublicTrace>();
-  const routes = new Map<string, string>([["/", ""], ["/glossary/", ""], ["/about/", ""]]);
+  const routes = new Map<string, string>([["/", ""]]);
+  async function hasPage(relative: string): Promise<boolean> {
+    try { await read("apps/web/app/" + relative); return true; }
+    catch { return false; }
+  }
+  for (const route of ["glossary", "about"]) if (await hasPage(route + "/page.tsx")) routes.set("/" + route + "/", "");
+  if (await hasPage("cases/[caseId]/page.tsx")) await registerCaseGuides(read, routes, report);
+  const diffPaths = new Set<string>();
   const commits = new Set<string>();
   for (const lesson of curriculum.lessons) {
     routes.set(`/learn/${lesson.slug}/`, lesson.articlePath);
@@ -153,6 +189,8 @@ export async function checkContent(directory: string, mode: "draft" | "release")
       commits.add(lesson.codeRef.commit);
     } else (release ? report.errors : report.warnings).push(`课程源码尚未固定：${lesson.id}`);
     try {
+      if (release && diffPaths.has(lesson.diffPath)) report.errors.push("章节 Diff 路径重复：" + lesson.diffPath);
+      diffPaths.add(lesson.diffPath);
       const diff = await read(`apps/web/public/${lesson.diffPath}`);
       if (release && !diff.startsWith("diff --git ")) report.errors.push(`章节 Diff 不是固定 Git 差异：${lesson.diffPath}`);
       const bundle = bundles.get(lesson.id);
@@ -160,7 +198,6 @@ export async function checkContent(directory: string, mode: "draft" | "release")
     } catch { report.errors.push(`章节 Diff 无法读取或为空：apps/web/public/${lesson.diffPath}`); }
   }
   const loadTrace = async (id: string, lessonId: string): Promise<PublicTrace | undefined> => {
-    routes.set(`/playground/${id}/`, "");
     const relative = `apps/web/public/academy/traces/${id}.json`;
     try {
       const existing = traces.get(id);
@@ -183,24 +220,39 @@ export async function checkContent(directory: string, mode: "draft" | "release")
     if (lesson.traceIds.length === 0) report.errors.push(`课程缺少回放入口：${lesson.id}`);
     for (const id of lesson.traceIds) {
       const trace = await loadTrace(id, lesson.id);
+      if (trace) routes.set("/playground/" + id + "/", "");
       if (release && id === lesson.traceIds[0] && trace && trace.capture.mode !== "scripted") {
         report.errors.push(`课程短演示必须为 scripted：${lesson.id}`);
       }
     }
   }
-  const required = curriculum.lessons.flatMap(lesson => lesson.traceIds.slice(0, 1));
+  const shortIds = new Set(curriculum.lessons.flatMap(lesson => lesson.traceIds.slice(0, 1)));
+  const required = new Set([...shortIds].filter(id => traces.get(id)?.capture.mode === "scripted"));
   for (const entry of curriculum.cases) {
-    routes.set(`/cases/${entry.id}/`, "");
-    const scripted = await loadTrace(entry.scriptedTraceId, entry.lessonId);
-    if (scripted && scripted.capture.mode !== "scripted") report.errors.push(`案例 scripted 录制类型不符：${entry.id}`);
-    required.push(entry.scriptedTraceId);
-    if (entry.liveTraceId) {
-      const live = await loadTrace(entry.liveTraceId, entry.lessonId);
-      if (live && live.capture.mode !== "live") report.errors.push(`案例 live 录制类型不符：${entry.id}`);
-      required.push(entry.liveTraceId);
-    } else (release ? report.errors : report.warnings).push(`案例缺少 live 录制：${entry.id}`);
+    const lesson = curriculum.lessons.find(item => item.id === entry.lessonId);
+    const expectedLesson = officialCases.get(entry.id);
+    if (expectedLesson && entry.lessonId !== expectedLesson) {
+      report.errors.push("正式案例必须关联 " + expectedLesson + "：" + entry.id);
+    }
+    const checkCaseTrace = (id: string, expectedMode: "scripted" | "live") => {
+      if (!lesson?.traceIds.includes(id)) {
+        report.errors.push("案例回放未登记在关联课程：" + entry.id + " → " + id);
+        return;
+      }
+      if (shortIds.has(id)) {
+        report.errors.push("案例回放不能复用课程短演示：" + entry.id + " → " + id);
+        return;
+      }
+      const trace = traces.get(id);
+      if (!trace) return; // 课程回放阶段已报告缺失或无效数据。
+      if (trace.capture.mode !== expectedMode) report.errors.push("案例 " + expectedMode + " 录制类型不符：" + entry.id);
+      else required.add(id);
+    };
+    checkCaseTrace(entry.scriptedTraceId, "scripted");
+    if (entry.liveTraceId) checkCaseTrace(entry.liveTraceId, "live");
+    else (release ? report.errors : report.warnings).push("案例缺少 live 录制：" + entry.id);
   }
-  if (release && (traces.size < 10 || new Set(required).size < 10)) report.errors.push("发布需要六课短演示与两个案例的独立双模式轨迹（至少十份）");
+  if (release && (traces.size < 10 || required.size < 10)) report.errors.push("发布需要六课短演示与两个案例的独立双模式轨迹（至少十份）");
   for (const lesson of curriculum.lessons) {
     const body = articles.get(lesson.articlePath);
     if (!body) continue;

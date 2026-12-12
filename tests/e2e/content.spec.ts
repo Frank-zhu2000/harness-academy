@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { parseCurriculum } from "@harness/contracts";
 
 test("第一课的目录、历史源码和行级讲解可交叉检查", async ({ page }) => {
   const consoleErrors: string[] = [];
@@ -88,4 +91,169 @@ test("手机可读九节目录、实验和答案，展开源码不撑宽页面",
   await page.keyboard.press("Enter");
   await expect(page.getByText(/只运行一轮/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+
+const readerManifestInput: unknown = JSON.parse(readFileSync("content/curriculum.json", "utf8"));
+const readerManifest = parseCurriculum(readerManifestInput);
+const readerLessons = [...readerManifest.lessons].sort((a, b) => a.order - b.order);
+const readerTraces = readerLessons.flatMap(lesson => lesson.traceIds.map(id => ({ id, lesson })));
+const readerScope = process.env.HARNESS_E2E_READER_SCOPE;
+if (readerScope !== undefined && readerScope !== "candidate" && readerScope !== "integration") {
+  throw new Error("HARNESS_E2E_READER_SCOPE 必须是 candidate 或 integration");
+}
+const sourceHasEditorial = existsSync("apps/web/app/about/page.tsx") || existsSync("apps/web/app/glossary/page.tsx") ||
+  existsSync("apps/web/app/cases/[caseId]/page.tsx");
+const expectsEditorial = readerScope === "integration" || (readerScope === undefined && sourceHasEditorial);
+const expectsOverview = readerScope === "integration" ||
+  (readerScope === undefined && existsSync("apps/web/components/SystemOverview.tsx"));
+const extraReaderPages = expectsEditorial ? [
+  { route: "cases/hello-workspace/", title: "写出第一个问候文件" },
+  { route: "cases/repo-review/", title: "修复仓库里的文档链接" },
+  { route: "glossary/", title: "术语表" },
+  { route: "about/", title: "关于 Harness Academy" },
+] : [];
+
+function readerBase(baseURL: string | undefined): URL {
+  if (!baseURL) throw new Error("缺少预览站点地址");
+  return new URL(baseURL);
+}
+
+function readerHref(base: URL, relative: string) {
+  const target = new URL(relative, base);
+  return target.pathname + target.hash;
+}
+
+async function openReaderPage(page: Page, base: URL, route: string, title: string | RegExp) {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const res = await page.goto(new URL(route, base).href);
+  expect(res?.status(), route).toBe(200);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+}
+
+async function readerFitsBothWidths(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+}
+
+test("学习路径从课程清单逐页验证标题、邻课、回放和双宽度布局", async ({ page, baseURL }) => {
+  test.setTimeout(100_000);
+  const base = readerBase(baseURL);
+  if (readerScope) {
+    const count = 1 + 2 * readerLessons.length + readerTraces.length + extraReaderPages.length;
+    expect(count).toBe(readerScope === "integration" ? 27 : 23);
+  }
+  await openReaderPage(page, base, "./", /运行过程/u);
+  const primary = page.getByRole("link", { name: "开始第一课" });
+  const replay = page.getByRole("link", { name: "先看一次运行" });
+  await expect(primary).toHaveAttribute("href", readerHref(base, "learn/minimal-loop/"));
+  await expect(replay).toHaveAttribute("href", readerHref(base, "playground/lesson-01-scripted/"));
+  const directory = page.locator("#curriculum");
+  await expect(directory.getByRole("heading", { level: 3 })).toHaveCount(readerLessons.length);
+  for (const lesson of readerLessons) {
+    await expect(directory.getByRole("link", { name: lesson.title, exact: true }))
+      .toHaveAttribute("href", readerHref(base, "learn/" + lesson.slug + "/"));
+  }
+  if (expectsOverview) {
+    const overview = page.getByRole("region", { name: "系统总览" });
+    await expect(overview).toBeVisible();
+    expect(await overview.evaluate(element => {
+      const directory = document.getElementById("curriculum");
+      return directory !== null && (element.compareDocumentPosition(directory) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    })).toBe(true);
+  }
+  if (expectsEditorial) {
+    const cases = page.getByRole("region", { name: "案例导读" });
+    await expect(cases.getByRole("heading", { level: 3 })).toHaveCount(2);
+    expect(await cases.evaluate(element => {
+      const directory = document.getElementById("curriculum");
+      return directory !== null && (directory.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    })).toBe(true);
+  }
+  await readerFitsBothWidths(page);
+  for (const [index, lesson] of readerLessons.entries()) {
+    await test.step(lesson.slug, async () => {
+      await openReaderPage(page, base, "learn/" + lesson.slug + "/", lesson.title);
+      const firstTrace = lesson.traceIds[0];
+      if (!firstTrace) throw new Error("课程没有登记回放：" + lesson.id);
+      await expect(page.getByRole("link", { name: "查看运行回放", exact: true }))
+        .toHaveAttribute("href", readerHref(base, "playground/" + firstTrace + "/"));
+      await expect(page.getByRole("link", { name: "查看本课 Diff", exact: true }))
+        .toHaveAttribute("href", readerHref(base, "diff/" + lesson.id + "/"));
+      const neighbors = page.getByRole("navigation", { name: "继续学习" });
+      const previous = readerLessons[index - 1];
+      const next = readerLessons[index + 1];
+      if (previous) {
+        await expect(neighbors.getByRole("link", { name: /上一课/u }))
+          .toHaveAttribute("href", readerHref(base, "learn/" + previous.slug + "/"));
+      } else await expect(neighbors.getByRole("link", { name: /上一课/u })).toHaveCount(0);
+      if (next) {
+        await expect(neighbors.getByRole("link", { name: /下一课/u }))
+          .toHaveAttribute("href", readerHref(base, "learn/" + next.slug + "/"));
+      } else await expect(neighbors.getByRole("link", { name: /返回学习路径/u })).toHaveAttribute("href", readerHref(base, "./#curriculum"));
+      await readerFitsBothWidths(page);
+      if (!next) {
+        expect((await page.reload())?.status()).toBe(200);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(lesson.title);
+      }
+    });
+  }
+});
+
+test("所有已登记 Diff 与回放深层路径加载真实内容并指回关联课", async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  const base = readerBase(baseURL);
+  for (const lesson of readerLessons) {
+    await test.step("Diff " + lesson.id, async () => {
+      await openReaderPage(page, base, "diff/" + lesson.id + "/", lesson.title + "：代码变化");
+      await expect(page.locator(".diff-content")).toContainText("diff --git");
+      await expect(page.getByRole("main").getByRole("link", { name: /返回/u }).first()).toHaveAttribute("href", readerHref(base, "learn/" + lesson.slug + "/"));
+      await readerFitsBothWidths(page);
+      if (lesson.order === 1) {
+        expect((await page.reload())?.status()).toBe(200);
+        await expect(page.locator(".diff-content")).toContainText("diff --git");
+      }
+    });
+  }
+  for (const { id, lesson } of readerTraces) {
+    await test.step("回放 " + id, async () => {
+      await openReaderPage(page, base, "playground/" + id + "/", lesson.title + "，展开来看。");
+      await expect(page.getByTestId("step-position")).toHaveText(/^1 \/ [1-9]\d*$/u);
+      await expect(page.getByRole("main").getByRole("link", { name: /返回/u }).first()).toHaveAttribute("href", readerHref(base, "learn/" + lesson.slug + "/"));
+      await readerFitsBothWidths(page);
+      if (id === readerTraces.at(-1)?.id) {
+        expect((await page.reload())?.status()).toBe(200);
+        await expect(page.getByTestId("step-position")).toHaveText(/^1 \/ [1-9]\d*$/u);
+      }
+    });
+  }
+});
+
+test("读者范围内的补充页可刷新，未知路由有可操作的回首页入口", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const base = readerBase(baseURL);
+  for (const { route, title } of extraReaderPages) {
+    await test.step(route, async () => {
+      await openReaderPage(page, base, route, title);
+      const supplement = page.getByRole("navigation", { name: "补充阅读" });
+      await expect(supplement.getByRole("link", { name: "术语表" })).toHaveAttribute("href", readerHref(base, "glossary/"));
+      await expect(supplement.getByRole("link", { name: "关于" })).toHaveAttribute("href", readerHref(base, "about/"));
+      await readerFitsBothWidths(page);
+      expect((await page.reload())?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    });
+  }
+
+  const missing = new URL("unknown-reader-route/", base);
+  expect((await page.goto(missing.href))?.status()).toBe(404);
+  const back = page.getByRole("link", { name: /返回学习路径/u });
+  await expect(back).toHaveAttribute("href", readerHref(base, "./"));
+  await back.focus();
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(base.href);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("运行过程");
 });

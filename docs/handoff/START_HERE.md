@@ -19,6 +19,7 @@
 | 当前项目规则 | 根 `AGENTS.md` |
 | 原始用户决策与历次进度 | 根 `CODEX_HANDOFF.md` |
 | T11 当前实现 | `scripts/check-content.ts`、`tests/content/curriculum.test.ts` |
+| T11 步骤 5–6 验证与接手 | [内容门槛与静态逐页验收](../verification/2026-12-12-t11-content-qa.md) |
 | 当前验证范围与待办 | [T11 第一课样课](../verification/2026-12-12-t11-lesson-01.md) |
 | 可上传的历史验证证据 | [evidence/README.md](evidence/README.md) |
 | 静态预览与 E2E 辅助脚本 | `docs/handoff/tools/` |
