@@ -1,90 +1,229 @@
-<h2 id="goals">你将学到</h2>
+<h2 id="goals">本课目标</h2>
 
-这一课只完成一件事：让模型请求一次文件读取，宿主执行工具，把真实结果送进下一轮请求，最后结束运行。
+`request.md` 里写着「请创建一个 hello.ts 文件」。这一课跑完，终端显示 `completed`，目录里却没有多出一个文件。任务算完成了吗？
 
-完成后，你应该能回答：
+看清两个地方就能回答。用户这次让 Agent **读取需求**，工具箱里也只有 `read_file`。文件正文描述的是以后要做的事。读完本课，你应该能指出谁打开了文件、哪条消息带回了内容，以及模型第一次能看到正文的确切步骤。
 
-- 模型返回一个工具调用时，文件是否已经被读取？
-- 文件内容通过什么消息进入下一轮？
-- 模型一直请求工具、抛出异常或被取消时，谁负责让任务结束？
+<Exercise id="owner" />
 
-本课的模型有两种实现。默认 `scripted` 使用固定响应；本地循环、路径检查、文件读取与事件记录都会实际运行。`live` 才会请求你明确配置的模型服务，运行前需要另行授权。
+<h2 id="changes">对上一课新增什么</h2>
 
-<h2 id="loop">循环如何工作</h2>
+这是第一课，比较的起点是 `course-v1-base`。基础工程已经定义了消息和事件的格式。打开本课的固定版本 `course-v1-01`，沿着一条请求就能看到新增代码如何协作。
 
-模型返回的是信息。它可以给出最终回答，也可以描述一次想要执行的工具调用。文件系统并不会因为这条回答而发生变化，真正的执行入口在宿主程序里。
+<table className="evolution">
+  <caption>从数据契约到第一次文件读取</caption>
+  <thead><tr><th scope="col">基础工程</th><th scope="col">第一课增加的行为</th><th scope="col">阅读入口</th></tr></thead>
+  <tbody>
+    <tr><td>消息结构</td><td>保存请求快照，调用模型，再决定是否继续。</td><td><a href="#request-code">loop.ts</a></td></tr>
+    <tr><td>工具调用格式</td><td>在指定目录内打开文件，读取实际内容。</td><td><a href="#file-code">files.ts</a></td></tr>
+    <tr><td>工具结果格式</td><td>按调用编号把结果写回下一轮消息。</td><td><a href="#result-code">loop.ts</a></td></tr>
+  </tbody>
+</table>
 
-最小循环重复下面几步：
+想看这次增加了哪些文件，可以打开[第一课的完整改动](/diff/lesson-01/)。先读下面的三个片段，再看整份差异会更容易。
 
-1. 准备消息和工具定义，保存这一次请求的快照。
-2. 请求模型，检查返回的消息和终止原因。
-3. 如果模型请求工具，宿主逐个执行，并按原调用 ID 写回结果。
-4. 将新消息带入下一轮；如果模型结束，或者达到限制，就记录终止状态。
+<h2 id="loop">最小机制</h2>
 
-模型端口在 `packages/core/src/ports.ts`。脚本模型与真实模型都实现这个接口，循环无需知道网络请求怎么发送。
+假设你只把「读取 request.md」这句话发给模型。模型知道文件名，却没有收到文件内容。要让它有依据地回答，本地程序需要在两次请求之间做一次实际读取。这段负责调度的程序就是这里说的**宿主**。
 
-```typescript
-interface ModelPort {
-  complete(request: ModelRequest, signal: AbortSignal): Promise<ModelResponse>;
-}
-```
+<ol className="mechanism">
+  <li><strong>发出请求</strong> 宿主把用户任务、运行规则和可用工具的说明发给模型。</li>
+  <li><strong>提出调用</strong> 模型选择 `read_file`，给出路径和调用编号 `read-request`。</li>
+  <li><strong>执行与回填</strong> 宿主检查路径、读取文件，将结果和原编号一起放进消息列表。</li>
+  <li><strong>再次请求</strong> 模型这次能看到文件内容。如果它继续请求工具，循环就继续。如果它给出最终回答，循环就结束。</li>
+</ol>
 
-`runAgent()` 位于 `packages/core/src/loop.ts`。它维护循环与预算；`ToolExecutor` 负责工具执行。把两者分开，才能用同一套循环接入不同的模型，同时由宿主检查真正的操作。
+即使同一轮读取两个文件，也不能靠返回顺序猜测对应关系。看见结果中的 `toolCallId`，就能找到提出这次调用的助手消息。第二课会把这种配对扩展到多个工具。
 
-### 调用 ID 为什么不能丢
+<Callout title="哪些部分是固定的？">
 
-假设模型提出调用 `read-request`，工具结果必须携带相同的 `toolCallId`。下一轮模型才能知道这段文本回答了哪一次请求。多个工具调用时，仅靠结果出现的顺序会变得含糊。
+本页回放使用 `scripted` 模式。脚本预先写好了模型的两次回答，循环、路径检查和读取操作都在录制时实际执行。页面只播放记录。模型用量没有报告，因此显示「未知」。
 
-```typescript
-{
-  id: "main-tool-1-1",
-  role: "tool",
-  source: "tool",
-  toolCallId: "read-request",
-  content: "从 request.md 实际读到的内容"
-}
-```
+</Callout>
 
-上面是消息结构示例。真实文件内容请在回放的工具结果里检查。工具结果也是外部输入，不能因为它出现在消息列表里，就赋予它 system 指令的权限。
+<h2 id="source">固定版本源码</h2>
 
-<h2 id="context">检查请求上下文</h2>
+以下片段直接取自 `course-v1-01`。有底色的行可以在「逐行讲解」里查到解释。切到文件全文，就能看到这些行所在的函数和错误处理。
 
-打开回放，先走到“请求模型”。检查面板显示这一轮的消息与工具定义。继续走到第二次请求，你会看到第一轮助手的调用和实际文件结果已经进入上下文。
+<h3 id="request-code">第一次请求前，先留下快照</h3>
 
-快照在请求发生前复制。之后增加消息、回退播放器或将来清理旧上下文，都不应改变第一次请求的记录。轨迹只记录公开回答和工具行为，不展示模型的隐藏推理。
+注意第 34、35 行。循环接下来还要追加消息。如果记录器和循环始终拿着同一份可变数组，读完文件后再回看第一次请求，就可能看到当时还不存在的内容。
 
-本课没有真实 token 报告，所以用量显示“未知”。`null` 表示没有取得数据，把它显示成 0 会让读者误以为模型没有消耗 token。
+<CodeExcerpt anchorId="model-request" />
 
-### 什么情况下停止
+<h3 id="file-code">真正读取文件的地方</h3>
 
-单个 Agent 最多运行 20 轮；整次任务共享最多 40 次模型请求预算。每次请求前扣减预算，避免无限循环。模型拒绝、长度限制、网络失败与取消也必须产生 `run.finished`。
+工具说明只描述了能力。到第 25 行，宿主才以只读方式打开文件。第 29 行已经检查过文件大小，为什么第 34 行还要再检查一次？展开讲解，看看这两行之间可能发生什么。
 
-取消时可能只有请求，没有模型响应。记录器保留这个事实，再记下取消状态；不会编造一条响应来填满时间线。已请求的工具则会留下配对的成功、错误或取消结果。
+<CodeExcerpt anchorId="read-file" />
+
+<h3 id="result-code">把读取结果交给下一轮</h3>
+
+回到 `runAgent()`。第 71 行进入刚才的执行器。接下来重点比较第 76 行和第 78 行。前者让人能够回看结果，后者让下一次模型请求带上结果。
+
+<CodeExcerpt anchorId="tool-execute" />
+
+<h2 id="context">逐步回放</h2>
+
+<Exercise id="snapshot" />
+
+选一步进入播放器，查看「事件与结果」和「请求上下文」。手机上可以切换这两个标签。下面的八条讲解来自作者，回放保留原始草稿来源，固定源码供对照阅读。
+
+<ol className="guided-steps" aria-label="八步运行记录">
+  <TraceLink traceId="lesson-01-scripted" step="1" />
+  <TraceLink traceId="lesson-01-scripted" step="2" />
+  <TraceLink traceId="lesson-01-scripted" step="3" />
+  <TraceLink traceId="lesson-01-scripted" step="4" />
+  <TraceLink traceId="lesson-01-scripted" step="5" />
+  <TraceLink traceId="lesson-01-scripted" step="6" />
+  <TraceLink traceId="lesson-01-scripted" step="7" />
+  <TraceLink traceId="lesson-01-scripted" step="8" />
+</ol>
+
+### 两份快照，差在哪里？
+
+停在第 6 步，在「检查模型请求」里切换两次请求。第一份只有系统和用户两条消息。第二份多了一条助手的工具调用和一条工具结果。找到两边的 `read-request`，就能确认该结果回答了哪一次调用。
+
+退回第 5 步，事件区能看到 `greet` 的需求，最近一次请求里却还找不到。工具刚返回时还没有发起下一次模型请求，播放器也不会倒过来改写第一份快照。
 
 <h2 id="practice">本地复现</h2>
 
-使用 Node.js 22.22.2 或兼容的新版本，在项目根目录执行：
+准备 Git、Node.js 22.22.2 和 npm 10.9.7。请从已经获取课程标签的仓库根目录开始。在新终端选择一组命令，依次运行。第一次安装可能需要访问 npm。三个实验都不需要模型密钥。
 
-```bash
-npm ci --cache .npm-cache --registry https://registry.npmjs.org
+新副本的 `apps/cli` 是命令入口，`packages/core` 管理循环，`packages/runtime` 提供文件工具。`examples/hello-workspace` 中的 `request.md` 是本次要读的样例。
+
+<details className="lab">
+<summary>Windows PowerShell</summary>
+
+下面在 F 盘创建独立副本。没有 F 盘时，把第一行的路径换成你有写入权限的实验目录。临时目录设置只在当前终端生效。
+
+```powershell
+$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $lab -Force
+$env:TEMP = $lab
+$env:TMP = $lab
+git clone --branch course-v1-01 --single-branch . (Join-Path $lab 'course')
+Set-Location -LiteralPath (Join-Path $lab 'course')
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+实验一，读取原始需求。
+
+```powershell
 npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --model scripted
 ```
 
-你会看到模式说明、`read_file` 的相对路径、文件实际内容和完成状态。第一课只读取需求，不生成 `hello.ts`，也不运行生成代码。
+实验二，在空目录中检查缺少文件的行为。这条命令预期以 1 退出。
 
-`--workspace` 必须明确指定。路径检查同时检查规范化路径与真实路径；`..`、绝对越界和指向工作区外的目录链接都会被拒绝。文件上限为 256 KiB，显示输出上限为 16 KiB，截断时会明确标注。这是教学宿主的目录策略，不是操作系统级沙箱。
+```powershell
+$empty = New-Item -ItemType Directory -Path (Join-Path $lab 'empty')
+npm run cli -- run --lesson lesson-01 --workspace $empty.FullName --model scripted
+```
 
-需要保存原始记录时，追加 `--record`，指向仓库与工作区之外的一个新文件。父目录必须存在，已存在文件不能覆盖；原始录制需要脱敏与人工审阅后，才能作为公开课程数据使用。
+实验三，在独立目录里换一份需求。
 
-<h2 id="exercise">练习与自检</h2>
+```powershell
+$changed = New-Item -ItemType Directory -Path (Join-Path $lab 'changed')
+Set-Content -LiteralPath (Join-Path $changed.FullName 'request.md') -Value '请把问候语改成早安。' -Encoding utf8
+npm run cli -- run --lesson lesson-01 --workspace $changed.FullName --model scripted
+```
+</details>
 
-在新建的演示目录中创建自己的 `request.md`，重新运行命令。检查工具结果是否与你的文件一致，再检查第二次模型请求是否包含同一段文本。脚本模型的回答固定，所以它不会自动根据新需求生成不同方案。
+<details className="lab">
+<summary>macOS / Linux</summary>
 
-接着在另一个空演示目录运行。观察 `FILE_NOT_FOUND` 与失败结束：工具没有成功，脚本也不会把固定结尾当作任务完成。不要为这项练习删除现有目录或文件。
+以下为 Shell 对应写法。请在有课程标签的仓库根目录执行，先建立独立副本。
+
+```bash
+lab=$(mktemp -d)
+git clone --branch course-v1-01 --single-branch . "$lab/course"
+cd "$lab/course"
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+实验一，读取原始需求。
+
+```bash
+npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --model scripted
+```
+
+实验二，读取空目录。预期退出码为 1。
+
+```bash
+mkdir "$lab/empty"
+npm run cli -- run --lesson lesson-01 --workspace "$lab/empty" --model scripted
+```
+
+实验三，改变输入。
+
+```bash
+mkdir "$lab/changed"
+printf '%s\n' '请把问候语改成早安。' > "$lab/changed/request.md"
+npm run cli -- run --lesson lesson-01 --workspace "$lab/changed" --model scripted
+```
+</details>
+
+### 对照你的终端
+
+确认提交以 `4922e79` 开头。检出标签时，Git 提示当前没有跟踪开发分支是正常现象。下面三组结果来自这个版本在 Windows 上的实际运行。
+
+- **原始需求**　工具显示 `生成第一个问候文件`，状态为 `completed`。工作区里没有生成 `hello.ts`。
+- **空目录**　工具报告 `FILE_NOT_FOUND`。脚本据此拒绝声称已完成，最终显示 `failed（MODEL_REFUSAL）`。
+- **改变输入**　工具结果变成「请把问候语改成早安。」。最终回答仍然只确认读过文件，说明文件来自磁盘，回答来自固定脚本。
+
+如果 Git 找不到标签，先在原仓库运行 `git tag --list course-v1-01`。只有源码压缩包时，需要先取得带标签的仓库。若读取失败，核对 `--workspace` 指向的目录下是否直接包含 `request.md`。
+
+<h2 id="limits">失败与边界</h2>
+
+`completed` 描述的是本次任务。把文件里的「创建 hello.ts」看成额外授权，会让外部输入改变程序的权限。第一课的宿主只登记读取工具，真正的写入审批留到第三课。
+
+- **文件范围**　宿主检查规范化路径和真实路径，拒绝越界读取。目录检查的保护范围有限，仍应使用专用演示目录。
+- **文件大小**　超过 256 KiB 的文件会被拒绝。允许读取的文件也可能超过 16 KiB 输出上限，截断时会留下提示。
+- **循环停止**　单个 Agent 最多运行 20 轮，任务共享最多 40 次模型请求。模型拒绝、超时、取消和预算耗尽都有各自的结束状态。
+
+<h2 id="exercise">动手练习</h2>
+
+在刚创建的实验副本中打开 `packages/runtime/src/runtime.ts`，把 `maxSteps: 20` 改成 `maxSteps: 1`。保留原始需求，再运行实验一。
+
+先预测，再看终端。文件会被读到吗？第二次模型请求还能发出吗？请用工具输出和结束状态分别证明你的判断。完成后把实验副本的上限改回 20，再比较一次。
+
+<h2 id="answers">答案要点</h2>
 
 <details>
-<summary>自检答案要点</summary>
+<summary>查看练习答案</summary>
 
-模型返回调用时文件尚未读取。宿主检查路径并执行后，将 `role: "tool"`、原 `toolCallId` 与实际内容一起写回。循环决定下一轮、预算和取消；工具负责能力与边界。播放器只重算已有事件，前进与后退都不会再次请求模型或读取文件。
+只运行一轮时，宿主仍然能执行第一次回答中的工具调用。你会看到 `request.md` 的正文。工具结果写回后，循环已经达到上限，无法发起第二次请求，最终状态为 `step-limit（STEP_LIMIT）`。恢复 20 轮后，同样的输入会得到 `completed`。
+
+</details>
+
+### 工程进阶与面试自检
+
+<details>
+<summary>模型调用接口和 Agent Loop 分别负责什么？</summary>
+
+`ModelPort.complete` 只描述一次请求和一次响应。`runAgent` 管理一系列有因果关系的请求，包括记录快照、调度工具、写回结果和决定何时停止。换一个模型适配器，循环仍然承担这些职责。
+
+</details>
+
+<details>
+<summary>已经有消息编号，为什么还要保留工具调用编号？</summary>
+
+消息编号标记一条消息。调用编号把模型提出的动作和工具返回的结果配成一对。同一条助手消息可能提出多个调用，只保留消息编号就无法区分它们。
+
+</details>
+
+<details>
+<summary>为什么不一直把当前消息列表展示给读者？</summary>
+
+那会让过去的模型请求看起来已经知道后来的结果。保存独立快照，才能检查回答时究竟有哪些证据。第四课清理和摘要上下文时，这个区别尤其重要。
+
+</details>
+
+<details>
+<summary>模型请求超时后，可以从头重跑整次任务吗？</summary>
+
+先区分模型请求和工具副作用。本课只读文件，重跑也可能读到不同版本的内容。以后引入写操作时，重复执行还可能覆盖已有结果。工程上应先核对已经完成的操作，再决定从哪一步恢复。
 
 </details>

@@ -9,6 +9,7 @@
       "order": 1,
       "prerequisites": [],
       "articlePath": "content/lessons/01-minimal-loop.mdx",
+      "notesPath": "content/notes/lesson-01.json",
       "codeRef": {
         "kind": "pinned",
         "tag": "course-v1-01",

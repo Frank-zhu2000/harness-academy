@@ -6,3 +6,5 @@ export { HookDecisionSchema } from "./trace.js";
 export { RelativePathSchema } from "./shared.js";
 export { CourseBundleSchema, parseCourseBundle } from "./course.js";
 export type { CourseBundle } from "./course.js";
+export { parseLessonNotes } from "./lesson-notes.js";
+export type { LessonNotes } from "./lesson-notes.js";

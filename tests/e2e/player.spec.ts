@@ -54,7 +54,7 @@ test("固定源码和章节 Diff 来自静态课程包，390px 源码面板不�
   await page.getByRole("button", { name: "源码定位", exact: true }).click();
   await expect(page.getByRole("heading", { name: "固定版本源码", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.screenshot({ path: ".verification/t10-player-2026-11-30/source-mobile.png", fullPage: true });
+  await page.screenshot({ path: test.info().outputPath("source-mobile.png"), fullPage: true });
   await page.getByRole("link", { name: "查看本课 Diff", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: /代码变化/ })).toBeVisible();

@@ -3,8 +3,10 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { parseCourseBundle, parseCurriculum, parseTrace, RelativePathSchema } from "@harness/contracts";
-import type { CourseBundle, Curriculum, Lesson, PublicTrace } from "@harness/contracts";
+import { parseCourseBundle, parseCurriculum, parseLessonNotes, parseTrace, RelativePathSchema } from "@harness/contracts";
+import type { CourseBundle, Curriculum, Lesson, LessonNotes, PublicTrace } from "@harness/contracts";
+import { inspectMarkdown } from "./content-markdown.js";
+import type { MarkdownContent } from "./content-markdown.js";
 
 type Report = { errors: string[]; warnings: string[] };
 type ReadText = (relative: string) => Promise<string>;
@@ -28,28 +30,8 @@ async function readWithin(root: string, relative: string): Promise<string> {
   return text;
 }
 
-function withoutCode(text: string): string {
-  return text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*$/gmu, "").replace(/`[^`\n]*`/gu, "");
-}
-function headingIds(text: string): Set<string> {
-  const ids = new Set<string>();
-  const body = withoutCode(text);
-  for (const match of body.matchAll(/\bid=["']([^"']+)["']/gu)) if (match[1]) ids.add(match[1]);
-  for (const match of body.matchAll(/^#{1,6}\s+(.+)$/gmu)) {
-    const label = match[1]?.replace(/<[^>]*>|[`*_~]/gu, "").trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/gu, "-");
-    if (label) ids.add(label);
-  }
-  return ids;
-}
-function attribute(tag: string, name: string): string | undefined {
-  return new RegExp(`\\b${name}=["']([^"']+)["']`, "u").exec(tag)?.[1];
-}
-
-async function checkLinks(articlePath: string, body: string, routes: ReadonlyMap<string, string>, read: ReadText, report: Report): Promise<void> {
-  const text = withoutCode(body);
-  const targets = [...text.matchAll(/\[[^\]]*\]\(([^\s)]+)(?:\s+"[^"]*")?\)/gu)].map(match => match[1]);
-  for (const match of text.matchAll(/\bhref=["']([^"']+)["']/gu)) targets.push(match[1]);
-  for (const target of targets) {
+async function checkLinks(articlePath: string, content: MarkdownContent, routes: ReadonlyMap<string, string>, read: ReadText, report: Report): Promise<void> {
+  for (const target of content.links) {
     if (!target) continue;
     const fail = () => { report.errors.push(`文章链接无法定位：${articlePath} → ${target}`); };
     if (/^https?:\/\//iu.test(target) || /^mailto:/iu.test(target)) continue;
@@ -67,26 +49,42 @@ async function checkLinks(articlePath: string, body: string, routes: ReadonlyMap
         else if (!registered) { if (hash) fail(); continue; }
         else destination = registered;
       } else if (pathname) destination = path.posix.normalize(path.posix.join(path.posix.dirname(articlePath), pathname));
-      const contents = destination === articlePath ? body : await read(destination);
-      if (hash && !headingIds(contents).has(hash)) fail();
+      const ids = destination === articlePath ? content.ids : inspectMarkdown(await read(destination)).ids;
+      if (hash && !ids.has(hash)) fail();
     } catch { fail(); }
   }
 }
 
-function checkArticle(body: string, lesson: Lesson, release: boolean, report: Report, bundles: ReadonlyMap<string, CourseBundle>, traces: ReadonlyMap<string, PublicTrace>): void {
-  const text = withoutCode(body);
-  const headings = [...text.matchAll(/^#{1,6}\s+(.+)$|<h[1-6]\b[^>]*>(.*?)<\/h[1-6]>/gmu)].map(match => match[1] ?? match[2] ?? "");
+function checkArticle(content: MarkdownContent, lesson: Lesson, release: boolean, report: Report, bundles: ReadonlyMap<string, CourseBundle>, traces: ReadonlyMap<string, PublicTrace>, notes?: LessonNotes): void {
   const incomplete = release ? report.errors : report.warnings;
-  for (const [label, pattern] of sections) if (!headings.some(heading => pattern.test(heading))) incomplete.push(`文章缺少${label}：${lesson.articlePath}`);
-  if (!/npm run cli\s+--\s+run\b[^\n]*--workspace\s+\S+/u.test(body)) incomplete.push(`文章缺少包含 --workspace 的本地运行指令：${lesson.articlePath}`);
-  for (const match of text.matchAll(/<TraceLink\b[^>]*>/gu)) {
-    const id = attribute(match[0], "traceId");
-    if (!id || !traces.has(id)) report.errors.push(`回放组件引用无法定位：${lesson.articlePath} → ${id ?? "缺少 traceId"}`);
-  }
-  for (const match of text.matchAll(/<CodeExcerpt\b[^>]*>/gu)) {
-    const id = attribute(match[0], "lessonId") ?? lesson.id;
-    const anchor = attribute(match[0], "anchorId");
-    if (!anchor || !bundles.get(id)?.anchors[anchor]) report.errors.push(`源码组件锚点无法定位：${lesson.articlePath} → ${id}/${anchor ?? "缺少 anchorId"}`);
+  for (const [label, pattern] of sections) if (!content.headings.some(heading => pattern.test(heading))) incomplete.push(`文章缺少${label}：${lesson.articlePath}`);
+  const runCommand = /npm run cli\s+--\s+run\b[^\n]*--workspace\s+\S+/u;
+  if (!content.code.some(code => runCommand.test(code))) incomplete.push(`文章缺少包含 --workspace 的本地运行指令：${lesson.articlePath}`);
+  for (const component of content.components) {
+    if (component.name === "TraceLink") {
+      const id = component.attributes.get("traceId");
+      const trace = id ? traces.get(id) : undefined;
+      const step = component.attributes.get("step");
+      if (!trace || trace.lessonId !== lesson.id || notes?.traceId !== id) {
+        report.errors.push(`回放组件引用无法定位：${lesson.articlePath} → ${id ?? "缺少 traceId"}`);
+      }
+      if (!step || !/^[1-9]\d*$/u.test(step) || !trace || Number(step) > trace.events.length) {
+        report.errors.push(`回放步骤无法定位：${lesson.articlePath} → ${step ?? "缺少字符串步骤"}`);
+      }
+    } else if (component.name === "CodeExcerpt") {
+      const id = component.attributes.get("lessonId") ?? lesson.id;
+      const anchor = component.attributes.get("anchorId");
+      const bundle = bundles.get(id);
+      if (!anchor || !bundle || !Object.hasOwn(bundle.anchors, anchor) || id !== lesson.id ||
+          !notes?.excerpts.some(entry => entry.anchorId === anchor)) {
+        report.errors.push(`源码组件锚点无法定位：${lesson.articlePath} → ${id}/${anchor ?? "缺少 anchorId"}`);
+      }
+    } else if (component.name === "Exercise") {
+      const id = component.attributes.get("id");
+      if (!notes?.questions.some(question => question.id === id)) report.errors.push(`练习无法定位：${lesson.articlePath} → ${id ?? "缺少 id"}`);
+    } else if (component.name !== "Callout") {
+      report.errors.push(`未登记的教学组件：${lesson.articlePath} → ${component.name}`);
+    }
   }
 }
 
@@ -183,7 +181,12 @@ export async function checkContent(directory: string, mode: "draft" | "release")
   };
   for (const lesson of curriculum.lessons) {
     if (lesson.traceIds.length === 0) report.errors.push(`课程缺少回放入口：${lesson.id}`);
-    for (const id of lesson.traceIds) await loadTrace(id, lesson.id);
+    for (const id of lesson.traceIds) {
+      const trace = await loadTrace(id, lesson.id);
+      if (release && id === lesson.traceIds[0] && trace && trace.capture.mode !== "scripted") {
+        report.errors.push(`课程短演示必须为 scripted：${lesson.id}`);
+      }
+    }
   }
   const required = curriculum.lessons.flatMap(lesson => lesson.traceIds.slice(0, 1));
   for (const entry of curriculum.cases) {
@@ -201,8 +204,26 @@ export async function checkContent(directory: string, mode: "draft" | "release")
   for (const lesson of curriculum.lessons) {
     const body = articles.get(lesson.articlePath);
     if (!body) continue;
-    checkArticle(body, lesson, release, report, bundles, traces);
-    await checkLinks(lesson.articlePath, body, routes, read, report);
+    let content: MarkdownContent;
+    try { content = inspectMarkdown(body); }
+    catch (error) {
+      report.errors.push(`文章 MDX 解析失败：${lesson.articlePath}（${error instanceof Error ? error.message : "语法无效"}）`);
+      continue;
+    }
+    let notes: LessonNotes | undefined;
+    if (lesson.notesPath) {
+      try {
+        const trace = traces.get(lesson.traceIds[0] ?? "");
+        const bundle = bundles.get(lesson.id);
+        if (!trace || !bundle) throw new Error("讲解缺少短演示或课程包");
+        const data: unknown = JSON.parse(await read(lesson.notesPath));
+        notes = parseLessonNotes(data, trace, bundle);
+      } catch (error) {
+        report.errors.push(`课程讲解校验失败：${lesson.notesPath}（${error instanceof Error ? error.message : "数据无效"}）`);
+      }
+    }
+    checkArticle(content, lesson, release, report, bundles, traces, notes);
+    await checkLinks(lesson.articlePath, content, routes, read, report);
   }
   return report;
 }

@@ -10,7 +10,8 @@ let serverError;
 server.stdout.on("data", chunk => { process.stdout.write(chunk); if (String(chunk).includes("静态预览")) ready = true; });
 server.stderr.on("data", chunk => process.stderr.write(chunk));
 server.on("error", error => { serverError = error; });
-const serverExited = new Promise(resolve => server.once("exit", resolve));
+// 启动被拒时可能只有 error / close，没有 exit，也没有可停止的进程。
+const serverClosed = new Promise(resolve => server.once("close", resolve));
 try {
   for (let attempt = 0; attempt < 100 && !ready; attempt++) {
     if (serverError || server.exitCode !== null) throw serverError ?? new Error("私有静态服务启动失败");
@@ -26,10 +27,15 @@ try {
   process.stderr.write(`${error}\n`);
   process.exitCode = 1;
 } finally {
-  if (server.exitCode === null) { server.kill(); await serverExited; }
-  try {
-    await fetch("http://127.0.0.1:4173/", { signal: AbortSignal.timeout(1500) });
-    process.stderr.write("4173 仍在监听，请核对服务归属。\n");
-    process.exitCode = 1;
-  } catch { process.stdout.write("已停止本次静态服务，4173 端口未监听。\n"); }
+  if (server.pid !== undefined) {
+    if (server.exitCode === null && server.signalCode === null) server.kill();
+    await serverClosed;
+  }
+  if (ready) {
+    try {
+      await fetch("http://127.0.0.1:4173/", { signal: AbortSignal.timeout(1500) });
+      process.stderr.write("4173 仍在监听，请核对服务归属。\n");
+      process.exitCode = 1;
+    } catch { process.stdout.write("已停止本次静态服务，4173 端口未监听。\n"); }
+  }
 }

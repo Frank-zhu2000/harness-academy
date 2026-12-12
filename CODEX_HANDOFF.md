@@ -5,7 +5,11 @@
 > 本文件是执行入口；可见对话归档见 [会话记录](docs/handoff/2026-11-28-session-conversation.md)。
 > 原始交接时尚未实施；当前进度以以下“最新执行进度”为准。
 
-## 最新执行进度（2026-11-30）
+## 最新执行进度（2026-12-12）
+
+T11 步骤 2 已交付第一课样课供审阅，后五课保留原文。参见[第一课样课验证记录](docs/verification/2026-12-12-t11-lesson-01.md)。用户已授权完成检查后把本次样课随 [PR #4](https://github.com/Frank-zhu2000/harness-academy/pull/4) 合入私人仓库。下一阶段在样课审阅后继续其余课程。11 月 30 日的交接 ZIP 只用于复原当时版本。
+
+## 历史执行进度（2026-11-30）
 
 **本次转交入口：** 用户随后明确要求“写好详细的交接文档 md，并上传到项目仓库……后续开发任务所需要的一切内容，也要打包好上传到 github 仓库”。本轮已获当前 T11 检查点和交接材料的提交/推送/交接 PR 授权，但没有当前交接 PR 的合并、公开发布、CI/CD 或真实模型授权。其他 agent 请先读 [START_HERE](docs/handoff/START_HERE.md) 与 [详细交接](docs/handoff/2026-11-30-agent-handoff.md)，不局限于 Codex 品牌，仍保持单执行者。确切归档源码 SHA、哈希与恢复结果以 `docs/handoff/packages/` 的 manifest 和回执为准。
 
