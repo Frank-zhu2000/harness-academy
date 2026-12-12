@@ -257,6 +257,9 @@ it("讲解、练习和高亮须与登记的轨迹及固定源码相符", async (
   for (const invalid of [
     { ...notes, steps: [...steps].reverse() },
     { ...notes, traceId: "wrong" },
+    { ...notes, highlights: [2, 2] },
+    { ...notes, highlights: [2, 1] },
+    { ...notes, highlights: [1, 3] },
     { ...notes, excerpts: [{ ...excerpt, to: 500 }] },
     { ...notes, excerpts: [{ ...excerpt, annotations: [{ line: 2, note: "越界" }] }] },
     { ...notes, questions: [{ ...question, step: 3 }] },

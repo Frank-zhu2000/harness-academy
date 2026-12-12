@@ -1,70 +1,352 @@
-<h2 id="goals">你将学到</h2>
+<h2 id="goals">本课目标</h2>
 
-前五课已经建立可检查的循环、权限、上下文与扩展。这一课把两个问题分别解决：一次任务怎样分成独立的只读调查？这次确认的约定怎样在下次运行中出现？
+README 指向一个不存在的指南，指南又指向一个不存在的介绍页。两个调查者分别检查，各自只读。主任务怎样拿到两份报告，又怎样让下次会话记得「改完文档先查链接」？
 
-本课有两条路径：短演示只调查，不修改工作区，再单独提议记忆；`repo-review` 案例继续汇总修复计划，批准后修改两份文档、读回检查，再提议记忆。它们都使用固定脚本模型，真实执行内核与受控工具，不启动外部开发 Agent 或真实模型请求。
+本课分成两条实验线。先筛选两个子任务，确认它们看见的消息、可用工具和共享预算。再跟踪一条记忆从提议到保存，最后用新会话检查它何时真正进入请求。
 
-<h2 id="delegate">只读委派：共享预算，隔离上下文</h2>
+<Exercise id="budget" />
 
-`delegate_tasks` 接受 1—8 个短任务，但同时最多运行两个。每个子任务有新的 system、任务消息和请求工作集，不复制父任务的完整历史。它们共享同一个记录器与 40 次模型请求预算，摘要也消耗这份预算。
+<h2 id="changes">对上一课新增什么</h2>
 
-子任务深度固定为 1，运行模式固定为 `readonly`。工具定义只包含 `read_file`、`list_dir` 和 `check_links`。即使父任务处于 `normal`，子任务也不能写文件、保存记忆或通过计划工具提升权限；再次委派会得到 `DELEGATION_DEPTH`。
+第五课给了一次运行加载资料的能力。如果要把工作拆开，不能把父任务的全部历史、所有权限和同一份可变状态都传下去。跨会话保留的内容也需要单独决定。
 
-两个任务谁先完成，事件就先记录谁；返回给父模型的数组仍按输入任务顺序排列。每个结果明确带有 status、code 与 content。必需子任务失败后，宿主会拒绝父模型不成立的“全部成功”声明，保留真实模型回答，再以 `CHILD_FAILED` 结束运行。
+<table className="evolution">
+  <caption>从 course-v1-05 到 course-v1-06</caption>
+  <thead><tr><th scope="col">上一课</th><th scope="col">本课增加的行为</th><th scope="col">阅读入口</th></tr></thead>
+  <tbody>
+    <tr><td>单次运行</td><td>派出只读子任务，独立准备请求。</td><td><a href="#read-1">委派</a></td></tr>
+    <tr><td>单条时间线</td><td>收集交错事件，按提交顺序返回报告。</td><td><a href="#read-2">收集</a></td></tr>
+    <tr><td>当次资料</td><td>保存约定前，单独确认完整原文。</td><td><a href="#read-3">提议</a></td></tr>
+    <tr><td>内存消息</td><td>把已确认条目写入专用状态目录。</td><td><a href="#read-4">保存</a></td></tr>
+  </tbody>
+</table>
 
-取消时，子任务先结束，父任务收集其终止结果后再记录自己的 `run.finished`。这样既能及时停止等待忽略取消的模型端口，也不会产生父任务结束后的迟到事件。这里的并行是本地异步任务与固定响应驱动的课程内核，不是开发过程中启用多个 Agent。
+<h2 id="loop">最小机制</h2>
 
-<h2 id="memory">确认记忆：本次保存，下次加载</h2>
+<h3 id="delegate">只读委派：共享预算，隔离上下文</h3>
 
-`remember` 先展示完整记忆原文，再单独等待人工确认。单条最多 300 字符，总量最多 2,000 字符；这些是 JavaScript 字符长度限制，不是 token 预算。记忆由宿主保存到工作区外固定的 `memory.json`，模型不能指定记忆文件路径。
+`delegate_tasks` 接受 1 至 8 项任务，最多两个同时运行。`main-readme` 和 `main-guide` 各自获得新任务和独立工作集。它们与父任务共用一个记录器和 40 次模型请求预算，摘要也计入其中。
 
-拒绝、取消、审批异常或 60 秒超时都不保存。审批期间已有记忆发生变化，也不会用旧提议覆盖新内容。相同的已确认原文不重复询问或写入。损坏文件返回中文错误，并保留原文件供检查。
+子任务深度为 1，模式固定为 `readonly`，工具仅有 `read_file`、`list_dir`、`check_links`。子任务不能写文件、记住资料、切换计划或继续委派。父任务处于 `normal` 也不会扩大子任务权限。
 
-写入先落到同一状态目录中的新临时文件，再原子 rename 到专用文件。状态副作用与普通只读工具分开标记，必须经过宿主策略；子任务和 readonly/plan 模式不能保存记忆。取消前已经开始的原子替换需要收尾并记录实际结果，不能把已经发生的保存说成“未保存”。这是本地教学存储，不是多进程并发数据库。
+子任务完成的先后顺序可能变化。`agent.finished` 按实际完成时刻记录，返回给父模型的数组却按任务输入顺序组织。必需子任务失败时，宿主会阻止不成立的整体成功声明，最终报告 `CHILD_FAILED`。
 
-当前运行只在启动时读取记忆。新批准的内容不会回写当前 system 或旧请求快照，也不会立即冒充当前已加载的资料。新建运行时复用同一私有状态目录后，才以 `source: "memory"` 注入，并显示“已确认记忆”标签。记忆仍然不能授予工具或写权限。
+<h3 id="memory">确认记忆：本次保存，下次加载</h3>
 
-<h2 id="case">完整案例：调查并修正文档链接</h2>
+主任务用 `remember` 提议一条约定。批准后，宿主将它写入工作区之外的 `memory.json`。当前运行能看到工具报告的保存结果。只有用同一状态目录启动新的运行，启动消息中才会出现 `source: "memory"`。相同的已确认原文不会再次询问或重复写入。
 
-样本 README 指向不存在的 `docs/start.md`，指南指向不存在的 `../OVERVIEW.md`。两个只读子任务分别读取文件，并运行本地链接检查；主任务汇总为修改 README 与指南的完整计划。
+<h3 id="case">完整案例：调查并修正文档链接</h3>
 
-计划确认后，两个具体写入仍分别确认。完成写入后，主任务读回两份文档，再检查全部相对文件链接；确认实际结果通过后，才提议保存文档检查约定。成功分支因此有四次审批：计划、README 内容、指南内容、记忆原文。拒绝第一次写入时，样本保持原样，不继续修订或提议记忆，也不声称整体完成。
+短演示只调查文档并提议记忆。完整案例还要修订两处链接。README 中的 `docs/start.md` 要改为 `docs/guide.md`，指南里的 `../OVERVIEW.md` 要改为 `../README.md`。
 
-`check_links` 只检查工作区相对文件链接，去掉锚点后解码一次；正常的 `../README.md` 会先相对文档目录规范化，越界与二次编码逃逸会拒绝。外部 scheme、纯锚点和图片不检查，不发网络请求。这是用于固定样本的基础 Markdown 行内链接检查器，不是完整 Markdown 规范实现或网站抓取器。
+主任务先确认完整计划，再分别确认两份文件的实际内容。读回两份文档并验证链接后，最后再确认记忆。拒绝第一次写入时，主任务停止，不继续修订或提议记忆。
 
-<h2 id="replay">沿父子轨迹与新会话检查</h2>
+<Callout title="拒绝记忆会让调查失败吗？">
 
-顶部入口是只读短演示。选择“子任务开始”，查看独立调查输入；选择带 `main-readme` 或 `main-guide` 的模型请求，检查它自己的上下文与三个只读工具定义。不要把另一个 Agent 最近的请求当作当前子任务的请求。
+短演示里，调查完成和是否记住约定是两个独立结果。即使记忆被拒绝，主任务仍可如实报告调查完成。完整修订案例若没能写入必要的修改，就不能声明修订成功。
 
-然后查看记忆的 proposed、独立审批和 accepted 事件。当前会话快照中没有新增的 memory 来源消息。正文后“新会话”入口来自同一状态目录上的第二次真实内核运行，它的第一次根请求已经包含已确认记忆；不是网页播放时修改了旧快照。
+</Callout>
 
-另外两个入口展示 `repo-review` 的成功和拒绝分支。网页只播放预先记录的数据，不会执行文件、批准操作或调用模型。源码锚点包括 `delegate-start`、`delegate-collect`、`memory-propose`、`memory-save` 与 `run-settle`。
+<h2 id="source">固定版本源码</h2>
+
+以下选段来自 `course-v1-06`（`ef88e05`）。点击「逐行讲解」可以核对高亮行，也可以打开[本课完整 Diff](/diff/lesson-06/)。
+
+<h3 id="read-1">谁共享什么？</h3>
+
+对照第 29 行创建的子运行范围。编号和模式是新值，预算却沿用父级对象。两个工作循环从同一游标领取任务。
+
+<CodeExcerpt anchorId="delegate-start" />
+
+<h3 id="read-2">为什么先完成的任务不一定排在第一位？</h3>
+
+第 40 行按输入索引写入结果，第 42 行立即记录实际完成事件。返回值和时间线服务于不同的读者。
+
+<CodeExcerpt anchorId="delegate-collect" />
+
+<h3 id="read-3">为什么记忆要单独审批？</h3>
+
+提议既绑定新原文，也绑定已存在的条目。即使人同意了，等待期间存储状态发生变化也会让它失效。
+
+<CodeExcerpt anchorId="memory-propose" />
+
+<h3 id="read-4">保存成功能否改写当前快照？</h3>
+
+这里更新的是状态目录中的文件。没有任何一行把新内容写回本次请求。再次运行时才会加载已确认条目。
+
+<CodeExcerpt anchorId="memory-save" />
+
+<h2 id="context">逐步回放</h2>
+
+<Exercise id="memory" />
+
+<h3 id="replay">沿父子轨迹与新会话检查</h3>
+
+依次检查第 9、10 步的请求快照。两个子任务都有两条消息和三个工具，调查目标却不同。然后跳到第 29、30 步，看看主任务收到了什么。最后比较第 36 步保存事件和第 38 步请求，别把 `MEMORY_ACCEPTED` 工具结果认成新载入的记忆。
+
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+
+<details className="step-group">
+<summary>第 1–4 步 · 主任务拆分两份独立调查</summary>
+
+<ol className="guided-steps" start="1" aria-label="主任务拆分两份独立调查">
+  <TraceLink traceId="lesson-06-scripted" step="1" />
+  <TraceLink traceId="lesson-06-scripted" step="2" />
+  <TraceLink traceId="lesson-06-scripted" step="3" />
+  <TraceLink traceId="lesson-06-scripted" step="4" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 5–10 步 · 两份子上下文与工具白名单</summary>
+
+<ol className="guided-steps" start="5" aria-label="两份子上下文与工具白名单">
+  <TraceLink traceId="lesson-06-scripted" step="5" />
+  <TraceLink traceId="lesson-06-scripted" step="6" />
+  <TraceLink traceId="lesson-06-scripted" step="7" />
+  <TraceLink traceId="lesson-06-scripted" step="8" />
+  <TraceLink traceId="lesson-06-scripted" step="9" />
+  <TraceLink traceId="lesson-06-scripted" step="10" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 11–18 步 · 交错读取文档和检查相对路径</summary>
+
+<ol className="guided-steps" start="11" aria-label="交错读取文档和检查相对路径">
+  <TraceLink traceId="lesson-06-scripted" step="11" />
+  <TraceLink traceId="lesson-06-scripted" step="12" />
+  <TraceLink traceId="lesson-06-scripted" step="13" />
+  <TraceLink traceId="lesson-06-scripted" step="14" />
+  <TraceLink traceId="lesson-06-scripted" step="15" />
+  <TraceLink traceId="lesson-06-scripted" step="16" />
+  <TraceLink traceId="lesson-06-scripted" step="17" />
+  <TraceLink traceId="lesson-06-scripted" step="18" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 19–23 步 · README 调查返回第一份证据</summary>
+
+<ol className="guided-steps" start="19" aria-label="README 调查返回第一份证据">
+  <TraceLink traceId="lesson-06-scripted" step="19" />
+  <TraceLink traceId="lesson-06-scripted" step="20" />
+  <TraceLink traceId="lesson-06-scripted" step="21" />
+  <TraceLink traceId="lesson-06-scripted" step="22" />
+  <TraceLink traceId="lesson-06-scripted" step="23" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 24–30 步 · 指南调查完成，父级收集结果</summary>
+
+<ol className="guided-steps" start="24" aria-label="指南调查完成，父级收集结果">
+  <TraceLink traceId="lesson-06-scripted" step="24" />
+  <TraceLink traceId="lesson-06-scripted" step="25" />
+  <TraceLink traceId="lesson-06-scripted" step="26" />
+  <TraceLink traceId="lesson-06-scripted" step="27" />
+  <TraceLink traceId="lesson-06-scripted" step="28" />
+  <TraceLink traceId="lesson-06-scripted" step="29" />
+  <TraceLink traceId="lesson-06-scripted" step="30" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 31–36 步 · 单独提出、确认和保存记忆</summary>
+
+<ol className="guided-steps" start="31" aria-label="单独提出、确认和保存记忆">
+  <TraceLink traceId="lesson-06-scripted" step="31" />
+  <TraceLink traceId="lesson-06-scripted" step="32" />
+  <TraceLink traceId="lesson-06-scripted" step="33" />
+  <TraceLink traceId="lesson-06-scripted" step="34" />
+  <TraceLink traceId="lesson-06-scripted" step="35" />
+  <TraceLink traceId="lesson-06-scripted" step="36" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 37–40 步 · 检查当前请求与父任务终止</summary>
+
+<ol className="guided-steps" start="37" aria-label="检查当前请求与父任务终止">
+  <TraceLink traceId="lesson-06-scripted" step="37" />
+  <TraceLink traceId="lesson-06-scripted" step="38" />
+  <TraceLink traceId="lesson-06-scripted" step="39" />
+  <TraceLink traceId="lesson-06-scripted" step="40" />
+</ol>
+
+</details>
+
+### 对照另外三份记录
+
+- [检查新会话的已确认记忆](/playground/lesson-06-next-session/)。打开第 2 步的请求上下文，寻找「已确认记忆」。这份记录使用上一次运行的状态目录。
+- [检查 repo-review 完整回放](/playground/repo-review-scripted/)。找到计划、两次具体写入和记忆原文共四次确认，检查读回后的链接结果。
+- [检查 repo-review 拒绝回放](/playground/repo-review-denied/)。定位被拒绝的写入，再核对最终回答有没有宣称完成。
 
 <h2 id="practice">本地复现</h2>
 
-短演示保持工作区只读。先创建仓库外的状态目录，便于下次运行读取记忆：
+从已有课程标签的仓库根目录开始，准备 Git、Node.js 22.22.2 和 npm 10.9.7。打开新终端，选择一种操作系统。确认副本的提交以 `ef88e05` 开头后再做实验。首次安装需要 npm 源或可用缓存，脚本模式无需模型密钥。
+
+短演示使用 `examples/repo-review`，不修改其中的文档。状态目录必须位于仓库和工作区之外。完整修订会改写文档，因此第四个实验为两个分支分别创建新副本和新状态目录。每组只运行一次，重做时重新准备实验目录。
+
+<details className="lab">
+<summary>Windows PowerShell</summary>
+
+示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
 
 ```powershell
-$state = Join-Path ([IO.Path]::GetTempPath()) ("academy-state-" + [guid]::NewGuid())
-New-Item -ItemType Directory -Path $state
-npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir $state --model scripted --demo-approval allow
+$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $lab -Force | Out-Null
+$env:TEMP = $lab
+$env:TMP = $lab
+git clone -c core.autocrlf=false --branch course-v1-06 --single-branch . (Join-Path $lab 'course')
+Set-Location -LiteralPath (Join-Path $lab 'course')
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
 ```
 
-使用相同 `$state` 再运行一次，可检查启动快照中的已确认记忆。CLI 不把状态目录放入仓库或工作区；省略 `--state-dir` 时使用独立临时目录，不形成可复用的跨次状态。
-
-完整案例会修改文档，必须先复制到新的专用演示目录：
+**实验 1 · 同意保存，查看记忆文件**
 
 ```powershell
-$demo = Join-Path ([IO.Path]::GetTempPath()) ("academy-review-" + [guid]::NewGuid())
-New-Item -ItemType Directory -Path $demo
-Copy-Item ./examples/repo-review/* $demo -Recurse
-npm run cli -- run --case repo-review --workspace $demo --state-dir $state --model scripted --demo-approval allow
+$state = New-Item -ItemType Directory -Path (Join-Path $lab 'state')
+npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir $state.FullName --model scripted --demo-approval allow
+Get-Content -LiteralPath (Join-Path $state.FullName 'memory.json')
 ```
 
-`allow` 是本次确定性演示的明确审批适配器；`deny` 仍允许计划，但拒绝具体写入与新记忆。用新的样本副本观察拒绝分支。去掉该参数使用终端人工确认，非交互终端默认拒绝；显式 live 模式始终禁止演示审批，实际模型调用仍需另行授权。本次复现不需要密钥。
+**实验 2 · 用相同目录再次调查**
 
-<h2 id="exercise">练习与答案要点</h2>
+```powershell
+npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir $state.FullName --model scripted --demo-approval allow
+```
 
-让两个子任务以相反顺序结束，比较事件顺序与结果数组；再让一个调查失败，观察父模型即使说成功，宿主是否仍拒绝完成。保存一条记忆后检查当前快照，再用新运行时加载同一状态目录。最后在子任务模型等待或记忆审批中取消，检查根终止事件是否始终最后出现。
+**实验 3 · 换新目录，拒绝记忆**
 
-答案要点：结果顺序不等于完成顺序；独立上下文不等于独立预算；只读权限由工具白名单和执行器共同保证；记忆确认与文件批准分开，持久化不回写过去。六课内核至此齐备，固定源码版本、Diff、完整案例页面与发布验收仍由后续任务完成。
+```powershell
+$other = New-Item -ItemType Directory -Path (Join-Path $lab 'other-state')
+npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir $other.FullName --model scripted --demo-approval deny
+Test-Path -LiteralPath (Join-Path $other.FullName 'memory.json')
+```
+
+**实验 4 · 在两个新副本中分别允许和拒绝修订**
+
+```powershell
+foreach ($choice in 'allow', 'deny') {
+  $demo = Join-Path $lab "demo-$choice"
+  $store = New-Item -ItemType Directory -Path (Join-Path $lab "store-$choice")
+  Copy-Item ./examples/repo-review $demo -Recurse
+  npm run cli -- run --case repo-review --workspace $demo --state-dir $store.FullName --model scripted --demo-approval $choice
+  Get-Content -LiteralPath (Join-Path $demo 'README.md')
+  Get-Content -LiteralPath (Join-Path $demo 'docs/guide.md')
+}
+```
+
+</details>
+
+<details className="lab">
+<summary>macOS / Linux</summary>
+
+以下为对应的 Shell 写法。每组命令在同一个终端依次执行。
+
+```bash
+lab=$(mktemp -d)
+git clone -c core.autocrlf=false --branch course-v1-06 --single-branch . "$lab/course"
+cd "$lab/course"
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+**实验 1 · 同意保存，查看记忆文件**
+
+```bash
+mkdir "$lab/state"
+npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir "$lab/state" --model scripted --demo-approval allow
+cat "$lab/state/memory.json"
+```
+
+**实验 2 · 用相同目录再次调查**
+
+```bash
+npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir "$lab/state" --model scripted --demo-approval allow
+```
+
+**实验 3 · 换新目录，拒绝记忆**
+
+```bash
+mkdir "$lab/other-state"
+npm run cli -- run --lesson lesson-06 --workspace ./examples/repo-review --state-dir "$lab/other-state" --model scripted --demo-approval deny
+ls -a "$lab/other-state"
+```
+
+**实验 4 · 在两个新副本中分别允许和拒绝修订**
+
+```bash
+for choice in allow deny; do
+  demo="$lab/demo-$choice"
+  mkdir "$lab/store-$choice"
+  cp -R ./examples/repo-review "$demo"
+  npm run cli -- run --case repo-review --workspace "$demo" --state-dir "$lab/store-$choice" --model scripted --demo-approval "$choice"
+  cat "$demo/README.md" "$demo/docs/guide.md"
+done
+```
+
+</details>
+
+### 对照实验结果
+
+1. 首次同意后可以看到 `proposed` 和 `accepted`，专用状态目录中有一条文档约定。
+2. 复用状态目录时，工具仍能返回 `MEMORY_ACCEPTED`，但同一条原文不会再产生一次提议和审批，文件内容不变。
+3. 新目录拒绝记忆时出现 `MEMORY_REJECTED`，没有创建记忆文件。调查本身仍是 `completed`。前三次命令都退出 0。
+4. 修订允许分支读回两个正确目标，退出 0。拒绝分支保留两份原始文本，出现 `APPROVAL_DENIED`，CLI 退出 1，也没有保存记忆。
+
+<h2 id="limits">失败与边界</h2>
+
+本地 `check_links` 只检查工作区相对文件链接。它按文档所在目录解析路径，忽略外部地址、图片和纯锚点。工具不会安装或执行工作区里的程序。结果超过 16 KiB 或 8,192 个上下文字符任一限制时，返回明确的 `LINK_OUTPUT_LIMIT`，避免送入半截 JSON。
+
+记忆单条最多 300 个字符，总量最多 2,000。取消、拒绝或确认等待超过 60 秒都不应启动新的保存。已经开始的原子替换需要收尾。父运行也会等待已启动的子任务终止，避免根结束事件之后又出现新结果。这个文件存储适用于本地教学，不提供多进程事务。
+
+<h2 id="exercise">动手练习</h2>
+
+在实验副本的 `packages/runtime/src/extensions/delegate.ts` 中，把第 45 行工作循环的上限从 2 改成 1。用一个全新的状态目录运行短演示，比较两个 started 和 completed 在终端出现的先后顺序，再检查 `main-delegate` 对应的工具结果数组。恢复并发上限后重做一次。
+
+<h2 id="answers">答案要点</h2>
+
+<details>
+<summary>查看练习答案</summary>
+
+只有一个工作循环时，第二项要等第一项完成后才会启动。恢复两个工作循环后，第二项可以在第一项结束前启动。两种情况下委派结果仍按 readme、guide 排列。并行完成顺序由实际调度决定，不能要求每次都按相反顺序结束。
+
+</details>
+
+### 工程进阶与面试自检
+
+<details>
+<summary>为什么不能给每个子任务重新分配 40 次请求？</summary>
+
+那会让总预算随委派数量增长。共享对象让父子请求和摘要共同消耗一份上限。
+
+</details>
+
+<details>
+<summary>为什么要同时限制工具清单和执行器？</summary>
+
+清单决定模型看见哪些能力，执行器决定实际能做什么。模型即使提出未展示的写入，宿主仍须拒绝。
+
+</details>
+
+<details>
+<summary>两个子任务都 completed，文档为什么仍有坏链？</summary>
+
+这两项工作的目标是查出问题。能提供 exists 为 false 的证据，就可能完成调查。修订需要新的计划、写入与读回。
+
+</details>
+
+<details>
+<summary>怎样证明记忆没有回写历史？</summary>
+
+比较首次运行的末次请求和第二次运行的首次请求。前者有工具结果，后者才有 memory 来源，原始快照仍能独立回看。
+
+</details>

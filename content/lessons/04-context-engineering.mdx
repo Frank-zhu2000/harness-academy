@@ -1,62 +1,272 @@
-<h2 id="goals">你将学到</h2>
+<h2 id="goals">本课目标</h2>
 
-前一课把文件副作用交给宿主审批。这一课解决另一个增长问题：每一次工具结果进入消息列表，下一次模型请求就会更大。保存全部历史有利于检查事实，但下一次请求不一定需要重复携带全部正文。
+第三份资料刚读完，准备发出的请求已经有 31,339 个字符。要保留原始证据，又要把下一次请求控制在 24,000 个字符以内，应该丢掉哪一部分？
 
-完成本课后，你应该能区分完整历史、请求工作集与请求快照，解释为什么不能拆开一次工具调用及其结果，并从回放中找出一次确实消耗预算的摘要请求。
+本课让你亲自对照三份数据。读完后，你应该能指出哪个副本可以裁剪、谁承担摘要请求的成本，以及怎样证明早先的快照仍然可靠。
 
-<h2 id="history">历史记录与请求工作集</h2>
+<Exercise id="soft" />
 
-`runAgent` 保存两份职责不同的数据。完整历史只追加实际发生的用户、模型和工具消息，作为运行结果返回；请求工作集在此基础上逐轮裁剪，供下一次请求使用。工作集中的摘要不是一条原始工具结果，也不能反过来覆盖完整历史。
+<h2 id="changes">对上一课新增什么</h2>
 
-每次调用模型之前，记录器保存消息与工具定义的独立快照。第二轮读到的原文，不能因为第四轮清理旧结果就悄悄改变。回放里的“请求上下文”始终表示最近一次实际请求；上下文变化事件展示的则是准备阶段的候选工作集。
+上一课为了核对文件，需要把读回结果交给模型。如果每一轮都带上所有旧结果，请求就会持续增长。第四课在准备下一次请求时做处理，保留完整记录供事后审阅。
 
-源码入口是 `packages/core/src/context.ts` 的三个纯数据处理函数，以及 `packages/runtime/src/extensions/context.ts` 的预算、取消和记录适配。核心处理不访问文件系统、不读取密钥；摘要模型由运行时注入。
+<table className="evolution">
+  <caption>从 course-v1-03 到 course-v1-04</caption>
+  <thead><tr><th scope="col">上一课</th><th scope="col">本课增加的行为</th><th scope="col">阅读入口</th></tr></thead>
+  <tbody>
+    <tr><td>追加消息</td><td>分别维护历史与下一轮工作集，必要时清理旧正文。</td><td><a href="#read-1">工作集</a></td></tr>
+    <tr><td>任务请求</td><td>需要时另发一条不带工具的摘要请求。</td><td><a href="#read-2">摘要请求</a></td></tr>
+    <tr><td>原始结果</td><td>用有来源的摘要替代旧的完整轮次。</td><td><a href="#read-3">替换规则</a></td></tr>
+  </tbody>
+</table>
 
-<h2 id="layers">截断、清理、摘要</h2>
+<h2 id="loop">最小机制</h2>
 
-| 阶段 | 何时触发 | 改变什么 | 保留什么 |
-| --- | --- | --- | --- |
-| truncate | 单条工具正文超过 8,192 字符 | 正文末尾加显式截断标记 | 调用 ID、消息来源和配对 |
-| clear | 总量超过 18,000 字符 | 最近两轮以外的长工具正文改成清理标记 | 旧调用关系、最近两轮、system、skill、当前用户任务 |
-| summarize | 清理后仍超过 24,000 字符 | 用带 `source: "summary"` 的消息替代旧完整轮次 | 必要上下文、最近两轮完整调用组与原始历史 |
+<h3 id="history">历史记录与请求工作集</h3>
 
-这里的一轮，是一个助手回答及其全部工具结果，前置用户消息随该轮处理。助手一次请求两个工具时，两个结果必须一起保留或一起被摘要；不能留下不知道对应哪次调用的结果。最新用户任务单独保留，避免连续调用工具后丢失任务目标。技能正文与系统消息不会交给摘要替换。
+**完整历史**保留实际发生的消息。**工作集**是准备交给模型的候选消息，允许在发出前调整。**请求快照**是某次调用真正使用的消息和工具定义，保存后不再改写。
 
-本课计算 `JSON.stringify({ messages, tools }).length`，使用 JavaScript 的 UTF-16 长度。它包括消息元数据、调用参数和工具定义，是容易复现的教学字符预算，**不是 token 数、费用或供应商实际窗口**。第二课的工具注册表仍先执行 16 KiB 的输出字节限制，两种限制的单位和作用位置不同。
+播放器里，「请求上下文」显示最近一次真实请求。选中「上下文变化」时，事件详情展示的是两个候选工作集。两边的消息数不同，很可能是因为下一次请求还没发出。
 
-<h2 id="summary">摘要也是一次模型请求</h2>
+<h3 id="layers">截断、清理、摘要</h3>
 
-摘要请求与正常任务共享最多 40 次的预算，标记 `purpose: "summary"`，使用独立请求 ID 与快照。它不携带工具定义，历史数据被放入 JSON 文本，明确作为待概括资料。运行时只接受完整的文本回答，不执行摘要响应中的工具调用。摘要是历史资料，不能提升权限。
+1. 单条工具正文超过 8,192 个字符时，保留开头和截断标记，调用编号不变。
+2. 总量超过 18,000 时，尝试把最近两轮以外的长工具正文换成清理标记。没有可清的内容就不会多记一条事件。
+3. 清理后仍超过 24,000 时，把可以替换的旧轮次交给摘要模型。必要内容已经塞满窗口时直接停止。
 
-每次准备最多摘要一次，不反复要求模型压到够短。如果必要内容本身超限、没有可摘要的旧轮次，或摘要后仍超限，就以 `CONTEXT_LIMIT` 停止。摘要为空、响应形态错误或一般异常时返回 `SUMMARY_FAILED`；超时使用 `MODEL_TIMEOUT`。这不是自动重试机制。
+一轮包含助手回答和对应的全部工具结果。同一条回答发出两个调用时，不能只摘要其中一个结果。最新用户任务、系统说明、已经载入的技能和最近两轮都要保留。
 
-摘要等待最多 30 秒，并共享任务的取消信号。取消后即使适配器迟到返回，也不再写入模型回答和上下文变更事件。摘要消耗最后一次预算时，循环会再次检查预算，不偷偷追加下一次任务请求。
+<h3 id="summary">摘要也是一次模型请求</h3>
 
-<h2 id="replay">沿一条真实执行记录检查</h2>
+摘要使用 `purpose: "summary"`，拥有自己的请求 ID 和快照。历史资料作为 JSON 文本交给模型，工具定义为空。普通任务和摘要共享最多 40 次请求的预算。
 
-顶部入口打开本课确定性回放。固定脚本故意返回冗长的**公开教学注记**，让三次真实文件读取撑大工作集。这些注记是预先写好的可见样本，不是隐藏推理，也不是声称已经调用真实模型。
+<Callout title="如何读懂这里的字符数？">
 
-先选第二次“请求模型”，检查 `notes-a.md` 的原始结果。接着选“清理旧结果”，对比前后消息的字符数和调用 ID。然后选“摘要请求”：此时工具定义数量为 0，这次调用仍消耗共享预算。最后选“摘要旧轮次”，确认新消息标注 `source=summary`，最近两轮的调用与结果仍成组保留。
+本课计算 `JSON.stringify({ messages, tools }).length`，单位是 JavaScript 的 UTF-16 代码单元。它包括消息字段和工具定义，与第二课的 16 KiB UTF-8 输出限制作用在不同位置，也不能直接换算成 token 或费用。
 
-回到早先的请求，原来的正文应该还在。前后对比来自记录器保存的独立快照，网页不会在播放时重新清理消息或调用模型。
+</Callout>
+
+<h2 id="source">固定版本源码</h2>
+
+以下选段来自 `course-v1-04`（`6c3802d`）。点击「逐行讲解」可以核对高亮行，也可以打开[本课完整 Diff](/diff/lesson-04/)。
+
+<h3 id="read-1">哪些消息有资格被清理？</h3>
+
+观察第 78 行的三个条件。正文要足够长、属于工具消息，并且已经移出最近两轮。仅仅超过软阈值还不够。
+
+<CodeExcerpt anchorId="context-clear" />
+
+<h3 id="read-2">摘要从哪份材料生成？</h3>
+
+回到上一段的 `packages/core/src/context.ts`，点击「查看文件全文」，找到第 87 行。这里使用清理前的原始消息副本。这样摘要请求能看到事实，而不会只收到「已清理」的提示。运行时负责保存独立快照和扣减预算。
+
+<CodeExcerpt anchorId="context-summary-request" />
+
+<h3 id="read-3">替换之后再量一次</h3>
+
+检查第 95 行的角色和来源。摘要占用一条消息，替代的是整个旧轮次。保留数据加上摘要仍然超限就停止。
+
+<CodeExcerpt anchorId="context-summarize" />
+
+<h2 id="context">逐步回放</h2>
+
+<Exercise id="summary" />
+
+<h3 id="replay">从 31,339 到 21,519 个字符</h3>
+
+第 6 步先找到「演示记录 a」。第 14 步清理前后都是八条消息，字符数从 31,339 降至 27,754。此时比硬上限还多 3,754，所以第 15 步要单独请求摘要。
+
+第 17 步把最早的一对助手与工具消息换成一条 `source=summary` 的资料，剩下七条，共 21,519 个字符。第 18 步才把它们作为正常任务请求发出去。回到第 6 步，原文应该仍然可见。
+
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+
+<details className="step-group">
+<summary>第 1–6 步 · 找到第一份资料和原始请求</summary>
+
+<ol className="guided-steps" start="1" aria-label="找到第一份资料和原始请求">
+  <TraceLink traceId="lesson-04-scripted" step="1" />
+  <TraceLink traceId="lesson-04-scripted" step="2" />
+  <TraceLink traceId="lesson-04-scripted" step="3" />
+  <TraceLink traceId="lesson-04-scripted" step="4" />
+  <TraceLink traceId="lesson-04-scripted" step="5" />
+  <TraceLink traceId="lesson-04-scripted" step="6" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 7–13 步 · 读取 B、C 两份资料，观察工作集增长</summary>
+
+<ol className="guided-steps" start="7" aria-label="读取 B、C 两份资料，观察工作集增长">
+  <TraceLink traceId="lesson-04-scripted" step="7" />
+  <TraceLink traceId="lesson-04-scripted" step="8" />
+  <TraceLink traceId="lesson-04-scripted" step="9" />
+  <TraceLink traceId="lesson-04-scripted" step="10" />
+  <TraceLink traceId="lesson-04-scripted" step="11" />
+  <TraceLink traceId="lesson-04-scripted" step="12" />
+  <TraceLink traceId="lesson-04-scripted" step="13" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 14–18 步 · 清理、概括与恢复任务请求</summary>
+
+<ol className="guided-steps" start="14" aria-label="清理、概括与恢复任务请求">
+  <TraceLink traceId="lesson-04-scripted" step="14" />
+  <TraceLink traceId="lesson-04-scripted" step="15" />
+  <TraceLink traceId="lesson-04-scripted" step="16" />
+  <TraceLink traceId="lesson-04-scripted" step="17" />
+  <TraceLink traceId="lesson-04-scripted" step="18" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 19–20 步 · 检查最终回答与结束状态</summary>
+
+<ol className="guided-steps" start="19" aria-label="检查最终回答与结束状态">
+  <TraceLink traceId="lesson-04-scripted" step="19" />
+  <TraceLink traceId="lesson-04-scripted" step="20" />
+</ol>
+
+</details>
 
 <h2 id="practice">本地复现</h2>
 
-从仓库根目录运行，不需要密钥：
+从已有课程标签的仓库根目录开始，准备 Git、Node.js 22.22.2 和 npm 10.9.7。打开新终端，选择一种操作系统。确认副本的提交以 `6c3802d` 开头后再做实验。首次安装需要 npm 源或可用缓存，脚本模式无需模型密钥。
+
+`examples/context-workspace` 包含三份教学资料。固定脚本添加了较长的公开注记，方便观察工作集变化。这些文字是预先编写的样本。CLI 输出较长，可以先看末尾几行。
+
+<details className="lab">
+<summary>Windows PowerShell</summary>
+
+示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
+
+```powershell
+$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $lab -Force | Out-Null
+$env:TEMP = $lab
+$env:TMP = $lab
+git clone -c core.autocrlf=false --branch course-v1-04 --single-branch . (Join-Path $lab 'course')
+Set-Location -LiteralPath (Join-Path $lab 'course')
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+**实验 1 · 读取三份原始资料**
 
 ```powershell
 npm run cli -- run --lesson lesson-04 --workspace ./examples/context-workspace --model scripted
-npm test -- tests/core/context.test.ts tests/runtime/context.test.ts tests/runtime/lesson-04.test.ts
 ```
 
-CLI 会显示三次读取、`clear`、独立的 `summary` 请求与 `summarize`。文件工具确实读取附带的样本；运行保持 `readonly`，不写入样本目录，也不执行资料内容。固定模型只适用于附带样本，资料缺失或变化会停止，不能把固定结尾当成通用整理能力。
+**实验 2 · 在空目录中执行同一任务**
 
-`npm run capture:lesson-04` 可重新运行并校验本课草稿轨迹。脚本保留独立验证目录，同时更新第四课的源码文件哈希；它不替换前三课的历史轨迹。发布时的固定版本导出在后续任务完成。
+```powershell
+$empty = New-Item -ItemType Directory -Path (Join-Path $lab 'empty')
+npm run cli -- run --lesson lesson-04 --workspace $empty.FullName --model scripted
+```
 
-<h2 id="exercise">练习与答案要点</h2>
+**实验 3 · 改变 notes-a.md 的内容**
 
-把旧轮次改成一次请求两个工具，检查两个结果是否一起进入摘要范围。再让工具定义本身超过 24,000 字符，观察是否会浪费一次摘要请求。最后在摘要等待时取消任务，检查终止事件之后是否还有新事件。
+```powershell
+$changed = Join-Path $lab 'changed'
+Copy-Item ./examples/context-workspace $changed -Recurse
+Set-Content -LiteralPath (Join-Path $changed 'notes-a.md') -Value '新内容' -Encoding utf8
+npm run cli -- run --lesson lesson-04 --workspace $changed --model scripted
+```
 
-答案要点：工具调用组不可拆分；工具定义也属于必要预算，单靠压缩旧消息无法解决其自身超限，因此不创建摘要请求；取消需要结束等待并阻止迟到事件。完整历史只追加事实，工作集可以变小，过去的请求快照始终不变。
+</details>
 
-下一课把按需技能与宿主钩子接入运行过程，继续保留本课的来源标记、请求预算和权限边界。
+<details className="lab">
+<summary>macOS / Linux</summary>
+
+以下为对应的 Shell 写法。每组命令在同一个终端依次执行。
+
+```bash
+lab=$(mktemp -d)
+git clone -c core.autocrlf=false --branch course-v1-04 --single-branch . "$lab/course"
+cd "$lab/course"
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+**实验 1 · 读取三份原始资料**
+
+```bash
+npm run cli -- run --lesson lesson-04 --workspace ./examples/context-workspace --model scripted
+```
+
+**实验 2 · 在空目录中执行同一任务**
+
+```bash
+mkdir "$lab/empty"
+npm run cli -- run --lesson lesson-04 --workspace "$lab/empty" --model scripted
+```
+
+**实验 3 · 改变 notes-a.md 的内容**
+
+```bash
+cp -R ./examples/context-workspace "$lab/changed"
+printf '%s\n' '新内容' > "$lab/changed/notes-a.md"
+npm run cli -- run --lesson lesson-04 --workspace "$lab/changed" --model scripted
+```
+
+</details>
+
+### 对照实验结果
+
+1. 正常运行中能按顺序找到 `clear`、`模型请求：summary`、`summarize`、`模型请求：task` 和 `completed`。这次没有单条超限，所以没有 truncate 事件。
+2. 空目录会得到 `FILE_NOT_FOUND`，演示以 `MODEL_REFUSAL` 结束。
+3. 换掉第一份资料后，读取本身能成功，脚本却会拒绝按原样本继续整理。后两个场景都退出 1。
+
+想验证调用组和取消行为，可在该版本运行 `npm test -- tests/core/context.test.ts tests/runtime/context.test.ts tests/runtime/lesson-04.test.ts`。
+
+<h2 id="limits">失败与边界</h2>
+
+每次准备工作集最多发起一次摘要。必要内容过大、没有可替换的旧轮次，或替换后仍超限，都会得到 `CONTEXT_LIMIT`。空摘要和非法响应会得到 `SUMMARY_FAILED`，超时对应 `MODEL_TIMEOUT`。
+
+摘要等待最多 30 秒，共享任务的取消信号。迟到的响应不能再改写时间线。若摘要刚好消耗最后一个请求名额，父循环会重新检查预算，不会再发起一次普通请求。
+
+<h2 id="exercise">动手练习</h2>
+
+在实验副本的 `packages/runtime/src/extensions/context.ts` 中找到传给 `prepareContext` 的 `hardLimit`，临时调高到 `40_000`。重新运行实验一。先预测清理、摘要和最后的任务状态分别会怎么变化，再查看终端结果。
+
+<h2 id="answers">答案要点</h2>
+
+<details>
+<summary>查看练习答案</summary>
+
+软阈值没有改变，旧正文仍会被清理。清理后的 27,754 小于新的硬阈值，程序无需请求摘要。第四课脚本特意检查最后的工作集中是否出现 summary 来源，因此会拒绝给出预设的成功结论。恢复原阈值后再运行，可核对这项差异。
+
+</details>
+
+### 工程进阶与面试自检
+
+<details>
+<summary>为什么不直接删掉所有旧工具消息？</summary>
+
+模型可能留下一个找不到结果的调用。要么保留调用和结果的完整关系，要么把整组作为摘要替换对象。
+
+</details>
+
+<details>
+<summary>摘要为什么不能带上工具定义？</summary>
+
+这一步只需归纳旧证据。运行时只接受完整文本回答，历史材料不能借摘要请求触发实际操作。
+
+</details>
+
+<details>
+<summary>截断和摘要都会丢细节，如何追查一次错误回答？</summary>
+
+先查产生回答那次请求的快照，再通过调用编号和上下文变化事件定位原始结果。完整历史提供事实，快照解释模型当时能看到什么。
+
+</details>
+
+<details>
+<summary>工具定义本身就超限怎么办？</summary>
+
+工具定义属于必要内容。先检查保留部分是否放得下。若已经超限，继续压缩旧消息只会浪费预算。
+
+</details>

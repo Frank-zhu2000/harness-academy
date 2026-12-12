@@ -1,80 +1,235 @@
-<h2 id="goals">你将学到</h2>
+<h2 id="goals">本课目标</h2>
 
-第一课把模型、工具和循环接起来。这一课继续向前一步：把工具注册、参数校验和事件记录集中到一个边界里。
+一次回答里，模型要求先列目录，再读文件。如果目录里恰好只有 `request.md`，两份结果里都会出现这个名字。你凭什么断定哪一份才是文件正文？
 
-完成后，你应该能回答：
+沿着 `list-root` 和 `read-request` 两个编号追一次。读完本课，你能从一条助手消息里找出两个请求，判断宿主会执行哪些工具，再用第二次模型请求证明每个结果回到了正确的位置。
 
-- 为什么工具名必须来自宿主注册表，而不是模型参数里的动态入口？
-- 参数解析失败时，为什么结果仍要带回原来的调用 ID？
-- 多个工具调用连续发生时，如何证明每个结果对应了哪一次请求？
+<Exercise id="pair" />
 
-本课仍然使用确定性脚本模型。`read_file` 和 `list_dir` 会真实访问演示工作区，但两者都只读；浏览器继续只阅读公开轨迹，不执行工具。
+<h2 id="changes">对上一课新增什么</h2>
 
-<h2 id="registry">注册表是唯一入口</h2>
+第一课的宿主只需处理 `read_file`。现在加入 `list_dir`。如果每加一个工具就往循环里塞一个分支，参数规则、错误处理和记录方式很快会分散。第二课把差异放到每个工具的定义里，让公共执行器处理相同的流程。
 
-模型只能提出名称、调用 ID 和 JSON 参数。它不能指定一个任意的 JavaScript 函数，也不能让宿主根据参数动态导入模块。运行时先从固定注册表查找工具，再按工具自己的 `parse()` 解析参数，最后调用 `run()`。
+<table className="evolution">
+  <caption>从 course-v1-01 到 course-v1-02</caption>
+  <thead><tr><th scope="col">上一课</th><th scope="col">本课增加的行为</th><th scope="col">阅读入口</th></tr></thead>
+  <tbody>
+    <tr><td>单一读取工具</td><td>按工具名查表，校验参数后再执行。</td><td><a href="#read-1">注册表</a></td></tr>
+    <tr><td>直接读取</td><td>由文件工具检查路径、类型和读取长度。</td><td><a href="#read-2">文件工具</a></td></tr>
+    <tr><td>单次结果回填</td><td>一条回答里的每个调用都要得到独立结果。</td><td><a href="#read-3">调用配对</a></td></tr>
+  </tbody>
+</table>
 
-```typescript
-type RuntimeTool = {
-  definition: ToolDefinition;
-  effect: "read" | "write";
-  parse(input: unknown): Record<string, JsonValue>;
-  run(args: Record<string, JsonValue>, scope: RunScope, signal: AbortSignal): Promise<string>;
-};
-```
+<h2 id="loop">最小机制</h2>
 
-注册表拒绝重复名称，并在返回工具定义时给出副本。这样模型看到的定义不能反向修改宿主中的工具清单。
+<h3 id="registry">注册表是唯一入口</h3>
 
-```typescript
-const registry = createToolRegistry([readFile, listDir]);
-const tool = registry.get(call.name);
-if (!tool) return "UNKNOWN_TOOL";
-const args = tool.parse(call.arguments);
-return tool.run(args, scope, signal);
-```
+模型发回 `{ "name": "list_dir", "arguments": { "path": "." } }`，还附带调用编号。宿主先在固定注册表中找名字，再由该工具的 `parse()` 检查参数，最后才把解析结果传给 `run()`。模型不能传一个 JavaScript 函数让宿主直接执行。
 
-这条边界把“模型说了什么”和“宿主允许做什么”分开。`effect` 现在只是课程元数据；下一课会用它参与写入审批。
+注册时拒绝重名。给模型展示工具定义时只返回副本，以免调用者修改宿主内部的登记信息。`effect` 在这一课只标记操作性质，下一课才用它判断哪些动作需要审批。
 
-<h2 id="events">调用、结果与稳定事件</h2>
+<h3 id="events">调用、结果与稳定事件</h3>
 
-第二课的演示会先请求 `list_dir`，再请求 `read_file`。每次请求都有独立的调用 ID：`list-root` 和 `read-request`。宿主记录 `tool.requested`，执行后记录一次 `tool.finished`，结果沿用相同的 `callId`。
+想象把两张取件单交给同一个窗口。事件序号 `seq` 告诉你记录发生的先后，调用编号告诉你哪张单对应哪个包裹。两次工具请求共享同一轮模型回答，但各自拥有一组 `tool.requested` 和 `tool.finished`。执行失败也要给原编号一个结果。
 
-工具失败也必须留下结果。例如参数不是对象、路径越界、文件太大或 handler 抛出异常时，执行器返回固定的错误类别，并保留模型给出的调用 ID。供应商的内部错误文本不会进入公开轨迹。
+记录器在保存事件和请求快照时做深拷贝，并统一生成全局序号。后续修改循环里的消息不会改变已经记录的证据。
 
-工具输出有 16 KiB 上限。截断发生在执行器边界，并保留明确的标记；UTF-8 文本会在字符边界结束，避免读者看到替换字符。结果仍然是消息内容，不会获得 system 指令的权限。
+<Callout title="两个调用意味着并行吗？">
 
-<h2 id="context">检查一条真实记录</h2>
+看循环的 `for … of` 和 `await`。这个版本在同一轮里顺序执行两次调用。只看助手返回了一个包含两项的数组，无法推断宿主如何调度。
 
-打开本课的运行回放，先走到两个 `tool.requested` 事件，再逐个查看结果。第二次模型请求的快照里会同时出现：
+</Callout>
 
-1. 第一轮的用户需求；
-2. 模型提出的两个工具调用；
-3. `list_dir` 与 `read_file` 各自带有原调用 ID 的工具消息。
+<h2 id="source">固定版本源码</h2>
 
-记录器在保存快照和事件时做深拷贝，并由自己生成全局连续的 `seq`。调用方不能自报事件编号，也不能在记录之后修改历史上下文。
+以下选段来自 `course-v1-02`（`7719c4b`）。点击「逐行讲解」可以核对高亮行，也可以打开[本课完整 Diff](/diff/lesson-02/)。
+
+<h3 id="read-1">先查名字，再让工具解析输入</h3>
+
+沿着 `call.id` 看成功和失败两条路径。即使查不到工具，执行器也知道要回答哪一次调用。
+
+<CodeExcerpt anchorId="registry-execute" />
+
+<h3 id="read-2">目录里有名字，文件能读吗？</h3>
+
+目录项可能是文件夹，文件还可能过大。`list_dir` 成功只能说明目录可以列出，`read_file` 仍得独立检查目标。
+
+<CodeExcerpt anchorId="read-file" />
+
+<h3 id="read-3">一条助手消息怎么接收两个结果？</h3>
+
+先找第 68 行和第 76 行的两个事件，再找第 78 行写回的消息。把原调用的编号和新消息自己的编号分开看。
+
+<CodeExcerpt anchorId="tool-execute" />
+
+<h2 id="context">逐步回放</h2>
+
+<Exercise id="count" />
+
+先在第 3 步查看助手返回的两个调用。第 5 步的 `file request.md` 只描述目录项。第 7 步才有 `greet` 的需求。跳到第 8 步，展开助手消息并向下找到两条工具消息，逐一核对编号。
+
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+
+<details className="step-group">
+<summary>第 1–3 步 · 一轮回答提出两个调用</summary>
+
+<ol className="guided-steps" start="1" aria-label="一轮回答提出两个调用">
+  <TraceLink traceId="lesson-02-scripted" step="1" />
+  <TraceLink traceId="lesson-02-scripted" step="2" />
+  <TraceLink traceId="lesson-02-scripted" step="3" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 4–7 步 · 两组工具请求和结果</summary>
+
+<ol className="guided-steps" start="4" aria-label="两组工具请求和结果">
+  <TraceLink traceId="lesson-02-scripted" step="4" />
+  <TraceLink traceId="lesson-02-scripted" step="5" />
+  <TraceLink traceId="lesson-02-scripted" step="6" />
+  <TraceLink traceId="lesson-02-scripted" step="7" />
+</ol>
+
+</details>
+
+<details className="step-group">
+<summary>第 8–10 步 · 回填到下一轮并结束</summary>
+
+<ol className="guided-steps" start="8" aria-label="回填到下一轮并结束">
+  <TraceLink traceId="lesson-02-scripted" step="8" />
+  <TraceLink traceId="lesson-02-scripted" step="9" />
+  <TraceLink traceId="lesson-02-scripted" step="10" />
+</ol>
+
+</details>
 
 <h2 id="practice">本地复现</h2>
 
-在仓库根目录执行：
+从已有课程标签的仓库根目录开始，准备 Git、Node.js 22.22.2 和 npm 10.9.7。打开新终端，选择一种操作系统。确认副本的提交以 `7719c4b` 开头后再做实验。首次安装需要 npm 源或可用缓存，脚本模式无需模型密钥。
+
+命令入口在 `apps/cli`，工具定义和注册表在 `packages/runtime/src/tools`。只读样本放在 `examples/hello-workspace`。后两个实验使用新的工作区，原样本会保留。
+
+<details className="lab">
+<summary>Windows PowerShell</summary>
+
+示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
+
+```powershell
+$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $lab -Force | Out-Null
+$env:TEMP = $lab
+$env:TMP = $lab
+git clone -c core.autocrlf=false --branch course-v1-02 --single-branch . (Join-Path $lab 'course')
+Set-Location -LiteralPath (Join-Path $lab 'course')
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+**实验 1 · 查看两个工具的正常输出**
+
+```powershell
+npm run cli -- run --lesson lesson-02 --workspace ./examples/hello-workspace --model scripted
+```
+
+**实验 2 · 加一个只在目录中出现的文件**
+
+```powershell
+$more = Join-Path $lab 'more'
+Copy-Item ./examples/hello-workspace $more -Recurse
+Set-Content -LiteralPath (Join-Path $more 'notes.md') -Value '第二个文件'
+npm run cli -- run --lesson lesson-02 --workspace $more --model scripted
+```
+
+**实验 3 · 在空目录里检查失败结果**
+
+```powershell
+$empty = New-Item -ItemType Directory -Path (Join-Path $lab 'empty')
+npm run cli -- run --lesson lesson-02 --workspace $empty.FullName --model scripted
+```
+
+</details>
+
+<details className="lab">
+<summary>macOS / Linux</summary>
+
+以下为对应的 Shell 写法。每组命令在同一个终端依次执行。
+
+```bash
+lab=$(mktemp -d)
+git clone -c core.autocrlf=false --branch course-v1-02 --single-branch . "$lab/course"
+cd "$lab/course"
+git rev-parse --short HEAD
+npm ci --cache .npm-cache --no-audit --no-fund
+```
+
+**实验 1 · 查看两个工具的正常输出**
 
 ```bash
 npm run cli -- run --lesson lesson-02 --workspace ./examples/hello-workspace --model scripted
 ```
 
-你会看到 `list_dir` 和 `read_file` 的调用、各自的参数、真实目录与文件结果，以及最终的 `completed` 状态。清空或改名 `request.md` 后再次运行，固定脚本会如实返回失败分支，不会把预先写好的结尾当作成功。
+**实验 2 · 加一个只在目录中出现的文件**
 
-```text
-工具：list_dir {"path":"."}
-工具：read_file {"path":"request.md"}
-状态：completed
+```bash
+cp -R ./examples/hello-workspace "$lab/more"
+printf '%s\n' '第二个文件' > "$lab/more/notes.md"
+npm run cli -- run --lesson lesson-02 --workspace "$lab/more" --model scripted
 ```
 
-演示目录仍然由 `--workspace` 明确指定；第一课和第二课都没有 shell、写文件或执行生成代码的工具。
+**实验 3 · 在空目录里检查失败结果**
 
-<h2 id="exercise">练习与自检</h2>
+```bash
+mkdir "$lab/empty"
+npm run cli -- run --lesson lesson-02 --workspace "$lab/empty" --model scripted
+```
 
-在演示目录中新建一个 `notes.md`，再次运行并观察目录结果是否出现。然后把 `request.md` 改成更长的文本，检查第二次模型请求的工具消息是否仍带有 `read-request`，以及输出超过限制时是否有截断标记。
+</details>
 
-如果把 `list_dir` 改成未登记的名称，执行器应该返回 `UNKNOWN_TOOL`；如果把参数改成额外字段，应该返回 `INVALID_ARGUMENTS`。这些错误都要保留原始调用 ID，不能静默丢掉。
+### 对照实验结果
 
-本课能力边界：工具已经有统一注册与记录入口，但还没有写入权限、计划提交或用户确认。下一课会把这些副作用交给显式审批策略。
+1. 原样本先打印 `list_dir`，再打印 `read_file`，最后是 `completed`。
+2. 增加 `notes.md` 后，目录结果出现两个名字，读取工具仍然只返回 `request.md` 的正文。输入变化不会改变预设的调用列表。
+3. 在空目录中，目录调用仍能完成，文件调用返回 `FILE_NOT_FOUND`。检查以 `failed（MODEL_REFUSAL）` 结束，退出码为 1。
+
+<h2 id="limits">失败与边界</h2>
+
+未登记的工具返回 `UNKNOWN_TOOL`。参数缺失、类型错误或多出未声明字段会得到 `INVALID_ARGUMENTS`。文件检查错误和处理器异常也会保留原调用编号，不能把一次失败悄悄从历史中删掉。
+
+普通工具的输出在注册表边界受 16 KiB 的 UTF-8 字节上限约束。截断时保留标记并避免切坏多字节字符。后续课程还会引入请求上下文的字符预算，两者使用不同的单位。本课没有写文件、执行程序或任意命令能力。
+
+<h2 id="exercise">动手练习</h2>
+
+在实验副本的 `packages/runtime/src/models/lesson-02.ts` 中，把 `list-root` 对应的工具名从 `list_dir` 改成 `list_missing`，保持编号不动。重新运行实验一。记录第一次调用的错误，并判断第二个调用是否仍然执行。恢复名字后，再给目录参数多加一个 `extra: true` 字段试一次。
+
+<h2 id="answers">答案要点</h2>
+
+<details>
+<summary>查看练习答案</summary>
+
+未登记的名字在查表时返回 `UNKNOWN_TOOL`，多余参数在解析时返回 `INVALID_ARGUMENTS`。两条错误路径都带回 `list-root`。循环仍按原回答处理后面的 `read-request`，所以你也能看到文件结果。下一轮固定脚本检测到工具错误，拒绝把整次检查报告为成功。练习结束后恢复样例。
+
+</details>
+
+### 工程进阶与面试自检
+
+<details>
+<summary>工具定义已经描述参数，宿主为什么还要校验？</summary>
+
+定义供模型选择工具。收到的参数来自外部输入，真正读文件之前仍要检查字段、类型和工作区路径。
+
+</details>
+
+<details>
+<summary>两个工具结果换个顺序，还能正确关联吗？</summary>
+
+可以按 toolCallId 找到对应请求。但当前实现顺序执行，若以后引入并发，还需要分别约定完成顺序和写回顺序。
+
+</details>
+
+<details>
+<summary>为什么事件序号交给记录器生成？</summary>
+
+同一个记录器能给每条事件分配唯一顺序。工具只负责自己的结果，多个工具无需协调全局计数器。
+
+</details>

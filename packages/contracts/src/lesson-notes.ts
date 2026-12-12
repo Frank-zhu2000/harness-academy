@@ -7,6 +7,7 @@ const text = z.string().trim().min(1);
 const position = z.number().int().positive();
 const notesSchema = z.object({
   traceId: RouteIdSchema,
+  highlights: z.array(position).min(1).max(5).optional(),
   steps: z.array(z.object({ eventId: text, title: text, note: text }).strict()).min(1),
   excerpts: z.array(z.object({
     anchorId: text, from: position, to: position,
@@ -23,6 +24,9 @@ export type LessonNotes = z.infer<typeof notesSchema>;
 // 讲解只绑定登记的短演示。重录后必须核对事件，不能沿用碰巧相同的步号。
 export function parseLessonNotes(input: unknown, trace: PublicTrace, course: CourseBundle): LessonNotes {
   const notes = notesSchema.parse(input);
+  if (notes.highlights?.some((step, i, steps) => step > trace.events.length || step <= (steps[i - 1] ?? 0))) {
+    throw new Error("图解步骤必须在回放范围内且依次递增");
+  }
   if (notes.traceId !== trace.id || course.lessonId !== trace.lessonId || notes.steps.length !== trace.events.length ||
       notes.steps.some((step, index) => step.eventId !== trace.events[index]?.id)) {
     throw new Error("逐步讲解须按原顺序对应本课每个事件");
