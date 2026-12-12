@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { loadCurriculum } from "../lib/content.js";
 import { SystemOverview } from "../components/SystemOverview.js";
 import "../styles/overview.css";
+import Link from "next/link";
+import { loadCurriculum } from "../lib/content.js";
 
 export default async function Home() {
   const curriculum = await loadCurriculum();
