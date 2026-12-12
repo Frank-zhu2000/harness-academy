@@ -1,10 +1,10 @@
 import { SystemOverview } from "../components/SystemOverview.js";
 import "../styles/overview.css";
 import Link from "next/link";
-import { loadCurriculum } from "../lib/content.js";
+import { loadCaseIntroductions, loadCurriculum } from "../lib/content.js";
 
 export default async function Home() {
-  const curriculum = await loadCurriculum();
+  const [curriculum, cases] = await Promise.all([loadCurriculum(), loadCaseIntroductions()]);
   return <div className="page-shell">
     <section className="hero">
       <div className="hero-copy"><p className="eyebrow"><span className="small-rule" /> 从一次请求，到一个可靠的循环</p>
@@ -30,6 +30,16 @@ export default async function Home() {
     <section className="curriculum-section" id="curriculum"><div className="section-heading"><div><p className="eyebrow">循序搭建你的 Harness</p><h2>六课，逐步接上运行机制。</h2></div><p>当前开放 {curriculum.lessons.length} 课。<br />后续课程随代码里程碑逐课验证。</p></div>
       <ol className="lesson-list">{curriculum.lessons.map(lesson => <li key={lesson.id} className="lesson-row available"><span className="lesson-number">{String(lesson.order).padStart(2, "0")}</span><div><span className="lesson-tag">{lesson.order === 1 ? "最小可运行版本" : lesson.order === 2 ? "工具边界与记录" : lesson.order === 3 ? "计划与写入分别确认" : lesson.order === 4 ? "历史与请求分开保存" : lesson.order === 5 ? "技能资料与宿主钩子" : "只读委派与确认记忆"}</span><h3><Link href={`/learn/${lesson.slug}/`}>{lesson.title}</Link></h3><p>{lesson.description}</p></div><Link href={`/learn/${lesson.slug}/`} className="lesson-open" aria-label={`学习${lesson.title}`}>开始学习 <span aria-hidden="true">↗</span></Link></li>)}
       </ol>
+    </section>
+    <section className="case-directory" id="cases" aria-labelledby="case-directory-title">
+      <div className="section-heading"><div><p className="eyebrow">把机制放回任务里</p><h2 id="case-directory-title">案例导读</h2></div><p>对照获准与拒绝的结果。</p></div>
+      <div className="editorial-grid">
+        {cases.map(entry => <article className="editorial-card" key={entry.id}>
+          <p className="eyebrow">案例 / <code>{entry.id}</code></p>
+          <h3><Link href={"/cases/" + entry.id + "/"} className="editorial-link">{entry.title}</Link></h3>
+          <p>{entry.description}</p>
+        </article>)}
+      </div>
     </section>
     <aside className="scope-note"><span className="eyebrow">这套教材的边界</span><p>浏览器只阅读和回放。前两课本地运行只读文件；第三课起为计划和具体写入分别确认。所有课程都不执行生成程序。确定性演示会明确标识，真实模型录制另行提供。</p></aside>
   </div>;

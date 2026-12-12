@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { assetPath } from "../lib/paths.js";
 import "../styles/globals.css";
+import "../styles/editorial.css";
 
 export const metadata: Metadata = {
   icons: { icon: { url: assetPath("/academy.svg"), type: "image/svg+xml" } },
@@ -19,6 +20,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <span className="preview-label">课程建设中</span>
     </div></header>
     <main id="main">{children}</main>
-    <footer className="site-footer"><span>Harness Academy</span><p>读源码，检查轨迹，亲手复现。</p><span>中文开发者的 Agent 实验教材</span></footer>
+    <footer className="site-footer">
+      <span>Harness Academy</span><p>读源码，检查轨迹，亲手复现。</p>
+      <nav className="editorial-footer-links" aria-label="补充阅读">
+        <Link href="/#cases" className="editorial-link">查看案例</Link>
+        <Link href="/glossary/" className="editorial-link">术语表</Link>
+        <Link href="/about/" className="editorial-link">关于</Link>
+      </nav>
+      <span>中文开发者的 Agent 实验教材</span>
+    </footer>
   </body></html>;
 }
