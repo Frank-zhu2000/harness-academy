@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "sourceCommit": "cee903c190da7902be82aac50d2b5266f006e860",
+  "sourceTree": "8f56417ef35b59b2c01956f8efdc683bf9c40835",
+  "restoreMethod": "Independent clone from complete history.bundle with core.autocrlf=false and core.eol=lf",
+  "sourceFilesVerified": 222,
+  "sourceHashesVerifiedAfterBuild": true,
+  "gitStatusCleanAfterBuild": true,
+  "restoredCourseTags": [
+    {
+      "name": "refs/tags/course-v1-01",
+      "commit": "4922e79f900f30bfb023f8efd4a609cb3b8ea6ad"
+    },
+    {
+      "name": "refs/tags/course-v1-02",
+      "commit": "7719c4bc117accdd59875152774153df0df376b6"
+    },
+    {
+      "name": "refs/tags/course-v1-03",
+      "commit": "7f36727bed4d90c27a51ce497751b831160d9ee0"
+    },
+    {
+      "name": "refs/tags/course-v1-04",
+      "commit": "6c3802d6cde47f71d0df39eb8eeac2d04f089a25"
+    },
+    {
+      "name": "refs/tags/course-v1-05",
+      "commit": "5430a7f1cabc4e8b88b49f122c96cdd8ded58773"
+    },
+    {
+      "name": "refs/tags/course-v1-06",
+      "commit": "ef88e053e7a4b03c4a928aed82158afbc1abd345"
+    },
+    {
+      "name": "refs/tags/course-v1-base",
+      "commit": "8cf6f740144869d1f2c7c99c6528c17859e25768"
+    }
+  ],
+  "installation": {
+    "cleanNodeModulesAtStart": true,
+    "command": "npm ci --prefer-offline",
+    "cacheIsDerivedOnly": true,
+    "exitCode": 0
+  },
+  "dependencyIsolation": {
+    "passed": true,
+    "resolved": [
+      {
+        "name": "vitest",
+        "path": "node_modules/vitest/index.cjs"
+      },
+      {
+        "name": "typescript",
+        "path": "node_modules/typescript/lib/typescript.js"
+      },
+      {
+        "name": "eslint",
+        "path": "node_modules/eslint/lib/api.js"
+      },
+      {
+        "name": "happy-dom",
+        "path": "node_modules/happy-dom/lib/index.js"
+      },
+      {
+        "name": "react",
+        "path": "node_modules/react/index.js"
+      },
+      {
+        "name": "next",
+        "path": "node_modules/next/dist/server/next.js"
+      },
+      {
+        "name": "@playwright/test",
+        "path": "node_modules/@playwright/test/index.js"
+      },
+      {
+        "name": "tsx",
+        "path": "node_modules/tsx/dist/loader.mjs"
+      }
+    ],
+    "workspaces": [
+      {
+        "name": "contracts",
+        "path": "packages/contracts"
+      },
+      {
+        "name": "core",
+        "path": "packages/core"
+      },
+      {
+        "name": "runtime",
+        "path": "packages/runtime"
+      },
+      {
+        "name": "cli",
+        "path": "apps/cli"
+      },
+      {
+        "name": "web",
+        "path": "apps/web"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "durationSeconds": 72.04
+    },
+    {
+      "name": "content-tests",
+      "command": "npm test -- tests/content/curriculum.test.ts",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "durationSeconds": 17.98
+    },
+    {
+      "name": "provenance",
+      "command": "npm run content:provenance",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "durationSeconds": 9.79
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "durationSeconds": 53.81
+    },
+    {
+      "name": "draft",
+      "command": "npm run content:check -- --mode draft",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "durationSeconds": 2.5
+    },
+    {
+      "name": "release",
+      "command": "npm run content:check -- --mode release",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "durationSeconds": 1.68
+    },
+    {
+      "name": "build",
+      "command": "NEXT_PUBLIC_BASE_PATH=/harness-academy npm run build:web",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "durationSeconds": 97.79
+    },
+    {
+      "name": "e2e",
+      "command": "node docs/handoff/tools/run-static-e2e.mjs /harness-academy",
+      "exitCode": 1,
+      "expectedExitCode": 0,
+      "passed": false,
+      "durationSeconds": 79.84
+    }
+  ],
+  "targetedContentTestsPassed": 14,
+  "browserTestsPassed": 15,
+  "browserTestsFailed": 1,
+  "browserSuiteExitCode": 1,
+  "targetedBrowserRecheck": {
+    "command": "playwright test tests/e2e/first-lesson.spec.ts --grep 第四课回放 (own static server)",
+    "sourceUnchanged": true,
+    "durationSeconds": 9.38,
+    "exitCode": 0,
+    "testsInScope": 1,
+    "testsPassed": 1,
+    "doesNotReplaceFullSuiteResult": true
+  },
+  "diagnosticSelectionError": {
+    "exitCode": 1,
+    "sourceUnchanged": true,
+    "command": "playwright test tests/e2e/first-lesson.spec.ts --grep ^第四课回放 (own static server)",
+    "testsInScope": 1,
+    "durationSeconds": 3.04,
+    "testsExecuted": 0,
+    "reason": "Anchored grep did not match the full Playwright test title; corrected unanchored selection was run once afterward"
+  },
+  "browserIssue": {
+    "test": "tests/e2e/first-lesson.spec.ts:66",
+    "failureAtLine": 72,
+    "observed": "The first full run timed out after reload while the page snapshot still showed /learn/context-engineering/ instead of the replay page",
+    "hypothesis": "Possible client navigation and immediate reload race; not conclusively diagnosed or fixed",
+    "sourceChanged": false,
+    "status": "Open; targeted recheck passed but initial full suite remains failed"
+  },
+  "generatedStaticPages": 25,
+  "generatedHtmlFiles": 26,
+  "basePath": "/harness-academy",
+  "draft": {
+    "errors": 0,
+    "warnings": 41,
+    "exitCode": 0
+  },
+  "release": {
+    "errors": 43,
+    "exitCode": 1,
+    "expectedCurrentFailure": true
+  },
+  "sourceCheckpointChecks": {
+    "schemaVersion": 1,
+    "date": "2026-11-30",
+    "scope": "交接源码检查点，T11 仅步骤 1 完成",
+    "checks": [
+      {
+        "command": "npm test",
+        "exitCode": 0,
+        "files": 30,
+        "tests": 331,
+        "log": "handoff-tests.txt"
+      },
+      {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "log": "handoff-typecheck.txt"
+      },
+      {
+        "command": "npm run lint",
+        "exitCode": 0,
+        "log": "handoff-lint.txt"
+      },
+      {
+        "command": "npm run content:provenance",
+        "exitCode": 0,
+        "log": "handoff-provenance.txt"
+      }
+    ],
+    "releaseReady": false,
+    "expectedDraft": {
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 41
+    },
+    "expectedRelease": {
+      "exitCode": 1,
+      "errors": 43
+    },
+    "remaining": "T11 步骤 2-6、T12-T14；真实模型和公开发布未授权"
+  },
+  "releaseReady": false,
+  "logRecords": [
+    {
+      "path": "restore-logs/install.txt",
+      "originalSha256": "23dcab7b8223c2b0054834e1feee3a254c72d25159980e587d7f8cfaef7694cb",
+      "uploadedSha256": "20470729961131f895a6ab8b296acd1eb734c22fc6637ccffd2dc9f887136f71",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/typecheck.txt",
+      "originalSha256": "f71f6e26ae4df3c9d7fa8f45567d0be1f6691399871ca7b836a51b80aa520f78",
+      "uploadedSha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/content-tests.txt",
+      "originalSha256": "61194661ec81901e2cfaba1c35287a013f6b8846c18832dc54913d315f19ac7e",
+      "uploadedSha256": "1c6347bb34640b188fe1aa96760974108cac712b77635291634f37f4a3ffc8e8",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/provenance.txt",
+      "originalSha256": "ad8767b472fcdb220498a7921eb968ff15e2f4211c3a14f10dd27732617e6abe",
+      "uploadedSha256": "14a6cbbd1df321b836d2e008dad794a2aa832955b5739ad89694153aef346788",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/lint.txt",
+      "originalSha256": "016ce9862d492d05b6c0fd3936d0ef7d146d728ba5ddc94e9d78d89cf38a367d",
+      "uploadedSha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/draft.txt",
+      "originalSha256": "28e365868461effc293f22bda007e9a1e41dd2e51ff2bfc474d35bc37f4cf442",
+      "uploadedSha256": "6126c206cc5d972d955cf0ff48973b1a8526d1058dd54cf9119a75dffa306f5a",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/release.txt",
+      "originalSha256": "1e9395f5f52675558dc93b982215806ad7120d3071c9e2b80662291070704569",
+      "uploadedSha256": "77274bd206e17ef146baec9b10f14418b370d6119f351afe87d64de1c3d008ac",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/build.txt",
+      "originalSha256": "cb55e2b54eb79f0efffa55a6354dd6604b8d6372e8bc135c90a914c7760a2b3e",
+      "uploadedSha256": "0c3dac52d52e0e67f8154ccc0bb0bc80726de2b21e04050595ae154612f74003",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/e2e.txt",
+      "originalSha256": "d0a9b56aeff9f301feab4f6ea20e734135200280917584c6c724bb2fcbb84fe0",
+      "uploadedSha256": "240dea2bd3e2fa09de45694ca740d886fa9094794c38a3af8ddd43771426e7a5",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/e2e-recheck.txt",
+      "originalSha256": "ea81f42306fa1218265251133cd318e43bdef0de3f403995ff85a2de3378e5fc",
+      "uploadedSha256": "580392b037edaa8e9359a2ae2026404fdae83437f3e1f4d1fbe099ea29ad85b3",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    },
+    {
+      "path": "restore-logs/e2e-targeted.txt",
+      "originalSha256": "e9627933d12401ae3f7e962440f5e411591b986681f79db08e73a403b48cc22b",
+      "uploadedSha256": "d9058af0cb44e7c5df4f1826a2b0b118c37b155f4250e80c2cb3198c121e4f16",
+      "transformation": "ANSI removed; checkout paths replaced; LF and trailing whitespace normalized"
+    }
+  ],
+  "limitations": [
+    "T11 steps 2-6 and T12-T14 remain incomplete",
+    "Fresh full browser suite: 15 passed / 1 failed; isolated unchanged-source recheck: 1 passed; navigation/reload timing remains unresolved",
+    "No real model calls, deployment or CI run",
+    "Dependency installation needs npm registry or an existing package cache",
+    "Browser test used an installed Microsoft Edge browser; browser binaries are not bundled",
+    "The nested restore location produced a Next.js advisory that the parent repository package.json was ignored; all dependencies resolved inside the restored checkout"
+  ]
+}

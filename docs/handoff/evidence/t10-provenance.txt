@@ -1,0 +1,5 @@
+
+> harness-academy@0.1.0 content:provenance
+> tsx scripts/check-provenance.ts
+
+固定版本来源检查通过：六课源码、哈希、锚点与 Diff 均与真实 Git 对象一致。

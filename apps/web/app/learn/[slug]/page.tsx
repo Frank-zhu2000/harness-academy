@@ -6,11 +6,15 @@ import ThirdLesson from "../../../../../content/lessons/03-permissions-planning.
 import FourthLesson from "../../../../../content/lessons/04-context-engineering.mdx";
 import FifthLesson from "../../../../../content/lessons/05-skills-hooks.mdx";
 import SixthLesson from "../../../../../content/lessons/06-subagents-memory.mdx";
-import { loadCurriculum, loadLesson } from "../../../lib/content.js";
+import { loadCurriculum, loadLesson, loadStudyGuide } from "../../../lib/content.js";
+import { FirstLoop, studyComponents } from "../../../components/lesson/StudyArticle.js";
+import { LessonContents } from "../../../components/lesson/LessonContents.js";
+import "../../../styles/study.css";
 
 const articleBySlug: Record<string, typeof FirstLesson> = { "minimal-loop": FirstLesson, "tools-events": SecondLesson, "permissions-planning": ThirdLesson, "context-engineering": FourthLesson, "skills-hooks": FifthLesson, "subagents-memory": SixthLesson };
 const sectionsBySlug: Record<string, Array<[string, string]>> = {
-  "minimal-loop": [["goals", "你将学到"], ["loop", "循环如何工作"], ["context", "检查请求上下文"], ["practice", "本地复现"], ["exercise", "练习与自检"]],
+  "minimal-loop": [["goals", "本课目标"], ["changes", "新增机制"], ["loop", "最小机制"], ["source", "固定版本源码"],
+    ["context", "逐步回放"], ["practice", "本地复现"], ["limits", "失败与边界"], ["exercise", "动手练习"], ["answers", "答案要点"]],
   "tools-events": [["goals", "你将学到"], ["registry", "注册表是唯一入口"], ["events", "调用、结果与稳定事件"], ["context", "检查一条真实记录"], ["practice", "本地复现"], ["exercise", "练习与自检"]],
   "permissions-planning": [["goals", "你将学到"], ["planning", "计划与写入分别确认"], ["approval", "受控执行器"], ["replay", "成功与拒绝回放"], ["practice", "本地复现"], ["limits", "失败与边界"], ["exercise", "练习与答案要点"]],
   "context-engineering": [["goals", "你将学到"], ["history", "历史与请求"], ["layers", "三层处理"], ["summary", "摘要请求"], ["replay", "检查真实记录"], ["practice", "本地复现"], ["exercise", "练习与答案要点"]],
@@ -35,6 +39,35 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const traceId = lesson.traceIds[0];
   if (!traceId) notFound();
   const sections = sectionsBySlug[slug] ?? [];
+  const guide = await loadStudyGuide(lesson);
+  if (guide) {
+    const curriculum = await loadCurriculum();
+    const next = curriculum.lessons.find(item => item.order === lesson.order + 1);
+    return <div className="page-shell lesson-layout study">
+      <aside className="lesson-sidebar">
+        <Link className="back-link" href="/#curriculum">← 学习路径</Link>
+        <strong>第 {lesson.order} 课 · {lesson.title}</strong>
+        <LessonContents sections={sections} />
+        <div className="sidebar-note">预备知识<br />TypeScript 基础、Promise、JSON</div>
+      </aside>
+      <article className="lesson-article">
+        <header className="study-header">
+          <h1>{lesson.title}</h1>
+          <p className="article-lead">{lesson.description}</p>
+          <div className="study-links">
+            <Link href={`/playground/${traceId}/`}>查看运行回放</Link>
+            <Link href={`/diff/${lesson.id}/`}>查看本课 Diff</Link>
+            <span>{guide.course.source.tag} · 只读演示</span>
+          </div>
+        </header>
+        {lesson.id === "lesson-01" && <FirstLoop guide={guide} />}
+        <div className="prose"><Article components={studyComponents(guide)} /></div>
+        {next && <nav className="study-next" aria-label="继续学习">
+          <Link href={`/learn/${next.slug}/`}>下一课 · {next.title} →</Link>
+        </nav>}
+      </article>
+    </div>;
+  }
   return <div className="page-shell lesson-layout"><aside className="lesson-sidebar"><Link className="back-link" href="/">← 学习路径</Link><p className="eyebrow">第{lesson.order}课 / {String(lesson.order).padStart(2, "0")}</p><strong>{lesson.title}</strong><nav aria-label="本课目录">{sections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav><div className="sidebar-note">需要基础<br />TypeScript · Promise<br />JSON · 函数调用</div></aside>
     <article className="lesson-article"><p className="eyebrow">{String(lesson.order).padStart(2, "0")} / {lesson.slug}</p><h1>{lesson.title}</h1><p className="article-lead">{lesson.description}</p><div className="article-meta"><span>阅读与实践约 20 分钟</span><span>第{lesson.order}课 · {lesson.order === 6 ? "只读子任务 · 确认记忆" : lesson.order === 5 ? "只读扩展演示" : lesson.order === 4 ? "只读上下文演示" : lesson.order >= 3 ? "受控写入" : "只读工具"}</span><span>开发预览</span></div>
     <Link href={`/playground/${traceId}/`} className="replay-callout"><span><strong>把一次运行展开来看</strong><small>从模型请求，到工具结果，再回到下一轮。</small></span><span>查看运行回放 ↗</span></Link>

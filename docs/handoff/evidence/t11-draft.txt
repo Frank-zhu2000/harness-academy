@@ -1,0 +1,46 @@
+
+> harness-academy@0.1.0 content:check
+> tsx scripts/check-content.ts --mode draft
+
+提示：回放来源尚未固定：lesson-01-scripted
+提示：回放来源尚未固定：lesson-02-scripted
+提示：回放来源尚未固定：lesson-03-scripted
+提示：回放来源尚未固定：lesson-03-denied
+提示：回放来源尚未固定：lesson-04-scripted
+提示：回放来源尚未固定：lesson-05-scripted
+提示：回放来源尚未固定：lesson-06-scripted
+提示：回放来源尚未固定：lesson-06-next-session
+提示：回放来源尚未固定：repo-review-scripted
+提示：回放来源尚未固定：repo-review-denied
+提示：文章缺少新增机制：content/lessons/01-minimal-loop.mdx
+提示：文章缺少最小机制：content/lessons/01-minimal-loop.mdx
+提示：文章缺少固定版本源码：content/lessons/01-minimal-loop.mdx
+提示：文章缺少逐步回放：content/lessons/01-minimal-loop.mdx
+提示：文章缺少失败与边界：content/lessons/01-minimal-loop.mdx
+提示：文章缺少答案要点：content/lessons/01-minimal-loop.mdx
+提示：文章缺少新增机制：content/lessons/02-tools-events.mdx
+提示：文章缺少最小机制：content/lessons/02-tools-events.mdx
+提示：文章缺少固定版本源码：content/lessons/02-tools-events.mdx
+提示：文章缺少逐步回放：content/lessons/02-tools-events.mdx
+提示：文章缺少失败与边界：content/lessons/02-tools-events.mdx
+提示：文章缺少答案要点：content/lessons/02-tools-events.mdx
+提示：文章缺少新增机制：content/lessons/03-permissions-planning.mdx
+提示：文章缺少最小机制：content/lessons/03-permissions-planning.mdx
+提示：文章缺少固定版本源码：content/lessons/03-permissions-planning.mdx
+提示：文章缺少逐步回放：content/lessons/03-permissions-planning.mdx
+提示：文章缺少新增机制：content/lessons/04-context-engineering.mdx
+提示：文章缺少最小机制：content/lessons/04-context-engineering.mdx
+提示：文章缺少固定版本源码：content/lessons/04-context-engineering.mdx
+提示：文章缺少逐步回放：content/lessons/04-context-engineering.mdx
+提示：文章缺少失败与边界：content/lessons/04-context-engineering.mdx
+提示：文章缺少新增机制：content/lessons/05-skills-hooks.mdx
+提示：文章缺少最小机制：content/lessons/05-skills-hooks.mdx
+提示：文章缺少固定版本源码：content/lessons/05-skills-hooks.mdx
+提示：文章缺少逐步回放：content/lessons/05-skills-hooks.mdx
+提示：文章缺少失败与边界：content/lessons/05-skills-hooks.mdx
+提示：文章缺少新增机制：content/lessons/06-subagents-memory.mdx
+提示：文章缺少最小机制：content/lessons/06-subagents-memory.mdx
+提示：文章缺少固定版本源码：content/lessons/06-subagents-memory.mdx
+提示：文章缺少逐步回放：content/lessons/06-subagents-memory.mdx
+提示：文章缺少失败与边界：content/lessons/06-subagents-memory.mdx
+内容检查（draft）：0 项错误，41 项提示。

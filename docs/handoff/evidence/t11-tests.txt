@@ -1,0 +1,37 @@
+
+> harness-academy@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 [REPO_ROOT]
+
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-ddMJ2X
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-73UObG
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-xUfVWi
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-RzB6Ww
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-HIOk72
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-fcFd8G
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-0y9Upl
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-prDQ1n
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-LPLAQK
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-3arKNy
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-3itcTP
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-fR5mOQ
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-xKiJtq
+权限测试目录保留：[REPO_ROOT]\.verification\permissions-v32q8V
+计划测试目录保留：[REPO_ROOT]\.verification\planning-ZwWteX
+计划测试目录保留：[REPO_ROOT]\.verification\planning-bjk1Dv
+计划测试目录保留：[REPO_ROOT]\.verification\planning-utqU0t
+计划测试目录保留：[REPO_ROOT]\.verification\planning-yvfq6G
+计划测试目录保留：[REPO_ROOT]\.verification\planning-byu2QP
+计划测试目录保留：[REPO_ROOT]\.verification\planning-6hco7t
+读回核对测试目录保留：[REPO_ROOT]\.verification\hello-verify-Dg9AMq
+
+ Test Files  30 passed (30)
+      Tests  331 passed (331)
+   Start at  19:24:45
+   Duration  36.30s (tests 61%, import 34%, environment 3%, transform 1%, worker 1%)
+
+     Import  93 modules were evaluated 123 times · 10.19s total, 34% of tracked time
+             ~2.48s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation

@@ -16,7 +16,7 @@ button,a { touch-action:manipulation; }
 .site-header { border-bottom:1px solid var(--line); background:#ffffffee; }
 .header-inner { max-width:1280px; min-height:82px; margin:auto; padding:0 40px; display:flex; align-items:center; gap:40px; }
 .brand { display:flex; align-items:center; gap:12px; font-size:18px; letter-spacing:-.5px; white-space:nowrap; }.brand b { font-weight:400; color:var(--muted); }
-.brand-mark { display:grid; place-content:center; width:34px; height:34px; background:var(--ink); color:white; font:bold 24px/1 Consolas,monospace; letter-spacing:-5px; padding-right:4px; border-radius:6px; }.brand-mark span { color:#7ed4dd; }
+.brand-mark { display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:var(--ink); color:white; font:bold 24px/1 Consolas,monospace; letter-spacing:-3px; padding-right:3px; border-radius:6px; }.brand-mark span { color:#7ed4dd; }
 .site-header nav { display:flex; align-items:center; gap:28px; margin-left:auto; font-size:13px; font-weight:600; }.site-header nav a:hover { color:var(--blue); }
 .preview-label { font-size:11px; color:var(--muted); padding:3px 10px; border-left:1px solid var(--line); white-space:nowrap; }
 .page-shell { max-width:1280px; padding:0 40px; margin:0 auto; }

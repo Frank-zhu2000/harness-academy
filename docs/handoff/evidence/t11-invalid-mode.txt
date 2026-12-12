@@ -1,0 +1,5 @@
+
+> harness-academy@0.1.0 content:check
+> tsx scripts/check-content.ts --mode invalid
+
+用法：npm run content:check -- --mode draft|release

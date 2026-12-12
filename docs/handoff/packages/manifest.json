@@ -1,0 +1,1285 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "repository": "Frank-zhu2000/harness-academy",
+  "private": true,
+  "branch": "codex/t11-content-completeness",
+  "sourceCommit": "cee903c190da7902be82aac50d2b5266f006e860",
+  "sourceTree": "8f56417ef35b59b2c01956f8efdc683bf9c40835",
+  "baseCommit": "a4e4df9fb0262271a1ebde90694f238b4cbe4278",
+  "releaseReady": false,
+  "archive": {
+    "path": "harness-academy-handoff-2026-11-30.zip",
+    "bytes": 1287525,
+    "sha256": "c938a3a90ad8099559d4f2e0107a7ae132011b9ca82237a1c82240c6d075880a"
+  },
+  "archiveContents": [
+    {
+      "path": "history.bundle",
+      "bytes": 607809,
+      "sha256": "50bd6b1fb944c34164ca0821187e468278e09bf439d99b137944ba59d076532a"
+    },
+    {
+      "path": "MANIFEST.json",
+      "bytes": 42549,
+      "sha256": "fd689259343be4a64a7a985daf8a68fb043dd1b2bf5cb69635e515dc33bbcd7b"
+    },
+    {
+      "path": "RESTORE.md",
+      "bytes": 2326,
+      "sha256": "3fbd92677759f30ba58355bc5a4ef5934c2231ed0d74092837e8a4886aedaf93"
+    },
+    {
+      "path": "RESTORE_ISSUES.md",
+      "bytes": 2874,
+      "sha256": "fd1dc51f6e9d4d7e1afa818937b49003bb18e161f2e68b7fe8fb20f360622446"
+    },
+    {
+      "path": "RESTORE_VERIFICATION.json",
+      "bytes": 11144,
+      "sha256": "4a55e73b7b7fd8af97289bc13d2589a961f15c9270a2738b8cf06dcd4e9393bd"
+    },
+    {
+      "path": "source.zip",
+      "bytes": 690879,
+      "sha256": "e2a8a501c15d1347468c56dffc91b2ff01961097e99a137892175182784b43c7"
+    },
+    {
+      "path": "restore-logs/build.txt",
+      "bytes": 1711,
+      "sha256": "0c3dac52d52e0e67f8154ccc0bb0bc80726de2b21e04050595ae154612f74003"
+    },
+    {
+      "path": "restore-logs/content-tests.txt",
+      "bytes": 257,
+      "sha256": "1c6347bb34640b188fe1aa96760974108cac712b77635291634f37f4a3ffc8e8"
+    },
+    {
+      "path": "restore-logs/draft.txt",
+      "bytes": 3064,
+      "sha256": "6126c206cc5d972d955cf0ff48973b1a8526d1058dd54cf9119a75dffa306f5a"
+    },
+    {
+      "path": "restore-logs/e2e-error-context.txt",
+      "bytes": 26281,
+      "sha256": "8d8ea4f194a59b1a70ac1d35af95101bdd32892c7cdebcb05cb90c4e639b079a"
+    },
+    {
+      "path": "restore-logs/e2e-recheck.txt",
+      "bytes": 272,
+      "sha256": "580392b037edaa8e9359a2ae2026404fdae83437f3e1f4d1fbe099ea29ad85b3"
+    },
+    {
+      "path": "restore-logs/e2e-targeted.txt",
+      "bytes": 447,
+      "sha256": "d9058af0cb44e7c5df4f1826a2b0b118c37b155f4250e80c2cb3198c121e4f16"
+    },
+    {
+      "path": "restore-logs/e2e.txt",
+      "bytes": 5399,
+      "sha256": "240dea2bd3e2fa09de45694ca740d886fa9094794c38a3af8ddd43771426e7a5"
+    },
+    {
+      "path": "restore-logs/install.txt",
+      "bytes": 75,
+      "sha256": "20470729961131f895a6ab8b296acd1eb734c22fc6637ccffd2dc9f887136f71"
+    },
+    {
+      "path": "restore-logs/lint.txt",
+      "bytes": 58,
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58"
+    },
+    {
+      "path": "restore-logs/provenance.txt",
+      "bytes": 184,
+      "sha256": "14a6cbbd1df321b836d2e008dad794a2aa832955b5739ad89694153aef346788"
+    },
+    {
+      "path": "restore-logs/release.txt",
+      "bytes": 3202,
+      "sha256": "77274bd206e17ef146baec9b10f14418b370d6119f351afe87d64de1c3d008ac"
+    },
+    {
+      "path": "restore-logs/typecheck.txt",
+      "bytes": 44,
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": ".gitignore",
+      "bytes": 142,
+      "sha256": "44153a5fcdbfbfa37a97b3395300fa1b3651125184f7f2f597e7188310fc3406"
+    },
+    {
+      "path": ".npmrc",
+      "bytes": 70,
+      "sha256": "2418e11851dda406ed891257acd5a022d44222ad33cca676fc98b8b77fb5c1f6"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2267,
+      "sha256": "0655d8c9c00eb31227b5accda34b8a5a55efd1f5d528e238b086b03c2ece6422"
+    },
+    {
+      "path": "CODEX_HANDOFF.md",
+      "bytes": 21060,
+      "sha256": "28af50c32ae2113bdf24e5c3ffbe1bc0e798f2a31ed57ae8fa74f5ed2391d651"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9084,
+      "sha256": "5ea74448d6e394618947c24597dba7671a1143c41a5b91273ff35d29cdf5a4f3"
+    },
+    {
+      "path": "apps/cli/package.json",
+      "bytes": 238,
+      "sha256": "acb18202eab0132f299c36efe7c658636b1d094072f9c24d7f97af45c1754660"
+    },
+    {
+      "path": "apps/cli/src/approval.ts",
+      "bytes": 1797,
+      "sha256": "98c26fe812dece6eb23b13261309f8c6186b8607cbd78fe945dd9d35afc2f858"
+    },
+    {
+      "path": "apps/cli/src/index.ts",
+      "bytes": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "apps/cli/src/main.ts",
+      "bytes": 11295,
+      "sha256": "3425cf299763dd3716fbb99873974aa2c8a2cba95ae9e2668d57771df881576e"
+    },
+    {
+      "path": "apps/cli/tsconfig.json",
+      "bytes": 285,
+      "sha256": "e47159050a06424df0eb4ef9eb30a54f6e6f3fc284c64d9dabefc80b22a74b1b"
+    },
+    {
+      "path": "apps/web/app/diff/[lessonId]/page.tsx",
+      "bytes": 1475,
+      "sha256": "9c6c0bfa27dc44d74c3f0de6f0f85a3e280c66e533ac4781ca7f6d66e507ec92"
+    },
+    {
+      "path": "apps/web/app/layout.tsx",
+      "bytes": 1419,
+      "sha256": "b74412c5f64bb472fb7731b0a60dfb4adfce84841038102dbdfd6ac34de9d2d6"
+    },
+    {
+      "path": "apps/web/app/learn/[slug]/page.tsx",
+      "bytes": 6258,
+      "sha256": "c565d51d43271dc48965406b350e2fdcf6b022ffea93d2be60b404f3d0a97913"
+    },
+    {
+      "path": "apps/web/app/not-found.tsx",
+      "bytes": 345,
+      "sha256": "395b97e69addaed3c5de3049bd8057b467fa2b25de627c0dfbe8de7c351cfc69"
+    },
+    {
+      "path": "apps/web/app/page.tsx",
+      "bytes": 4594,
+      "sha256": "40b36ff557d6b9da76a73f8ef30caa35fb60bc7e00b2b2ec66dbfc7e794f0858"
+    },
+    {
+      "path": "apps/web/app/playground/[traceId]/page.tsx",
+      "bytes": 1797,
+      "sha256": "725db34b160be3a8175a7731de695841857a6f06bb7765a015970336febd0275"
+    },
+    {
+      "path": "apps/web/components/player/AgentTabs.tsx",
+      "bytes": 667,
+      "sha256": "fcf1c54a812faacb15b6829e61987c1d3382b772f254901b67c4b271564533ba"
+    },
+    {
+      "path": "apps/web/components/player/CodeInspector.tsx",
+      "bytes": 3714,
+      "sha256": "f1d28d405c2de3a34ab5e64e83ba0b96277f5d7431d5616a783bb90913eb311d"
+    },
+    {
+      "path": "apps/web/components/player/ContextInspector.tsx",
+      "bytes": 4658,
+      "sha256": "778dfbe9c029f0488118d36f4e2c289d14aeef9edd3ee104c7d1474d1ccec3d6"
+    },
+    {
+      "path": "apps/web/components/player/Controls.tsx",
+      "bytes": 1366,
+      "sha256": "e350b83cb552598cff2fcbafc20c0d507e5f8ed6e52c0b187d68f4e9dca4cb02"
+    },
+    {
+      "path": "apps/web/components/player/CourseDiff.tsx",
+      "bytes": 1427,
+      "sha256": "2aefbeb44ce0ca6493d80c3c59d9404e792e69aeb6c56a712c076c817df6f0bf"
+    },
+    {
+      "path": "apps/web/components/player/EventDetail.tsx",
+      "bytes": 2697,
+      "sha256": "481e22d26bcdbac5c29bf30b4121fe5a0bfb56740fb684665eadb7c3cf40e123"
+    },
+    {
+      "path": "apps/web/components/player/EventTimeline.tsx",
+      "bytes": 1187,
+      "sha256": "07fdd00900ac0cccb6c7a52cc48c930ea447b37a693a5ed30855002460080901"
+    },
+    {
+      "path": "apps/web/components/player/TraceLoader.tsx",
+      "bytes": 1004,
+      "sha256": "351b3f470013f04a0d034817499c2d242e4a11f07366a639da5dc76b0f7f7f44"
+    },
+    {
+      "path": "apps/web/components/player/TracePlayer.tsx",
+      "bytes": 4950,
+      "sha256": "73df98c2f863cc46b9ee78ed2028c3d3163331b071f4702656e7f7fe01da9d9f"
+    },
+    {
+      "path": "apps/web/components/player/event-text.ts",
+      "bytes": 5924,
+      "sha256": "31b528a448631b3b31ae7d855850d3adf51c96441dea035993aa545f2bf8720d"
+    },
+    {
+      "path": "apps/web/lib/content.ts",
+      "bytes": 1001,
+      "sha256": "0a3ef8460288e8a7cd0f4be367e197f1d0b710c0456f00dfb8c2f5a941da2bed"
+    },
+    {
+      "path": "apps/web/lib/course-source.ts",
+      "bytes": 1573,
+      "sha256": "6fe0c897219e660776c6da441663911160385c503f051f1c28e7efe954935300"
+    },
+    {
+      "path": "apps/web/lib/paths.ts",
+      "bytes": 676,
+      "sha256": "d316ff015997b38ef41506a319d3ee3884c79cd703a784d70b0d29097a536f48"
+    },
+    {
+      "path": "apps/web/lib/static-json.ts",
+      "bytes": 761,
+      "sha256": "8a3e295f18fb4b6df8eaea67990d560b75faea60e51f0f19723c1b4c2bda85b7"
+    },
+    {
+      "path": "apps/web/lib/trace-source.ts",
+      "bytes": 964,
+      "sha256": "6f85d0540e274dde498957973fadfe8265996562bf4196c69abf42de0543d2d6"
+    },
+    {
+      "path": "apps/web/lib/use-static-resource.ts",
+      "bytes": 1399,
+      "sha256": "94a332ba824bd0fdc70baeaca5344d85b4ee57b0f6786539a63b64002701de29"
+    },
+    {
+      "path": "apps/web/mdx-components.tsx",
+      "bytes": 156,
+      "sha256": "bb87bf4c396e10e960a15b2a130b7c4620c9ab0c3252cb8e1f715203243ab046"
+    },
+    {
+      "path": "apps/web/next-env.d.ts",
+      "bytes": 288,
+      "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "bytes": 609,
+      "sha256": "89d0ad74c5fd7e86d04d3304f3ae84f89e9aabbd0c896171bb2350ad7f028952"
+    },
+    {
+      "path": "apps/web/package.json",
+      "bytes": 636,
+      "sha256": "525b7c6c692c155c51e9abca3ea0320648cd7ac64a34978a586f7161686f1a7c"
+    },
+    {
+      "path": "apps/web/public/academy/courses/lesson-01.json",
+      "bytes": 56314,
+      "sha256": "368fd8aa3d46da7f1ad638b2b01ff2c12f91778d9faf917e0f47b36d5b2f1c2f"
+    },
+    {
+      "path": "apps/web/public/academy/courses/lesson-02.json",
+      "bytes": 39079,
+      "sha256": "cc4c954c97ece8b02a97b805a51fceb34936027ea46ecadc4ed124d4a4088ccf"
+    },
+    {
+      "path": "apps/web/public/academy/courses/lesson-03.json",
+      "bytes": 84293,
+      "sha256": "137b7d9dcd2b63c594f6de27e3a3a31cf51cae559eeb032154e714e8ad10c852"
+    },
+    {
+      "path": "apps/web/public/academy/courses/lesson-04.json",
+      "bytes": 110739,
+      "sha256": "79482bf517007bd0f2db7be6475c8a94ea921c952bc3a00ceebcfcb7a72cb72e"
+    },
+    {
+      "path": "apps/web/public/academy/courses/lesson-05.json",
+      "bytes": 96349,
+      "sha256": "7066f0c6c6d45fdeb5601cba4f8149505eb30c01aa48b0f31033f2a43fb24959"
+    },
+    {
+      "path": "apps/web/public/academy/courses/lesson-06.json",
+      "bytes": 153188,
+      "sha256": "470bd196725e025ff6d4c27a86c14d57a4782a472bfa461914c6798861b242e5"
+    },
+    {
+      "path": "apps/web/public/academy/diffs/lesson-01.diff",
+      "bytes": 36188,
+      "sha256": "ac026340ab5ee27f2076d2576c9e1ddda644349628fb5f1c0fc8c82371e19a51"
+    },
+    {
+      "path": "apps/web/public/academy/diffs/lesson-02.diff",
+      "bytes": 19616,
+      "sha256": "dcbe2791b55ef2e0eac0014fe1ba0235e8f545db53d7a2c7274c035590746327"
+    },
+    {
+      "path": "apps/web/public/academy/diffs/lesson-03.diff",
+      "bytes": 42717,
+      "sha256": "edf7d94a0fd155e771c5e19107f1693921cec9f0fa482a5b993f74361eeb7d1b"
+    },
+    {
+      "path": "apps/web/public/academy/diffs/lesson-04.diff",
+      "bytes": 61014,
+      "sha256": "73d2520f76ee78e0a56c03f829fabf879c56c717fc31ae57966075005ca44ca0"
+    },
+    {
+      "path": "apps/web/public/academy/diffs/lesson-05.diff",
+      "bytes": 34353,
+      "sha256": "1e3e73f76b982c9201e3f37dae0358b3ccb37b409198504bb04919ca413adc7e"
+    },
+    {
+      "path": "apps/web/public/academy/diffs/lesson-06.diff",
+      "bytes": 56029,
+      "sha256": "0dfe57ef77d16deb7e9dfb23b4bcb5d2a770b72c1d2950c49e329070a840f93f"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-01-scripted.json",
+      "bytes": 9068,
+      "sha256": "90edbaa9410f457bbc731b00f7c57488981db38cec7fab40a7a8210690385200"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-02-scripted.json",
+      "bytes": 11515,
+      "sha256": "beeacf8af50a2f816504003980af0d6eebc82f42e622fb5612357b8f7e483b1c"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-03-denied.json",
+      "bytes": 42308,
+      "sha256": "7e8f03ac7471c5275320340217fe163319897be97b18829dd800aaa022b75c33"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-03-scripted.json",
+      "bytes": 51609,
+      "sha256": "e3f12296ee3be035bc930690c37b973916e92e5062e46a72855b07798aaabc7d"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-04-scripted.json",
+      "bytes": 568620,
+      "sha256": "3ae46b611d6e8b91ed441798fc7b66aef61caff43aad446ad29c3d89f0902fa8"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-05-scripted.json",
+      "bytes": 38137,
+      "sha256": "87ccd3698bfc8dedca0199744b09ee22372661d46e1370c40e97e4eb2a9b9cef"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-06-next-session.json",
+      "bytes": 58947,
+      "sha256": "d6a374cbd391639212643bddc02267b62e1f8bbecef7901c73ceb84952cece71"
+    },
+    {
+      "path": "apps/web/public/academy/traces/lesson-06-scripted.json",
+      "bytes": 60491,
+      "sha256": "57ba7770e0e746cb8abbc935f09f038af9b12201f269464e07baa21b363cf618"
+    },
+    {
+      "path": "apps/web/public/academy/traces/repo-review-denied.json",
+      "bytes": 85969,
+      "sha256": "7942a59892365aa9ddf4b10344eeb7c32f6754542f1784f8743a2ac5d119d07e"
+    },
+    {
+      "path": "apps/web/public/academy/traces/repo-review-scripted.json",
+      "bytes": 134441,
+      "sha256": "e61dc373c5e93684db71eecf410bedfbf7a27ceaa662ac9e8535fd1e20e05160"
+    },
+    {
+      "path": "apps/web/src/index.ts",
+      "bytes": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "apps/web/styles/globals.css",
+      "bytes": 24449,
+      "sha256": "17676b281ba6956a27074e8dde7f293ce82542529f49df4cd5ec2e132c44c9a7"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "bytes": 581,
+      "sha256": "1591b0c5143c8815abec3924e03e11996ca2f652b8c21b6ec8ccaa070ec8d8a9"
+    },
+    {
+      "path": "apps/web/types/mdx-react.d.ts",
+      "bytes": 377,
+      "sha256": "0b0c1c81a5defb98663d6feab62a39cd5ca072dab40207d2d455205cd58dee17"
+    },
+    {
+      "path": "apps/web/types/url-pattern.d.ts",
+      "bytes": 330,
+      "sha256": "5b607b1271556b1242cc28240c8d083a07ffda3bec72c5cbad61821d0753df83"
+    },
+    {
+      "path": "content/curriculum.json",
+      "bytes": 14621,
+      "sha256": "c14e09d349be71fc7110589f117078c35cdff737e5e0a18db918a52718ef2a26"
+    },
+    {
+      "path": "content/lessons/01-minimal-loop.mdx",
+      "bytes": 5398,
+      "sha256": "a66729e54de63a84a2bd8c4bbb4317e9660883c2885470107a991e49831a0aaa"
+    },
+    {
+      "path": "content/lessons/02-tools-events.mdx",
+      "bytes": 4470,
+      "sha256": "cf21904b784a0242c99fbd98ce467440f35bb00f2729edf055a95bddc644e545"
+    },
+    {
+      "path": "content/lessons/03-permissions-planning.mdx",
+      "bytes": 5810,
+      "sha256": "7f9d9d616249d5ffc48b6e1b2b757fd535682ca764783079fee5ae0af5895ab6"
+    },
+    {
+      "path": "content/lessons/04-context-engineering.mdx",
+      "bytes": 6236,
+      "sha256": "f350eb7f72bf8a40b1c894c8003fb5c66ee896e18d868590f165a79a0fbf7d71"
+    },
+    {
+      "path": "content/lessons/05-skills-hooks.mdx",
+      "bytes": 6273,
+      "sha256": "78a0f5c4ca6f16aa2ee8de62b49b69c83a842cc9aab817e60f4edfae24cc5fb5"
+    },
+    {
+      "path": "content/lessons/06-subagents-memory.mdx",
+      "bytes": 7307,
+      "sha256": "1097d4aa7a95d201ba1cfe4df205a0344b8a0eea455ef6b7580df175d0a6d1e8"
+    },
+    {
+      "path": "content/skills/document-review.md",
+      "bytes": 671,
+      "sha256": "2b63354a74ad017ddd417f6727545575292e18efb6714753eb29b97e76512f25"
+    },
+    {
+      "path": "docs/authoring.md",
+      "bytes": 7384,
+      "sha256": "645194bbf2df43c1a91e12205134c5f5b7a6fe87b5dca0fad7c4a0908d681ff3"
+    },
+    {
+      "path": "docs/handoff/2026-11-28-session-conversation.md",
+      "bytes": 18524,
+      "sha256": "24c6cdfec14a7e636fd9d7c42835d3edd3095df31a995502d250bd278e6866d9"
+    },
+    {
+      "path": "docs/handoff/2026-11-30-agent-handoff.md",
+      "bytes": 16699,
+      "sha256": "5bd02328aa03550ea4cc91cd111a47b1462cc089b4ad7537e038230274c78aca"
+    },
+    {
+      "path": "docs/handoff/START_HERE.md",
+      "bytes": 2369,
+      "sha256": "9104e3ada1365816607bf4043a0c6ba9b264deb0b54a7ef8c8cfc5083cc6fe86"
+    },
+    {
+      "path": "docs/handoff/evidence/README.md",
+      "bytes": 1191,
+      "sha256": "adc58e799fef56d7529e380f03c52827b06514c5cfc08db3b4525a0811dcf0d2"
+    },
+    {
+      "path": "docs/handoff/evidence/handoff-checks.json",
+      "bytes": 842,
+      "sha256": "161aaf8b32abea9befd5a9cd04099808d63bada648bf6748c2c17090388a29c2"
+    },
+    {
+      "path": "docs/handoff/evidence/handoff-lint.txt",
+      "bytes": 58,
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58"
+    },
+    {
+      "path": "docs/handoff/evidence/handoff-provenance.txt",
+      "bytes": 184,
+      "sha256": "14a6cbbd1df321b836d2e008dad794a2aa832955b5739ad89694153aef346788"
+    },
+    {
+      "path": "docs/handoff/evidence/handoff-tests.txt",
+      "bytes": 1938,
+      "sha256": "0c04ea7bba1da8cc4895c6ef0094161f7889c3e9a70acb7fa2fb096ea83a10b4"
+    },
+    {
+      "path": "docs/handoff/evidence/handoff-typecheck.txt",
+      "bytes": 44,
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa"
+    },
+    {
+      "path": "docs/handoff/evidence/index.json",
+      "bytes": 9339,
+      "sha256": "bac255eed7dcf23caaef797156702db5c7c7ad319289ff30e599e65180e401f8"
+    },
+    {
+      "path": "docs/handoff/evidence/t09-history-results.json",
+      "bytes": 2823,
+      "sha256": "b121a29261c97dc9aa295b68dc3d6faab4581dcb4e6f5f592e496a0dea394918"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-build-root.txt",
+      "bytes": 1505,
+      "sha256": "ad82bd346a5743c702d6e24f4e1bc50a9890dc773d50e22187e2deb921726c71"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-build-subpath.txt",
+      "bytes": 1505,
+      "sha256": "bb8cfc4d1f0b6562f4b8bd602fdaea3731633df7709268a164b46aa2b4eede3e"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-e2e-root.txt",
+      "bytes": 2277,
+      "sha256": "988b3396bf727efd54fcafcccd272debb4d451b0a0e78090adc6ddbfa7d9990d"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-e2e-subpath.txt",
+      "bytes": 2294,
+      "sha256": "4574711a42bc8ac1d514f7d2dd5e71149a2ee838ec5dddd91bac7d7c30355330"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-lint.txt",
+      "bytes": 58,
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-local-sync.json",
+      "bytes": 356,
+      "sha256": "4d30ea089b28f30a4c48cccb11b185feabd908424203657bba449d09b9ad6d25"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-merged-pr.json",
+      "bytes": 263,
+      "sha256": "fb452122dc0d03cb9cbac2b6e5da989f2d12aba73c7611db7b43112cf01be851"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-provenance.txt",
+      "bytes": 184,
+      "sha256": "14a6cbbd1df321b836d2e008dad794a2aa832955b5739ad89694153aef346788"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-tests.txt",
+      "bytes": 2033,
+      "sha256": "43fddbbb42bc0e77b71888cd223e96b74741e674a3873f63ac9ed0981aaa2294"
+    },
+    {
+      "path": "docs/handoff/evidence/t10-typecheck.txt",
+      "bytes": 44,
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-content-exits.json",
+      "bytes": 61,
+      "sha256": "62932810dd7d5d0c03194b67c4c95575d619b324d172e3530ec87d03cb40ed9c"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-draft.txt",
+      "bytes": 3064,
+      "sha256": "6126c206cc5d972d955cf0ff48973b1a8526d1058dd54cf9119a75dffa306f5a"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-invalid-mode.txt",
+      "bytes": 141,
+      "sha256": "36744b8c768b412c3f5c41cd500fb9f820092b0c6015dbf756682f9fbcd409ea"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-lint.txt",
+      "bytes": 58,
+      "sha256": "50642b5067810434bf2ce2a359a9a23c5f297d97eca5e6cc93dfaf2597012d58"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-release.txt",
+      "bytes": 3202,
+      "sha256": "a5bd6a836a6fb7d4cf68c4fad1fbe3ae7b96671e7cc2ad804fd33c5057850487"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-tests.txt",
+      "bytes": 2033,
+      "sha256": "5d8a5c5c6175f7799b09af21e85b460dd85fca36e028c714bb6b2f85f5f3cdd5"
+    },
+    {
+      "path": "docs/handoff/evidence/t11-typecheck.txt",
+      "bytes": 44,
+      "sha256": "d847622b821cd1aa33a0d9b0d723a0e0d58acb974bda837e6b55114787853ffa"
+    },
+    {
+      "path": "docs/handoff/packages/README.md",
+      "bytes": 2090,
+      "sha256": "d5171106049f51e5c9be00d677199a0a5170cf0326a3bc85c785ce4e66c6e6ea"
+    },
+    {
+      "path": "docs/handoff/reviews/.gitattributes",
+      "bytes": 128,
+      "sha256": "0e91ad837e027ef1ff4f9976a1135aa00742ba82d04e3f15b6cec10a573ea36f"
+    },
+    {
+      "path": "docs/handoff/reviews/pr1-review-original.md",
+      "bytes": 14099,
+      "sha256": "5d15a857ce9a22b62a387a788dac7f581f4efb3d45ae024a9bda089338a29eb7"
+    },
+    {
+      "path": "docs/handoff/tools/run-static-e2e.mjs",
+      "bytes": 1904,
+      "sha256": "0eccf26b5f72944213e2e9b5f6f2bff7e3dab9fe7e026d867e7bb762222b5b73"
+    },
+    {
+      "path": "docs/handoff/tools/serve-static.mjs",
+      "bytes": 1792,
+      "sha256": "865054c8c77a22323e5f22e8dc4b3ed469f6aea38df2d2d7e3f044d51331e6e5"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md",
+      "bytes": 73334,
+      "sha256": "bd9f44d62dd1284567ab609c6d880e8f100f96dd8f11cbf1cd811965d062d76e"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-28-harness-academy-v1-design.md",
+      "bytes": 20477,
+      "sha256": "ad8d9082eca58edf1c67411fd4f1095e6cd1894ae973ac8c839707b905006c84"
+    },
+    {
+      "path": "docs/verification/2026-11-28-t01.md",
+      "bytes": 8298,
+      "sha256": "1c051726cde2a8c64c078e42ed1533b2574ba7f03f27d941cb7774be5d630936"
+    },
+    {
+      "path": "docs/verification/2026-11-28-t02.md",
+      "bytes": 2964,
+      "sha256": "2c20a94f3373328396bab554bfa1444df44c028f4861b279b8e39d1dc7f995c8"
+    },
+    {
+      "path": "docs/verification/2026-11-28-t03.md",
+      "bytes": 2461,
+      "sha256": "37a5db534869cda13705c20ff55d0c8457e294ad6dc8b667290a29f50e7646f9"
+    },
+    {
+      "path": "docs/verification/2026-11-28-t04.md",
+      "bytes": 2677,
+      "sha256": "eee88460eb3112cebb5c9ec72d46c37f85df9d05e021199cd3c8f9df2ba4f885"
+    },
+    {
+      "path": "docs/verification/2026-11-28-t05.md",
+      "bytes": 5128,
+      "sha256": "ec7be5f2f35c1fffb0e19f258cf57e8eefe8a9dac18eb14fc2506a52c1d6236f"
+    },
+    {
+      "path": "docs/verification/2026-11-29-t06.md",
+      "bytes": 5877,
+      "sha256": "58293becad7ba09c80c0fd9c1a073520098e4ebe72ba59f972cc1412ba1db0dd"
+    },
+    {
+      "path": "docs/verification/2026-11-29-t07.md",
+      "bytes": 6058,
+      "sha256": "fb1ec77ad3d261e5d228ce9b3dead603a59dac3b90f285a2130aa085ff9b86b2"
+    },
+    {
+      "path": "docs/verification/2026-11-29-t08.md",
+      "bytes": 8966,
+      "sha256": "396b1c3d736a74a56c849d092e58576bb29ddd3511811fd9ccf50ac5e95e2208"
+    },
+    {
+      "path": "docs/verification/2026-11-29-t09.md",
+      "bytes": 6816,
+      "sha256": "1f8f89d84eb5165008d63be9d5fc7bd6ef62c2c866f9aef52c1eeade89aff46c"
+    },
+    {
+      "path": "docs/verification/2026-11-30-t10.md",
+      "bytes": 5702,
+      "sha256": "c699ec90c0fe4d909a03bb56cc227bd178e85eeb5dc0f88c44eebd1736e5efff"
+    },
+    {
+      "path": "docs/verification/2026-11-30-t11-start.md",
+      "bytes": 4615,
+      "sha256": "09e05289f74e604a223e9d9aa945d53b07de64343f7203f87ce0cb5e8b7fa768"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "bytes": 1698,
+      "sha256": "18d6368b51b6e4a6a371e1deb03b884b26c867db50de6ed9c80c37182d181fb8"
+    },
+    {
+      "path": "examples/context-workspace/README.md",
+      "bytes": 831,
+      "sha256": "25f6ee1879b92167e2436358173c0b77d55a674078baafb8f5973d4f5c47b3f4"
+    },
+    {
+      "path": "examples/context-workspace/notes-a.md",
+      "bytes": 10272,
+      "sha256": "1c51e7875811c4f6894a8699458c0b2e3440ae0397587d5dbabec6b062c33ef9"
+    },
+    {
+      "path": "examples/context-workspace/notes-b.md",
+      "bytes": 10272,
+      "sha256": "f969d6854f8d26ffad4ce69540a806fd349be517096714b2a72b11f557fe9a41"
+    },
+    {
+      "path": "examples/context-workspace/notes-c.md",
+      "bytes": 10272,
+      "sha256": "2f53622766435c07980ac3c60e08fe4d93a9e17cc3c5cef25a5abb7044daa344"
+    },
+    {
+      "path": "examples/hello-workspace/README.md",
+      "bytes": 1480,
+      "sha256": "1a10307eb1575d762e186f96c204ca1bbad76e2aa56c82c50424319b95210a10"
+    },
+    {
+      "path": "examples/hello-workspace/request.md",
+      "bytes": 377,
+      "sha256": "e627035511882bf56e0442925f4318f3acbcdbb499fd649b3bb2cb32c9f131f1"
+    },
+    {
+      "path": "examples/repo-review-demo.md",
+      "bytes": 945,
+      "sha256": "93473e35ea19ca75b56f07dcad34c3d6c667f13a2d8af0850839b6bcbe31c44a"
+    },
+    {
+      "path": "examples/repo-review/README.md",
+      "bytes": 61,
+      "sha256": "3001fb99c248ee70b89633794652089b4d8f4a9c896e0cb3068cbe37919593a5"
+    },
+    {
+      "path": "examples/repo-review/docs/guide.md",
+      "bytes": 56,
+      "sha256": "bd83fa02af33dadab5209b9fec2bf3a126c20648e2f6fa7e0765d906db2686ec"
+    },
+    {
+      "path": "examples/skills-workspace/README.md",
+      "bytes": 166,
+      "sha256": "343320136ab0acd9df81ffb1bb223dbc6a01fcda0ba58a8b0a483e3060db7f90"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 229002,
+      "sha256": "8ca88654878cbc6d864f615abc5fd745b7bf3926983d338b6a28a1350285c188"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1312,
+      "sha256": "49959b2f7070e6a9b23bf371996bd0ef68b726be49909c65e5d3c2ccd80ed26c"
+    },
+    {
+      "path": "packages/contracts/package.json",
+      "bytes": 174,
+      "sha256": "626ae95c89e9ee7f6df08cc3aaccb308c0c528a6bc39178924aaa7c1e8d97717"
+    },
+    {
+      "path": "packages/contracts/src/course.ts",
+      "bytes": 1327,
+      "sha256": "a13260c5f7617f557d870e6b1318425d8f4fffd87cb39f3757a2d8df4e51167d"
+    },
+    {
+      "path": "packages/contracts/src/curriculum.ts",
+      "bytes": 2829,
+      "sha256": "d9e522eec1d0670ec7d8ab626e75841ff202a71c31b4f6817c457c30b5c50db3"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "bytes": 415,
+      "sha256": "8013cb13d2b857f6c269dabb1b68310a2dd24d173e2f427a781a472a1e4b905f"
+    },
+    {
+      "path": "packages/contracts/src/model.ts",
+      "bytes": 4250,
+      "sha256": "00f2fb516ce33270cccfd121d1ff835b07d5d84ad288a9038c95ae4d106d3564"
+    },
+    {
+      "path": "packages/contracts/src/shared.ts",
+      "bytes": 1488,
+      "sha256": "2be0a2f6eabf317c50da48c0018a1c22004a41597830e2465fc228e31602a433"
+    },
+    {
+      "path": "packages/contracts/src/trace-validation.ts",
+      "bytes": 10512,
+      "sha256": "cc3457c841079ea39a88dce74811328600300a53ef2e0cb271192c24b94bac8e"
+    },
+    {
+      "path": "packages/contracts/src/trace.ts",
+      "bytes": 4290,
+      "sha256": "4f7d78e33db17f016747a516098cdd2b0fcb2fa6c76979a880756d56ddfba779"
+    },
+    {
+      "path": "packages/contracts/tsconfig.json",
+      "bytes": 190,
+      "sha256": "7b6e11d84cfe5d21a22d8b5f88e3f703c630915d80ef384b54fbbc8a9f14eca2"
+    },
+    {
+      "path": "packages/core/package.json",
+      "bytes": 215,
+      "sha256": "e7740ab332c7c2b8827a166c2b0b41701f1fd9b2bd764818bc482fb7a571e5b9"
+    },
+    {
+      "path": "packages/core/src/context.ts",
+      "bytes": 5576,
+      "sha256": "a9e147c174dc283386d160248d5e369d2eaa70f301f8c5445cb18e89e88f446d"
+    },
+    {
+      "path": "packages/core/src/errors.ts",
+      "bytes": 988,
+      "sha256": "a22ecf89d59af0a3fcf8d7c8777e0270283790be989baa3bb7b9de36c7fa6ce1"
+    },
+    {
+      "path": "packages/core/src/index.ts",
+      "bytes": 313,
+      "sha256": "594d19b2679e8fd8a8559340a5cafe60c27427f4332293eaea630dc20fcb2139"
+    },
+    {
+      "path": "packages/core/src/loop.ts",
+      "bytes": 7468,
+      "sha256": "5a04e829aa4a27d525d59f1f166a271dfc1c04637d21ea286f5982626c0df381"
+    },
+    {
+      "path": "packages/core/src/ports.ts",
+      "bytes": 2108,
+      "sha256": "4605ecbf04bcdddbb398c91546019f79037ff38ca280c0133589e009693dd2a6"
+    },
+    {
+      "path": "packages/core/src/replay.ts",
+      "bytes": 3960,
+      "sha256": "04650df7056dc9b6ca39574ffc0f120295a2231e18bced2589adfd93b790898c"
+    },
+    {
+      "path": "packages/core/tsconfig.json",
+      "bytes": 236,
+      "sha256": "a4ce94e7f1d521731a39b9d9355b6f7d0f9dd9c202b1d8fb3d615d296f2ebb60"
+    },
+    {
+      "path": "packages/runtime/package.json",
+      "bytes": 253,
+      "sha256": "3cd6933a1407fa05ac74bf4642597349fcd6df8f52b1ec1c8c369d5001d5d5a1"
+    },
+    {
+      "path": "packages/runtime/src/extensions/context.ts",
+      "bytes": 4378,
+      "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
+    },
+    {
+      "path": "packages/runtime/src/extensions/delegate.ts",
+      "bytes": 3578,
+      "sha256": "f8f4d78b1d63ddaac6fddb1bc3bdd36c3fa48a776eda2ce1980da99a67ab1e00"
+    },
+    {
+      "path": "packages/runtime/src/extensions/hooks.ts",
+      "bytes": 4081,
+      "sha256": "36e060224c03e0599870356d20487443ec791029b2c8588f1b844efdf1b1cea5"
+    },
+    {
+      "path": "packages/runtime/src/extensions/memory.ts",
+      "bytes": 5373,
+      "sha256": "392f1832e2f2bbe3eddb1209cd6d69c1462bb086e1ac54c05699f14323242305"
+    },
+    {
+      "path": "packages/runtime/src/extensions/planning.ts",
+      "bytes": 4841,
+      "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+    },
+    {
+      "path": "packages/runtime/src/extensions/skills.ts",
+      "bytes": 5010,
+      "sha256": "14574b4fbcc81f38ab572719793499b0d78c092bd337d2cf6c0788aad3b87236"
+    },
+    {
+      "path": "packages/runtime/src/index.ts",
+      "bytes": 2177,
+      "sha256": "5031086e08f0b711e6d556efe48c83819c44048141735a447cbb6c184b2d04fb"
+    },
+    {
+      "path": "packages/runtime/src/models/lesson-01.ts",
+      "bytes": 1479,
+      "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
+    },
+    {
+      "path": "packages/runtime/src/models/lesson-02.ts",
+      "bytes": 1636,
+      "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
+    },
+    {
+      "path": "packages/runtime/src/models/lesson-03.ts",
+      "bytes": 3790,
+      "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
+    },
+    {
+      "path": "packages/runtime/src/models/lesson-04.ts",
+      "bytes": 3283,
+      "sha256": "33d807dbfa4e04417755aee1e240674e0453e711fa813ebb48f2587aaa5aabd7"
+    },
+    {
+      "path": "packages/runtime/src/models/lesson-05.ts",
+      "bytes": 2713,
+      "sha256": "5db7f5c2e2b41b69622b72e8deb192079ee3fd6c78dfa5ab1ff0e81583e4e26b"
+    },
+    {
+      "path": "packages/runtime/src/models/lesson-06.ts",
+      "bytes": 7791,
+      "sha256": "53e8f1b3e8c53466f9d5ade00e3d491fdd72cb807f64fa03e4cad0d505a65f03"
+    },
+    {
+      "path": "packages/runtime/src/models/openai-compatible.ts",
+      "bytes": 4742,
+      "sha256": "63405cb8d26676bc4d3a3660564e2bccdb33af7304113787568325ab8a945647"
+    },
+    {
+      "path": "packages/runtime/src/models/scripted.ts",
+      "bytes": 580,
+      "sha256": "1bce5a4905572a6525eef7a0a6241709950023168186ff6f2aa6ca34075cd374"
+    },
+    {
+      "path": "packages/runtime/src/policy/approval.ts",
+      "bytes": 2956,
+      "sha256": "31eca97b909cef74e6ee75ad69715fe2ae2d36272543156311cc2f09045be2c2"
+    },
+    {
+      "path": "packages/runtime/src/policy/executor.ts",
+      "bytes": 5409,
+      "sha256": "f4584a86882557bc28c3fbdedb9d948a16b953963ff2fcb7780d182742beb195"
+    },
+    {
+      "path": "packages/runtime/src/policy/workspace.ts",
+      "bytes": 2701,
+      "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+    },
+    {
+      "path": "packages/runtime/src/runtime-06.ts",
+      "bytes": 6495,
+      "sha256": "63073569aa5d0fec16ce3ddf08e69ae95c58223947d1bba0b74be666f41c0d50"
+    },
+    {
+      "path": "packages/runtime/src/runtime.ts",
+      "bytes": 4179,
+      "sha256": "b2e97fce611a4119155402e34c4e9208ecc0618ffe8e38adb259987f57dd222e"
+    },
+    {
+      "path": "packages/runtime/src/tools/files.ts",
+      "bytes": 6297,
+      "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+    },
+    {
+      "path": "packages/runtime/src/tools/links.ts",
+      "bytes": 4294,
+      "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
+    },
+    {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "bytes": 4765,
+      "sha256": "c6fc45a8df47efb304bd3f7634f383748da8adaecf728aad8f71aaeab4982848"
+    },
+    {
+      "path": "packages/runtime/src/trace/recorder.ts",
+      "bytes": 984,
+      "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+    },
+    {
+      "path": "packages/runtime/tsconfig.json",
+      "bytes": 223,
+      "sha256": "fa40c817db53d1ef7285c764cfa4015f91a8b8e31cd0e1d2ab99ad27bfa92ba2"
+    },
+    {
+      "path": "playwright.config.ts",
+      "bytes": 520,
+      "sha256": "ab3f3f05aa7d0b7fd98ec651ff4fd720357840ed772cee4631630c3693f15fda"
+    },
+    {
+      "path": "scripts/capture-lesson-03.ts",
+      "bytes": 4463,
+      "sha256": "5c28fade6929eabe41d11b306184af3e9a97c2cc5fc585176c3bd838b6bd5eae"
+    },
+    {
+      "path": "scripts/capture-lesson-04.ts",
+      "bytes": 3949,
+      "sha256": "15da739bee95eee71b0256835e7fadefb2e08fe6d77915e28dc1ddca7c01abf3"
+    },
+    {
+      "path": "scripts/capture-lesson-05.ts",
+      "bytes": 3957,
+      "sha256": "d8749226e391de643ae4552054994dda4a171d2a048df3f1b306b79a69291f1c"
+    },
+    {
+      "path": "scripts/capture-lesson-06.ts",
+      "bytes": 5915,
+      "sha256": "71e0b5839cd193ad4f7ca0955f5b0a91b9f1ac34d53c2917cec48e9f674db3ba"
+    },
+    {
+      "path": "scripts/capture-scripted-trace.ts",
+      "bytes": 2756,
+      "sha256": "53ea87f435c9870aa24d4c92cf4bd97a58ac99ca626aaeda8476e6750b34cc1d"
+    },
+    {
+      "path": "scripts/check-content.ts",
+      "bytes": 13005,
+      "sha256": "9347ef1e086eb05035fde2e32b631cae72b8eff9fb077c30144f22a695611969"
+    },
+    {
+      "path": "scripts/check-provenance.ts",
+      "bytes": 3747,
+      "sha256": "165cf96482b97a6877bc3807451ef434f11c562d2d7d7970b2ca6cdfd69b12b6"
+    },
+    {
+      "path": "scripts/export-course.ts",
+      "bytes": 12480,
+      "sha256": "6a0f8ce6a575b0e73b6184850cb1c4a34fc0f23ae4d1fa21028a5cf3650004c7"
+    },
+    {
+      "path": "scripts/normalize-next-static-export.mjs",
+      "bytes": 1848,
+      "sha256": "2ab279c849aa0d5b92a459c9dd613ab3bb69a2b6d071732916206198fd916679"
+    },
+    {
+      "path": "scripts/verify-course.ts",
+      "bytes": 9299,
+      "sha256": "405fda7c6ee90a6efa944213a4b642eb421f561989d6a6cd5e06c240da818e6a"
+    },
+    {
+      "path": "tests/cli/main.test.ts",
+      "bytes": 10519,
+      "sha256": "74bae7e1a99aee7057a0bd588e247ea2a4dec9b6bba73a30cbb956d4bfe2dc2e"
+    },
+    {
+      "path": "tests/content/curriculum.test.ts",
+      "bytes": 10620,
+      "sha256": "253b4649b0137145818bc4dc85a5c98e5a36160c91bbb11b1c7a106728557962"
+    },
+    {
+      "path": "tests/content/provenance.test.ts",
+      "bytes": 12997,
+      "sha256": "32e313c8575b4cc41d2c5eeff85a267fda9a67d2f12096a8dcee2163d93ea0d5"
+    },
+    {
+      "path": "tests/contracts/curriculum.test.ts",
+      "bytes": 4738,
+      "sha256": "4dcbd1ec2668e1c4d275a0f7261ebb7b2480e3b1020c38bf90c6c1f64ca5c816"
+    },
+    {
+      "path": "tests/contracts/model.test.ts",
+      "bytes": 2988,
+      "sha256": "19a4a626a1a7a7652e9ad948bc9e5f7a0043aa0ca8321753116d71681585f4b4"
+    },
+    {
+      "path": "tests/contracts/trace.test.ts",
+      "bytes": 12920,
+      "sha256": "58e1d71d329b487520790e9eb22f53277f600d697e61ce10e1322ab533141007"
+    },
+    {
+      "path": "tests/core/context.test.ts",
+      "bytes": 9516,
+      "sha256": "6a3eda035a3e9fdcec1816c1a32d63557e990e1b3a4133c0883676c497be2045"
+    },
+    {
+      "path": "tests/core/loop.test.ts",
+      "bytes": 13056,
+      "sha256": "c93f723fe3414d6736ca2f267773293bb8b4f5894d7606e0c2888ef8a6b4c804"
+    },
+    {
+      "path": "tests/core/replay.test.ts",
+      "bytes": 5971,
+      "sha256": "21df6d34107581e923156b4a7a2c747ed76e6a74ea853a4d375910dd25f19e46"
+    },
+    {
+      "path": "tests/e2e/first-lesson.spec.ts",
+      "bytes": 15923,
+      "sha256": "2ccdeb84f799696b24f1751f7a54ac45f65d48cb577bf1b7bbf81b50a36a0939"
+    },
+    {
+      "path": "tests/e2e/player.spec.ts",
+      "bytes": 8174,
+      "sha256": "baccfefa02167b3f65a0cb92e37778af39cbaeb18e231973537235dd414e450b"
+    },
+    {
+      "path": "tests/helpers/trace.ts",
+      "bytes": 3163,
+      "sha256": "e0a95faff9aa4ee3b3b6fee84c76ea99e1101b6372cca72851a29e20717ecdb4"
+    },
+    {
+      "path": "tests/runtime/context.test.ts",
+      "bytes": 6350,
+      "sha256": "4809233de6258754eb04ef6a4b330f7687a338dce600277822f6af83bb234361"
+    },
+    {
+      "path": "tests/runtime/delegate.test.ts",
+      "bytes": 4139,
+      "sha256": "56f83245fd785ce98fbf1959e3dffd66646a28d049ea4cbeb30a0da18357fc60"
+    },
+    {
+      "path": "tests/runtime/extensions.test.ts",
+      "bytes": 11041,
+      "sha256": "e0f72b12849d6dbd044fac6865c906fa88bd78fce4dc30ddeaf8e44eed402d9a"
+    },
+    {
+      "path": "tests/runtime/hello-case.test.ts",
+      "bytes": 1569,
+      "sha256": "7f0136435530595a4eecde70f850c707c3f33fb9ab240558b83fced50faa348b"
+    },
+    {
+      "path": "tests/runtime/lesson-04.test.ts",
+      "bytes": 3522,
+      "sha256": "012990817c20477931607ad7f3aa38c24823442598c9498c08b12c579bd9615d"
+    },
+    {
+      "path": "tests/runtime/lesson-05.test.ts",
+      "bytes": 3571,
+      "sha256": "8b1fa65feb350f652d063b3094e15f7bb008acc1fca9d3ad27b306c00102f14f"
+    },
+    {
+      "path": "tests/runtime/lesson-06.test.ts",
+      "bytes": 3234,
+      "sha256": "e181aeac7b089ac251b5360fc4cc352a275e75c1ddd9d451fcb7c3a614ca3168"
+    },
+    {
+      "path": "tests/runtime/links.test.ts",
+      "bytes": 8177,
+      "sha256": "e720bbbf455a959f81505317ec0e68ed12db362df9cb43b2ebe248575d99847c"
+    },
+    {
+      "path": "tests/runtime/memory.test.ts",
+      "bytes": 5199,
+      "sha256": "861f4eb094eab6e3ee2413057642cab873707a93f387f86cc3ee553bf2e8ca7b"
+    },
+    {
+      "path": "tests/runtime/models.test.ts",
+      "bytes": 7776,
+      "sha256": "b596723b527c6bf239b69306503f4fe43cc4034c707e6ad60756f6d46c302c5c"
+    },
+    {
+      "path": "tests/runtime/permissions.test.ts",
+      "bytes": 15228,
+      "sha256": "5c8234b9c33807b76c1782cba66eba6fb8e4db505497dc3ca6811a2b9e9a1950"
+    },
+    {
+      "path": "tests/runtime/planning.test.ts",
+      "bytes": 6612,
+      "sha256": "e063fd4e6d234e71318db8dc33ceeacf2f7801355a3453478792c7f57f905979"
+    },
+    {
+      "path": "tests/runtime/recorder.test.ts",
+      "bytes": 1814,
+      "sha256": "73b3f1bb67375dea3ef831a729700d026e802f0ff009c952d91b10afa781948d"
+    },
+    {
+      "path": "tests/runtime/registry.test.ts",
+      "bytes": 4989,
+      "sha256": "5d7652ad2ccfbd5364419b6083fa3113d0057a27ea6929737473fa97ca987fed"
+    },
+    {
+      "path": "tests/runtime/runtime-06.test.ts",
+      "bytes": 8666,
+      "sha256": "cc042677db67787a68628cb9722b9005102ec1d778ef0dbeabe785da87449d17"
+    },
+    {
+      "path": "tests/runtime/runtime.test.ts",
+      "bytes": 2271,
+      "sha256": "13765571f46693c0aaee66387ec8462d2fd17864df8da4e972595d9948f603eb"
+    },
+    {
+      "path": "tests/runtime/workspace.test.ts",
+      "bytes": 5364,
+      "sha256": "03b8ced439b71b47f32cd7f859eebf7e4870f2b2c22565742f2c1bc8b65c6f5a"
+    },
+    {
+      "path": "tests/web/course-source.test.ts",
+      "bytes": 2449,
+      "sha256": "691b781e2f20b81b7929b902f72707af09461f044b22e5572e6b831e6a36c2dd"
+    },
+    {
+      "path": "tests/web/paths.test.ts",
+      "bytes": 946,
+      "sha256": "8dd529a526e0ffaf8c2b90136747dcbfcf18b647edc37e1ee87f25bd3a5d1aed"
+    },
+    {
+      "path": "tests/web/player.test.tsx",
+      "bytes": 14644,
+      "sha256": "4f2b61d6f947703a9d1373a9fbb3223da3cf5013b2e0c8ba0fee90d183f2a015"
+    },
+    {
+      "path": "tests/web/trace-source.test.ts",
+      "bytes": 2173,
+      "sha256": "a5205df722a7db8c7a90cbecf84a6783168709250f608e7e6aae91404020615a"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "bytes": 525,
+      "sha256": "9992253febfc7ca61d1f8dcccfad59643e7011154eabc116802e1d5d19fb666c"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 244,
+      "sha256": "84daa82d84314a79b487498f2b1dbde0c16cf6a6fdaa6733b3a2e8c6501f1805"
+    },
+    {
+      "path": "tsconfig.tooling.json",
+      "bytes": 530,
+      "sha256": "4ca9f0cf4c086447a20db6cf2b3d8af8e6cbc5eb041ff16e3534f28977c937bf"
+    },
+    {
+      "path": "vitest.config.ts",
+      "bytes": 322,
+      "sha256": "6c9edb27f461cf5b3bbcae8f254ab24d8b756b9caa875b12e09aadf9169bc553"
+    }
+  ],
+  "refs": [
+    {
+      "name": "HEAD",
+      "commit": "cee903c190da7902be82aac50d2b5266f006e860"
+    },
+    {
+      "name": "refs/heads/main",
+      "commit": "a4e4df9fb0262271a1ebde90694f238b4cbe4278"
+    },
+    {
+      "name": "refs/heads/codex/t08-subagents-memory",
+      "commit": "d46f5d38a783365009372f70a2581b4b69da8751"
+    },
+    {
+      "name": "refs/heads/codex/t09-course-provenance",
+      "commit": "13a8cc1e8675f3082e58fcd4dd78591df250f922"
+    },
+    {
+      "name": "refs/heads/codex/t10-player-inspectors",
+      "commit": "51c9e7b84199d94a2c4fa3bd2965546cdeeb3142"
+    },
+    {
+      "name": "refs/heads/codex/t11-content-completeness",
+      "commit": "cee903c190da7902be82aac50d2b5266f006e860"
+    },
+    {
+      "name": "refs/tags/course-v1-01",
+      "commit": "4922e79f900f30bfb023f8efd4a609cb3b8ea6ad"
+    },
+    {
+      "name": "refs/tags/course-v1-02",
+      "commit": "7719c4bc117accdd59875152774153df0df376b6"
+    },
+    {
+      "name": "refs/tags/course-v1-03",
+      "commit": "7f36727bed4d90c27a51ce497751b831160d9ee0"
+    },
+    {
+      "name": "refs/tags/course-v1-04",
+      "commit": "6c3802d6cde47f71d0df39eb8eeac2d04f089a25"
+    },
+    {
+      "name": "refs/tags/course-v1-05",
+      "commit": "5430a7f1cabc4e8b88b49f122c96cdd8ded58773"
+    },
+    {
+      "name": "refs/tags/course-v1-06",
+      "commit": "ef88e053e7a4b03c4a928aed82158afbc1abd345"
+    },
+    {
+      "name": "refs/tags/course-v1-base",
+      "commit": "8cf6f740144869d1f2c7c99c6528c17859e25768"
+    }
+  ],
+  "excluded": [
+    "node_modules",
+    ".npm-cache",
+    ".verification",
+    ".env and credentials",
+    "private raw captures",
+    "build output",
+    "browser installation"
+  ],
+  "verification": "restore-verification.json",
+  "archiveReadBackVerified": true
+}

@@ -1,7 +1,8 @@
 # Harness Academy
 
-> 状态：T09 已通过 PR #2 按用户授权 squash 合并，main 为 `e97d1aa`；`course-v1-06` 仍固定 `ef88e05`。T10 在 `codex/t10-player-inspectors` 完成回放控制、独立请求快照、固定源码与六课 Diff 页面；317 项测试、严格类型、lint、来源核验，以及根路径和子路径各 16 项静态浏览器验收均通过。尚未提交或推送。
-> 更新：2026-11-30；由当前 Codex 单执行者实施，未启动子 Agent 或其他模型。
+> **2026-12-12 · T11 第一课样课待审阅**　[样课验证与预览方法](docs/verification/2026-12-12-t11-lesson-01.md) 记录当前工作区进度。其余五课仍保留原文，正式案例、术语、真实模型录制与发布验收尚未完成。
+>
+> 接手请先读[交接入口](docs/handoff/START_HERE.md)。[详细交接](docs/handoff/2026-11-30-agent-handoff.md)与[恢复包](docs/handoff/packages/README.md)保存的是 11 月 30 日的历史检查点。
 
 ## 项目定位
 
@@ -25,6 +26,8 @@
 | [课程内容编写](docs/authoring.md) | 固定版本源码包、锚点、Diff、来源检查与历史版本独立复现 |
 | [T09 验证记录](docs/verification/2026-11-29-t09.md) | PR #1 合并检查点、六课源码来源与历史运行验证 |
 | [T10 验证记录](docs/verification/2026-11-30-t10.md) | 深链接、回放控制、独立快照、源码/Diff、317 项测试与双路径静态验收 |
+| [T11 起步记录](docs/verification/2026-11-30-t11-start.md) | PR #3 合并回执、内容分级检查器、331 项测试与仍未完成的发布条件 |
+| [T11 第一课样课](docs/verification/2026-12-12-t11-lesson-01.md) | 九节正文、逐步回放、源码精读、实验、双路径验收与待办 |
 | [可见会话归档](docs/handoff/2026-11-28-session-conversation.md) | 从本地会话日志导出的用户与助手发言，不含内部推理或工具日志 |
 
 ## 本地开发

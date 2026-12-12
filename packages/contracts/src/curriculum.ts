@@ -5,6 +5,7 @@ export const LessonSchema = z.object({
   id: RouteIdSchema, slug: RouteIdSchema, title: IdSchema, description: IdSchema,
   order: z.number().int().positive(), prerequisites: z.array(RouteIdSchema), articlePath: RelativePathSchema,
   codeRef: SourceSchema, traceIds: z.array(RouteIdSchema), diffPath: RelativePathSchema,
+  notesPath: RelativePathSchema.regex(/^content\/notes\/[a-z0-9-]+\.json$/u).optional(),
 }).strict();
 
 export const CaseEntrySchema = z.object({

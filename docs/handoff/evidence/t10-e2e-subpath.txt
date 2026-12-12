@@ -1,0 +1,25 @@
+静态预览 http://127.0.0.1:4173/harness-academy/
+
+Running 16 tests using 1 worker
+
+(node:17696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\first-lesson.spec.ts:4:1 › 第六课区分父子上下文、记忆审批与新会话，再检查完整案例 (5.0s)
+  ok  2 tests\e2e\first-lesson.spec.ts:40:1 › 第五课展示按需技能与钩子拒绝，资料来源和未执行结果清楚 (3.4s)
+  ok  3 tests\e2e\first-lesson.spec.ts:66:1 › 第四课回放保留清理与摘要前后快照，摘要来源可辨认 (4.0s)
+  ok  4 tests\e2e\first-lesson.spec.ts:100:1 › 从首页读第一课并检查单步、回退、上下文与播放 (1.7s)
+  ok  5 tests\e2e\first-lesson.spec.ts:131:1 › 390px 手机用标签切换上下文，页面无横向溢出 (1.4s)
+  ok  6 tests\e2e\first-lesson.spec.ts:147:1 › 静态深层页面刷新仍可加载，错误轨迹有中文提示 (941ms)
+  ok  7 tests\e2e\first-lesson.spec.ts:157:1 › 轨迹里的 HTML 与脚本标签只作为文本显示 (777ms)
+  ok  8 tests\e2e\first-lesson.spec.ts:174:1 › 第二课从清单进入，回放两个注册工具并保留结果调用 ID (1.8s)
+  ok  9 tests\e2e\first-lesson.spec.ts:194:1 › 第三课能分别检查计划与写入审批，再查看拒绝分支 (2.9s)
+  ok 10 tests\e2e\player.spec.ts:5:1 › 深链接刷新保持步骤，暂停后不会继续跳动 (3.3s)
+  ok 11 tests\e2e\player.spec.ts:17:1 › Agent 筛选保留全局序号，父子请求不串看，刷新保留深链接 (1.4s)
+  ok 12 tests\e2e\player.spec.ts:34:1 › 按请求检查旧快照，保留完整公开历史和未知用量 (936ms)
+  ok 13 tests\e2e\player.spec.ts:46:1 › 固定源码和章节 Diff 来自静态课程包，390px 源码面板不溢出 (1.6s)
+  ok 14 tests\e2e\player.spec.ts:66:1 › 轨迹与源码加载失败都有重试入口，损坏数据不展示半份内容 (894ms)
+  ok 15 tests\e2e\player.spec.ts:86:1 › 源码与 Diff 中的 HTML 只显示字面文本 (1.2s)
+  ok 16 tests\e2e\player.spec.ts:112:1 › 键盘仅在播放器有焦点时响应，非法 URL 有中文回退提示 (1.2s)
+
+  16 passed (35.9s)
+已停止本次静态服务，4173 端口未监听。
