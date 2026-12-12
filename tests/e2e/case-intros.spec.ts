@@ -75,8 +75,15 @@ for (const entry of cases) {
     expect(left && right && right.x >= left.x + left.width && Math.abs(left.y - right.y) < 1).toBe(true);
 
     for (const branch of entry.branches) {
-      await page.getByRole("region", { name: branch.name }).getByRole("link", { name: /查看.*回放/u }).click();
-      await expect(page).toHaveURL(new URL("playground/" + branch.trace + "/", home).href);
+      const target = new URL("playground/" + branch.trace + "/", home);
+      const replayLink = page.getByRole("region", { name: branch.name }).getByRole("link", { name: /查看.*回放/u });
+      await expect(replayLink).toHaveAttribute("href", target.pathname);
+      await replayLink.click();
+      // 播放器初始化后会补入第一步的位置参数。
+      await expect(page).toHaveURL(actual =>
+        actual.origin === target.origin && actual.pathname === target.pathname && actual.hash === "" &&
+        (actual.search === "" || actual.search === "?step=1")
+      );
       await page.getByRole("button", { name: /运行结束/u }).last().click();
       await expect(page.getByTestId("event-content")).toContainText(branch.end);
       await page.goto(intro.href);
