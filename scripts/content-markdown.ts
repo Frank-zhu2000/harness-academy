@@ -3,8 +3,10 @@ import type { Root, RootContent } from "mdast";
 
 type MarkdownNode = Root | RootContent;
 type Component = { name: string; attributes: Map<string, string> };
+type MarkdownSection = { title: string; hasBody: boolean; code: string[] };
 export interface MarkdownContent {
   headings: string[];
+  sections: MarkdownSection[];
   ids: Set<string>;
   links: string[];
   components: Component[];
@@ -18,13 +20,38 @@ function textContent(node: MarkdownNode): string {
   return "children" in node ? node.children.map(textContent).join("") : "";
 }
 
+function headingDepth(node: MarkdownNode): number | undefined {
+  if (node.type === "heading") return node.depth;
+  if (node.type === "paragraph" && node.children.length === 1) {
+    const child = node.children[0];
+    if (child) return headingDepth(child);
+  }
+  if ((node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") && node.name && /^h[1-6]$/u.test(node.name)) {
+    return Number(node.name.slice(1));
+  }
+  return undefined;
+}
+
+function hasSectionBody(node: MarkdownNode): boolean {
+  if (headingDepth(node) !== undefined || node.type === "mdxFlowExpression" || node.type === "mdxTextExpression" || node.type === "html") return false;
+  if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
+    if (node.name === "summary") return false;
+    if (node.name === "Exercise") return true;
+  }
+  if ("value" in node && typeof node.value === "string") {
+    const text = node.value.trim();
+    return text.length > 0 && !/^(?:TODO|TBD|待补充|待完善)[。.!！…]*$/iu.test(text);
+  }
+  return "children" in node && node.children.some(hasSectionBody);
+}
+
 // 与站点使用相同的 MDX 语法，只解析语法树，不编译或执行文章。
 export function inspectMarkdown(body: string): MarkdownContent {
-  const content: MarkdownContent = { headings: [], ids: new Set(), links: [], components: [], code: [] };
+  const content: MarkdownContent = { headings: [], sections: [], ids: new Set(), links: [], components: [], code: [] };
   const definitions = new Map<string, string>();
   const references: string[] = [];
-  function visit(node: MarkdownNode): void {
-    if (node.type === "code" || node.type === "inlineCode") { content.code.push(node.value); return; }
+  function visit(node: MarkdownNode, section?: MarkdownSection): void {
+    if (node.type === "code" || node.type === "inlineCode") { content.code.push(node.value); section?.code.push(node.value); return; }
     if (node.type === "heading") content.headings.push(textContent(node));
     if (node.type === "link" || node.type === "image") content.links.push(node.url);
     if (node.type === "definition" && !definitions.has(node.identifier)) definitions.set(node.identifier, node.url);
@@ -44,9 +71,18 @@ export function inspectMarkdown(body: string): MarkdownContent {
       if (href) content.links.push(href);
       if (node.name && /^[A-Z]/u.test(node.name)) content.components.push({ name: node.name, attributes });
     }
-    if ("children" in node) for (const child of node.children) visit(child);
+    if ("children" in node) for (const child of node.children) visit(child, section);
   }
-  visit(processor.parse(body));
+  let current: MarkdownSection | undefined;
+  for (const node of processor.parse(body).children) {
+    const depth = headingDepth(node);
+    if (depth === 2) {
+      current = { title: textContent(node), hasBody: false, code: [] };
+      content.sections.push(current);
+    } else if (depth === 1) current = undefined;
+    if (current && depth === undefined) current.hasBody ||= hasSectionBody(node);
+    visit(node, depth === undefined ? current : undefined);
+  }
   for (const identifier of references) {
     const target = definitions.get(identifier);
     if (target !== undefined) content.links.push(target);

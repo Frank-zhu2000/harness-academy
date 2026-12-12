@@ -52,14 +52,15 @@ async function releaseFixture() {
     await writeFile(path.join(f.root, lesson.articlePath), article.replaceAll("lesson-01", id));
     await json(f.root, `apps/web/public/academy/traces/${id}-scripted.json`, makeTrace({ id: `${id}-scripted`, lessonId: id, source }));
   }
-  const lesson = f.curriculum.lessons[0];
-  if (!lesson) throw new Error("夹具缺少课程");
-  for (const id of ["hello-workspace", "repo-review"]) {
-    const entry = { id, title: id, description: "合成案例测试", lessonId: lesson.id, scriptedTraceId: `${id}-scripted`, liveTraceId: `${id}-live` };
+  for (const { id, lessonId } of [{ id: "hello-workspace", lessonId: "lesson-03" }, { id: "repo-review", lessonId: "lesson-06" }]) {
+    const lesson = f.curriculum.lessons.find(item => item.id === lessonId);
+    if (!lesson) throw new Error("夹具缺少案例关联课程");
+    const entry = { id, title: id, description: "合成案例测试", lessonId, scriptedTraceId: id + "-scripted", liveTraceId: id + "-live" };
     f.curriculum.cases.push(entry);
     for (const mode of ["scripted", "live"]) {
       const trace = makeTrace({ id: `${id}-${mode}`, lessonId: lesson.id, source: lesson.codeRef });
       if (mode === "live") trace.capture.mode = "live";
+      lesson.traceIds.push(trace.id);
       await json(f.root, `apps/web/public/academy/traces/${trace.id}.json`, trace);
     }
   }
@@ -222,7 +223,7 @@ it.each(["constructor", "toString", "__proto__"])("源码组件不能把继承�
 it("轨迹总量够十份也不能把 scripted 冒充案例 live", async () => {
   const f = await releaseFixture();
   const entry = f.curriculum.cases[0];
-  const lesson = f.curriculum.lessons[0];
+  const lesson = f.curriculum.lessons.find(item => item.id === entry?.lessonId);
   if (!entry?.liveTraceId || !lesson) throw new Error("夹具缺少案例");
   await json(f.root, `apps/web/public/academy/traces/${entry.liveTraceId}.json`, makeTrace({ id: entry.liveTraceId, lessonId: lesson.id, source: lesson.codeRef }));
   expect((await checkContent(f.root, "release")).errors.join("\n")).toContain("live 录制类型不符");
@@ -277,4 +278,141 @@ it("讲解、练习和高亮须与登记的轨迹及固定源码相符", async (
   await json(f.root, "content/curriculum.json", { ...f.curriculum, lessons: [{ ...lesson, notesPath, traceIds: [f.trace.id, alternative.id] }] });
   await writeFile(path.join(f.root, filename), body.replace('traceId="lesson-01-scripted"', 'traceId="lesson-01-extra"'));
   expect((await checkContent(f.root, "draft")).errors.join("\n")).toContain("lesson-01-extra");
+});
+
+
+it("没有实际页面的辅助链接不会被当成有效路由", async () => {
+  const f = await fixture();
+  await writeFile(path.join(f.root, filename), article + "\n\n[术语表](/glossary/)\n[关于](/about/)\n");
+  expect((await checkContent(f.root, "draft")).errors).toEqual([
+    "文章链接无法定位：content/lessons/01.mdx → /glossary/",
+    "文章链接无法定位：content/lessons/01.mdx → /about/",
+  ]);
+  for (const route of ["glossary", "about"]) {
+    const folder = path.join(f.root, "apps/web/app", route);
+    await mkdir(folder, { recursive: true });
+    await writeFile(path.join(folder, "page.tsx"), "export default function Page() { return null; }\n");
+  }
+  expect((await checkContent(f.root, "draft")).errors).toEqual([]);
+});
+
+it("正式案例回放必须登记在关联课程，只有轨迹文件不会生成播放器路径", async () => {
+  const f = await releaseFixture();
+  const entry = f.curriculum.cases.find(item => item.id === "hello-workspace");
+  const lesson = f.curriculum.lessons.find(item => item.id === entry?.lessonId);
+  if (!lesson || !entry) throw new Error("夹具缺少关联课程");
+  lesson.traceIds = lesson.traceIds.filter(id => id !== entry.scriptedTraceId);
+  await json(f.root, "content/curriculum.json", f.curriculum);
+  const error = "案例回放未登记在关联课程：hello-workspace → hello-workspace-scripted";
+  expect((await checkContent(f.root, "draft")).errors).toContain(error);
+  expect((await checkContent(f.root, "release")).errors).toContain(error);
+});
+
+it("双模式齐备也不能把正式案例挂在不对应的课程", async () => {
+  const f = await releaseFixture();
+  const entry = f.curriculum.cases.find(item => item.id === "repo-review");
+  const original = f.curriculum.lessons.find(item => item.id === entry?.lessonId);
+  const wrong = f.curriculum.lessons.find(item => item.id === "lesson-03");
+  if (!entry?.liveTraceId || !original || !wrong) throw new Error("夹具缺少正式案例");
+  const moves = [entry.scriptedTraceId, entry.liveTraceId];
+  original.traceIds = original.traceIds.filter(id => !moves.includes(id));
+  wrong.traceIds.push(...moves);
+  entry.lessonId = wrong.id;
+  for (const id of moves) {
+    const trace = makeTrace({ id, lessonId: wrong.id, source: wrong.codeRef });
+    if (id === entry.liveTraceId) trace.capture.mode = "live";
+    await json(f.root, "apps/web/public/academy/traces/" + id + ".json", trace);
+  }
+  await json(f.root, "content/curriculum.json", f.curriculum);
+  expect((await checkContent(f.root, "release")).errors).toContain("正式案例必须关联 lesson-06：repo-review");
+});
+
+it("两个任意案例不能替代首版指定的两例", async () => {
+  const f = await releaseFixture();
+  const entry = f.curriculum.cases.find(item => item.id === "hello-workspace");
+  if (!entry) throw new Error("夹具缺少正式案例");
+  entry.id = "another-case";
+  await json(f.root, "content/curriculum.json", f.curriculum);
+  expect((await checkContent(f.root, "release")).errors).toContain("发布需要两个完整案例");
+});
+
+it("正式案例不能把关联课程的首份短演示当作独立案例回放", async () => {
+  const f = await releaseFixture();
+  const entry = f.curriculum.cases.find(item => item.id === "hello-workspace");
+  const short = f.curriculum.lessons.find(item => item.id === entry?.lessonId)?.traceIds[0];
+  if (!entry || !short) throw new Error("夹具缺少课程短演示");
+  entry.scriptedTraceId = short;
+  await json(f.root, "content/curriculum.json", f.curriculum);
+  expect((await checkContent(f.root, "release")).errors)
+    .toContain("案例回放不能复用课程短演示：hello-workspace → lesson-03-scripted");
+});
+
+it("内容恰好相同也不能让两课复用同一个 Diff 路径", async () => {
+  const f = await releaseFixture();
+  const [first, second] = f.curriculum.lessons;
+  if (!first || !second) throw new Error("夹具缺少两课");
+  second.diffPath = first.diffPath;
+  await json(f.root, "content/curriculum.json", f.curriculum);
+  expect((await checkContent(f.root, "release")).errors).toContain("章节 Diff 路径重复：academy/diffs/lesson-01.diff");
+});
+
+it("不把练习标题、答案折叠标题或放错小节的运行命令算作正文", async () => {
+  const f = await releaseFixture();
+  const first = f.curriculum.lessons[0];
+  if (!first) throw new Error("夹具缺少课程");
+  const commandsElsewhere = article
+    .replace("## 本地复现\n", "## 准备材料\n")
+    .replace("## 练习\n限制调用次数。", "## 本地复现\n先阅读说明。\n\n## 练习")
+    .replace("## 答案要点\n检查循环上限。", "## 答案要点\n\n<details><summary>查看答案</summary></details>");
+  await writeFile(path.join(f.root, first.articlePath), commandsElsewhere);
+  const expected = [
+    "文章缺少实质练习内容：content/lessons/1.mdx",
+    "文章缺少实质答案内容：content/lessons/1.mdx",
+    "文章缺少包含 --workspace 的本地运行指令：content/lessons/1.mdx",
+  ];
+  const draft = await checkContent(f.root, "draft");
+  expect(draft.errors).toEqual([]);
+  expect(draft.warnings).toEqual(expect.arrayContaining(expected));
+  expect((await checkContent(f.root, "release")).errors).toEqual(expect.arrayContaining(expected));
+});
+
+it("MDX 的行内 JSX 标题和折叠正文仍按实际章节验证", async () => {
+  const f = await fixture();
+  let sectionCount = 0;
+  const jsx = article.replace(/^## (.+)$/gmu, (_, title: string) => {
+    sectionCount++;
+    return '<h2 id="section-' + sectionCount + '">' + title + '</h2>\n';
+  }).replace("检查循环上限。", "<details>\n<summary>查看练习答案</summary>\n\n核对一轮结束状态。\n\n</details>");
+  await writeFile(path.join(f.root, filename), jsx);
+  const report = await checkContent(f.root, "draft");
+  expect(report.errors).toEqual([]);
+  expect(report.warnings.filter(warning => /实质|运行指令/u.test(warning))).toEqual([]);
+});
+
+it("案例预览从页面与导读数据注册，不把正式清单当作站点路由", async () => {
+  const f = await releaseFixture();
+  const lesson = f.curriculum.lessons[0];
+  if (!lesson) throw new Error("夹具缺少课程");
+  await writeFile(path.join(f.root, lesson.articlePath), article +
+    "\n\n[已备导读](/cases/repo-review/)\n[只有正式清单](/cases/hello-workspace/)\n");
+  const folder = path.join(f.root, "apps/web/app/cases/[caseId]");
+  await mkdir(folder, { recursive: true });
+  await writeFile(path.join(folder, "page.tsx"), "export default function Page() { return null; }\n");
+  await json(f.root, "content/cases.json", [{ id: "repo-review" }]);
+  expect((await checkContent(f.root, "draft")).errors).toEqual([
+    "文章链接无法定位：content/lessons/1.mdx → /cases/hello-workspace/",
+  ]);
+});
+
+it("案例导读可独立于正式清单；已有页面时拒绝损坏导读数据", async () => {
+  const f = await fixture();
+  const folder = path.join(f.root, "apps/web/app/cases/[caseId]");
+  await mkdir(folder, { recursive: true });
+  await writeFile(path.join(folder, "page.tsx"), "export default function Page() { return null; }\n");
+  await writeFile(path.join(f.root, filename), article + "\n\n[脚本导读](/cases/hello-workspace/)\n");
+  await json(f.root, "content/cases.json", [{ id: "hello-workspace" }]);
+  expect((await checkContent(f.root, "draft")).errors).toEqual([]);
+  const invalid = [{ id: "hello-workspace" }, { id: "hello-workspace" }];
+  await json(f.root, "content/cases.json", invalid);
+  expect((await checkContent(f.root, "draft")).errors).toContain("案例导读数据无效：content/cases.json");
 });
