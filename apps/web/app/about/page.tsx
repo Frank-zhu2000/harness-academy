@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "关于", description: "了解 Harness Academy 的教学目标、演示来源、安全边界和发布状态。" };
+export const metadata = { title: "关于", description: "了解 Harness Academy 的教学目标、演示来源、安全边界和内容许可。" };
 
 export default function AboutPage() {
   return <div className="page-shell editorial-page">
@@ -37,7 +37,7 @@ export default function AboutPage() {
         <li><a href="https://nextjs.org/docs/app/guides/static-exports" className="editorial-link">Next.js 静态导出文档</a>：站点构建与离线预览的技术依据。</li>
         <li><a href="https://namiai.tech/agent/" className="editorial-link">Nami Agent 课程目录</a>与<a href="https://namiai.tech/matrix/agent/" className="editorial-link">交互图解</a>：设计记录列出的教学编排参考。</li>
       </ul>
-      <p>课程站尚未公开发布。代码、原创文章与图解均须在发布前确认授权范围；参考来源不构成对本站内容的许可。</p>
+      <p>本课程获准公开展示原创文章、图解、脱敏回放、教学源码、版本差异（Diff）和回放中的代码。权利人保留其他权利。引用的第三方资料按各自的许可使用。</p>
     </section>
   </div>;
 }

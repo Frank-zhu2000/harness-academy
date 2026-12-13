@@ -1,4 +1,4 @@
-import { readdir, readFile, realpath } from "node:fs/promises";
+import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "parse5";
@@ -94,6 +94,11 @@ export async function checkStatic(root: string, basePath: string): Promise<{ err
         continue;
       }
       if (!entry.isFile()) { errors.push("非常规文件：" + file); continue; }
+      // Pages 归档只能包含独立的普通文件，硬链接在目录项中也会显示为普通文件。
+      if ((await lstat(path.join(directory, file))).nlink > 1) {
+        errors.push("不允许硬链接：" + file);
+        continue;
+      }
       files.add(file);
       if (/^(?:\.env(?:\.|$)|\.git$)|^(?:raw(?:-1)?|private)\.json$|\.raw\.json$/iu.test(entry.name)) {
         errors.push("不允许私有文件：" + file);

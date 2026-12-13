@@ -1,6 +1,7 @@
 name: 课程站验收
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -37,3 +38,29 @@ jobs:
       - run: npm run verify:release
       - run: npm run build:pages
       - run: npm run check:static -- --base-path /harness-academy
+      - name: 上传已验收的子路径静态站
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/web/out
+          retention-days: 30
+
+  deploy:
+    name: 发布课程站
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署已构建的静态产物
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
