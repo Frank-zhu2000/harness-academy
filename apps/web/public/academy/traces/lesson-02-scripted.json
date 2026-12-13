@@ -5,32 +5,34 @@
   "title": "工具注册与稳定事件",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-28T14:25:08.824Z",
-    "modelLabel": "Harness Academy scripted lesson 02",
+    "recordedAt": "2026-12-12T17:49:28.905Z",
+    "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-02",
+    "commit": "7719c4bc117accdd59875152774153df0df376b6",
     "files": [
       {
         "path": "packages/core/src/loop.ts",
         "sha256": "1f12192449b16ffab257cbeedf7259a182bb41821061b6f56997c0b87783ee20"
       },
       {
-        "path": "packages/runtime/src/tools/registry.ts",
-        "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da"
+        "path": "packages/runtime/src/models/lesson-02.ts",
+        "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
       },
       {
         "path": "packages/runtime/src/tools/files.ts",
         "sha256": "de79091b243caecf1944925dd5cdeb8392818a704fe9a7609f7e4de64b86f940"
       },
       {
-        "path": "packages/runtime/src/trace/recorder.ts",
-        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "4e9ce9afc187a1d4d2b57408782e9b7a577647856bee56f2d1d5953631cc18da"
       },
       {
-        "path": "packages/runtime/src/models/lesson-02.ts",
-        "sha256": "ae657feac919dc230351769bc3da95ecd32dec268a7835a47e065a5d5af3af66"
+        "path": "packages/runtime/src/trace/recorder.ts",
+        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
       }
     ]
   },
@@ -189,6 +191,11 @@
       "startLine": 67,
       "endLine": 67
     },
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 35,
+      "endLine": 35
+    },
     "registry-execute": {
       "path": "packages/runtime/src/tools/registry.ts",
       "startLine": 58,
@@ -197,11 +204,11 @@
   },
   "events": [
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-1",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 5,
+      "atMs": 31,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -210,11 +217,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-2",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 11,
+      "atMs": 45,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -224,11 +231,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-3",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 15,
+      "atMs": 52,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -264,11 +271,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-4",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 16,
+      "atMs": 53,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -282,11 +289,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-5",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 19,
+      "atMs": 56,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -297,11 +304,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-6",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-6",
       "seq": 6,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 20,
+      "atMs": 58,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -315,11 +322,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-7",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 24,
+      "atMs": 61,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -330,11 +337,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-8",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-8",
       "seq": 8,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 25,
+      "atMs": 63,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -344,11 +351,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-9",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-9",
       "seq": 9,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 25,
+      "atMs": 64,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -368,11 +375,11 @@
       }
     },
     {
-      "id": "54893094-d31b-406e-8337-2ceb613a2793-10",
+      "id": "6e7a3bee-8fce-44dd-a1d2-b12b5e07a551-10",
       "seq": 10,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 64,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

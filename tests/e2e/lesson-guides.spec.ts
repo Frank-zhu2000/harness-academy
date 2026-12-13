@@ -1,3 +1,4 @@
+import { sitePath } from "../helpers/site-path.js";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { parseCurriculum, parseTrace } from "@harness/contracts";
@@ -15,7 +16,7 @@ for (const lesson of lessons.filter(item => item.order > 1)) {
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     page.on("response", response => { if (response.status() >= 400) errors.push(response.url()); });
-    await page.goto(`./learn/${lesson.slug}/`);
+    await page.goto(sitePath(`./learn/${lesson.slug}/`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(lesson.title);
     const article = page.locator("article");
     expect(await article.locator("h2[id]").evaluateAll(items => items.map(el => el.id))).toEqual(sectionIds);
@@ -60,7 +61,7 @@ for (const lesson of lessons.filter(item => item.order > 1)) {
 
   test(`${lesson.title}在 390px 下可操作目录、完整源码和两种实验手册`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`./learn/${lesson.slug}/`);
+    await page.goto(sitePath(`./learn/${lesson.slug}/`));
     await page.getByText("展开本课目录", { exact: true }).click();
     await page.getByRole("link", { name: /固定版本源码/ }).click();
     await expect(page).toHaveURL(url => url.hash === "#source");
@@ -80,7 +81,7 @@ for (const lesson of lessons.filter(item => item.order > 1)) {
 }
 
 test("第二课从配对题进入下一次请求，核对目录调用和工具结果", async ({ page }) => {
-  await page.goto("./learn/tools-events/");
+  await page.goto(sitePath("./learn/tools-events/"));
   const pair = page.getByTestId("exercise-pair");
   await pair.getByRole("button", { name: /list-root/u }).click();
   await expect(pair.getByRole("status")).toContainText("答对了");

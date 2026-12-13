@@ -5,16 +5,22 @@
   "title": "新会话加载已确认记忆",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-29T13:30:39.521Z",
-    "modelLabel": "Harness Academy scripted lesson 06",
+    "recordedAt": "2026-12-12T18:04:54.451Z",
+    "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-06",
+    "commit": "ef88e053e7a4b03c4a928aed82158afbc1abd345",
     "files": [
       {
         "path": "packages/contracts/src/model.ts",
         "sha256": "00f2fb516ce33270cccfd121d1ff835b07d5d84ad288a9038c95ae4d106d3564"
+      },
+      {
+        "path": "packages/core/src/context.ts",
+        "sha256": "a9e147c174dc283386d160248d5e369d2eaa70f301f8c5445cb18e89e88f446d"
       },
       {
         "path": "packages/core/src/loop.ts",
@@ -25,16 +31,8 @@
         "sha256": "4605ecbf04bcdddbb398c91546019f79037ff38ca280c0133589e009693dd2a6"
       },
       {
-        "path": "packages/core/src/context.ts",
-        "sha256": "a9e147c174dc283386d160248d5e369d2eaa70f301f8c5445cb18e89e88f446d"
-      },
-      {
-        "path": "packages/runtime/src/runtime.ts",
-        "sha256": "b2e97fce611a4119155402e34c4e9208ecc0618ffe8e38adb259987f57dd222e"
-      },
-      {
-        "path": "packages/runtime/src/runtime-06.ts",
-        "sha256": "63073569aa5d0fec16ce3ddf08e69ae95c58223947d1bba0b74be666f41c0d50"
+        "path": "packages/runtime/src/extensions/context.ts",
+        "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
       },
       {
         "path": "packages/runtime/src/extensions/delegate.ts",
@@ -49,40 +47,44 @@
         "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
       },
       {
-        "path": "packages/runtime/src/extensions/context.ts",
-        "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
-      },
-      {
-        "path": "packages/runtime/src/tools/links.ts",
-        "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
-      },
-      {
-        "path": "packages/runtime/src/tools/files.ts",
-        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
-      },
-      {
-        "path": "packages/runtime/src/tools/registry.ts",
-        "sha256": "c6fc45a8df47efb304bd3f7634f383748da8adaecf728aad8f71aaeab4982848"
-      },
-      {
-        "path": "packages/runtime/src/policy/executor.ts",
-        "sha256": "f4584a86882557bc28c3fbdedb9d948a16b953963ff2fcb7780d182742beb195"
+        "path": "packages/runtime/src/models/lesson-06.ts",
+        "sha256": "53e8f1b3e8c53466f9d5ade00e3d491fdd72cb807f64fa03e4cad0d505a65f03"
       },
       {
         "path": "packages/runtime/src/policy/approval.ts",
         "sha256": "31eca97b909cef74e6ee75ad69715fe2ae2d36272543156311cc2f09045be2c2"
       },
       {
+        "path": "packages/runtime/src/policy/executor.ts",
+        "sha256": "f4584a86882557bc28c3fbdedb9d948a16b953963ff2fcb7780d182742beb195"
+      },
+      {
         "path": "packages/runtime/src/policy/workspace.ts",
         "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
       },
       {
-        "path": "packages/runtime/src/trace/recorder.ts",
-        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+        "path": "packages/runtime/src/runtime-06.ts",
+        "sha256": "63073569aa5d0fec16ce3ddf08e69ae95c58223947d1bba0b74be666f41c0d50"
       },
       {
-        "path": "packages/runtime/src/models/lesson-06.ts",
-        "sha256": "53e8f1b3e8c53466f9d5ade00e3d491fdd72cb807f64fa03e4cad0d505a65f03"
+        "path": "packages/runtime/src/runtime.ts",
+        "sha256": "b2e97fce611a4119155402e34c4e9208ecc0618ffe8e38adb259987f57dd222e"
+      },
+      {
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+      },
+      {
+        "path": "packages/runtime/src/tools/links.ts",
+        "sha256": "01cccd2d27a50eef4889a37a0886458621b8b76a263cb03c9f5becd57dec46ec"
+      },
+      {
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "c6fc45a8df47efb304bd3f7634f383748da8adaecf728aad8f71aaeab4982848"
+      },
+      {
+        "path": "packages/runtime/src/trace/recorder.ts",
+        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
       }
     ]
   },
@@ -478,7 +480,7 @@
         {
           "id": "main-readme-tool-1-1",
           "role": "tool",
-          "content": "# 示例项目\r\n\r\n请先阅读[入门指南](docs/start.md)。\r\n",
+          "content": "# 示例项目\n\n请先阅读[入门指南](docs/start.md)。\n",
           "source": "tool",
           "toolCallId": "main-readme-read"
         },
@@ -590,7 +592,7 @@
         {
           "id": "main-guide-tool-1-1",
           "role": "tool",
-          "content": "# 入门指南\r\n\r\n返回[项目介绍](../OVERVIEW.md)。\r\n",
+          "content": "# 入门指南\n\n返回[项目介绍](../OVERVIEW.md)。\n",
           "source": "tool",
           "toolCallId": "main-guide-read"
         },
@@ -1148,6 +1150,21 @@
     }
   ],
   "anchors": {
+    "context-truncate": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 73,
+      "endLine": 73
+    },
+    "context-clear": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 77,
+      "endLine": 77
+    },
+    "context-summarize": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 104,
+      "endLine": 104
+    },
     "model-request": {
       "path": "packages/core/src/loop.ts",
       "startLine": 48,
@@ -1157,6 +1174,21 @@
       "path": "packages/core/src/loop.ts",
       "startLine": 83,
       "endLine": 83
+    },
+    "message-inject": {
+      "path": "packages/core/src/loop.ts",
+      "startLine": 109,
+      "endLine": 109
+    },
+    "context-summary-request": {
+      "path": "packages/runtime/src/extensions/context.ts",
+      "startLine": 34,
+      "endLine": 34
+    },
+    "context-prepare": {
+      "path": "packages/runtime/src/extensions/context.ts",
+      "startLine": 67,
+      "endLine": 67
     },
     "delegate-start": {
       "path": "packages/runtime/src/extensions/delegate.ts",
@@ -1168,10 +1200,10 @@
       "startLine": 41,
       "endLine": 41
     },
-    "approval-decision": {
-      "path": "packages/runtime/src/policy/approval.ts",
-      "startLine": 37,
-      "endLine": 37
+    "memory-save": {
+      "path": "packages/runtime/src/extensions/memory.ts",
+      "startLine": 57,
+      "endLine": 57
     },
     "memory-propose": {
       "path": "packages/runtime/src/extensions/memory.ts",
@@ -1183,34 +1215,54 @@
       "startLine": 56,
       "endLine": 56
     },
+    "approval-decision": {
+      "path": "packages/runtime/src/policy/approval.ts",
+      "startLine": 37,
+      "endLine": 37
+    },
+    "hook-result": {
+      "path": "packages/runtime/src/policy/executor.ts",
+      "startLine": 15,
+      "endLine": 15
+    },
     "policy-approval": {
       "path": "packages/runtime/src/policy/executor.ts",
       "startLine": 46,
       "endLine": 46
+    },
+    "run-settle": {
+      "path": "packages/runtime/src/runtime-06.ts",
+      "startLine": 75,
+      "endLine": 75
+    },
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 49,
+      "endLine": 49
+    },
+    "write-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 82,
+      "endLine": 82
     },
     "check-links": {
       "path": "packages/runtime/src/tools/links.ts",
       "startLine": 24,
       "endLine": 24
     },
-    "memory-save": {
-      "path": "packages/runtime/src/extensions/memory.ts",
-      "startLine": 57,
-      "endLine": 57
-    },
-    "run-settle": {
-      "path": "packages/runtime/src/runtime-06.ts",
-      "startLine": 75,
-      "endLine": 75
+    "registry-execute": {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "startLine": 84,
+      "endLine": 84
     }
   },
   "events": [
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-1",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 4,
+      "atMs": 13,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1219,11 +1271,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-2",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 5,
+      "atMs": 22,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1233,11 +1285,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-3",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 26,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1275,11 +1327,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-4",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 27,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1302,11 +1354,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-5",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 31,
       "anchorId": "delegate-start",
       "type": "agent.started",
       "payload": {
@@ -1315,11 +1367,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-6",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-6",
       "seq": 6,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 7,
+      "atMs": 32,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1328,11 +1380,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-7",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 7,
+      "atMs": 32,
       "anchorId": "delegate-start",
       "type": "agent.started",
       "payload": {
@@ -1341,11 +1393,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-8",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-8",
       "seq": 8,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 7,
+      "atMs": 32,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1354,11 +1406,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-9",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-9",
       "seq": 9,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 8,
+      "atMs": 33,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1368,11 +1420,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-10",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-10",
       "seq": 10,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 8,
+      "atMs": 34,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1382,11 +1434,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-11",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-11",
       "seq": 11,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 9,
+      "atMs": 35,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1424,11 +1476,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-12",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-12",
       "seq": 12,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 9,
+      "atMs": 35,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1442,11 +1494,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-13",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-13",
       "seq": 13,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 9,
+      "atMs": 35,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1484,11 +1536,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-14",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-14",
       "seq": 14,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 10,
+      "atMs": 36,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1502,26 +1554,26 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-15",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-15",
       "seq": 15,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 12,
+      "atMs": 38,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
         "callId": "main-readme-read",
-        "content": "# 示例项目\r\n\r\n请先阅读[入门指南](docs/start.md)。\r\n",
+        "content": "# 示例项目\n\n请先阅读[入门指南](docs/start.md)。\n",
         "isError": false,
         "denied": false
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-16",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-16",
       "seq": 16,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 12,
+      "atMs": 39,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1537,26 +1589,26 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-17",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-17",
       "seq": 17,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 12,
+      "atMs": 41,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
         "callId": "main-guide-read",
-        "content": "# 入门指南\r\n\r\n返回[项目介绍](../OVERVIEW.md)。\r\n",
+        "content": "# 入门指南\n\n返回[项目介绍](../OVERVIEW.md)。\n",
         "isError": false,
         "denied": false
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-18",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-18",
       "seq": 18,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 12,
+      "atMs": 41,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1572,11 +1624,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-19",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-19",
       "seq": 19,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 15,
+      "atMs": 44,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1587,11 +1639,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-20",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-20",
       "seq": 20,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 16,
+      "atMs": 45,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1601,11 +1653,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-21",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-21",
       "seq": 21,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 17,
+      "atMs": 46,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1625,11 +1677,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-22",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-22",
       "seq": 22,
       "agentId": "main-readme",
       "parentAgentId": "main",
-      "atMs": 17,
+      "atMs": 46,
       "anchorId": null,
       "type": "run.finished",
       "payload": {
@@ -1639,11 +1691,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-23",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-23",
       "seq": 23,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 18,
+      "atMs": 48,
       "anchorId": "delegate-collect",
       "type": "agent.finished",
       "payload": {
@@ -1653,11 +1705,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-24",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-24",
       "seq": 24,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 19,
+      "atMs": 52,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1668,11 +1720,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-25",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-25",
       "seq": 25,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 19,
+      "atMs": 54,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1682,11 +1734,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-26",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-26",
       "seq": 26,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 20,
+      "atMs": 54,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1706,11 +1758,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-27",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-27",
       "seq": 27,
       "agentId": "main-guide",
       "parentAgentId": "main",
-      "atMs": 20,
+      "atMs": 54,
       "anchorId": null,
       "type": "run.finished",
       "payload": {
@@ -1720,11 +1772,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-28",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-28",
       "seq": 28,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 21,
+      "atMs": 55,
       "anchorId": "delegate-collect",
       "type": "agent.finished",
       "payload": {
@@ -1734,11 +1786,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-29",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-29",
       "seq": 29,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 21,
+      "atMs": 55,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1749,11 +1801,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-30",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-30",
       "seq": 30,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 22,
+      "atMs": 57,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1763,11 +1815,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-31",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-31",
       "seq": 31,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 23,
+      "atMs": 58,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1796,11 +1848,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-32",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-32",
       "seq": 32,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 23,
+      "atMs": 58,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1814,11 +1866,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-33",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-33",
       "seq": 33,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 24,
+      "atMs": 60,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1829,11 +1881,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-34",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-34",
       "seq": 34,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 62,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1843,11 +1895,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-35",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-35",
       "seq": 35,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 63,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1867,11 +1919,11 @@
       }
     },
     {
-      "id": "c6d33516-10ee-499a-886a-74d2394c0763-36",
+      "id": "7c8a3881-8b31-4c5e-8d43-23604b73c35e-36",
       "seq": 36,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 63,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

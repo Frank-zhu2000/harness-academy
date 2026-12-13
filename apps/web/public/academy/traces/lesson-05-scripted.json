@@ -5,13 +5,23 @@
   "title": "资料按需载入，钩子拒绝写入",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-29T09:59:23.993Z",
-    "modelLabel": "Harness Academy scripted lesson 05",
+    "recordedAt": "2026-12-12T18:01:33.872Z",
+    "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-05",
+    "commit": "5430a7f1cabc4e8b88b49f122c96cdd8ded58773",
     "files": [
+      {
+        "path": "content/skills/document-review.md",
+        "sha256": "2b63354a74ad017ddd417f6727545575292e18efb6714753eb29b97e76512f25"
+      },
+      {
+        "path": "packages/core/src/context.ts",
+        "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
+      },
       {
         "path": "packages/core/src/loop.ts",
         "sha256": "cf74d5f09aba2af6f2e903f3fb1ec42e0eece3b6fb6a62d046eedc2a0f70ec98"
@@ -21,28 +31,28 @@
         "sha256": "62d96ba4e17dad8cf52ddad099668811b7ed5faedd70b9352be35c0829607277"
       },
       {
-        "path": "packages/core/src/context.ts",
-        "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
-      },
-      {
-        "path": "packages/runtime/src/extensions/skills.ts",
-        "sha256": "14574b4fbcc81f38ab572719793499b0d78c092bd337d2cf6c0788aad3b87236"
+        "path": "packages/runtime/src/extensions/context.ts",
+        "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
       },
       {
         "path": "packages/runtime/src/extensions/hooks.ts",
         "sha256": "36e060224c03e0599870356d20487443ec791029b2c8588f1b844efdf1b1cea5"
       },
       {
-        "path": "packages/runtime/src/extensions/context.ts",
-        "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
+        "path": "packages/runtime/src/extensions/skills.ts",
+        "sha256": "14574b4fbcc81f38ab572719793499b0d78c092bd337d2cf6c0788aad3b87236"
       },
       {
-        "path": "packages/runtime/src/runtime.ts",
-        "sha256": "df73c83c23aa761989fbc7ed0e6076070a92b48a60eafda28b4708111950620f"
+        "path": "packages/runtime/src/models/lesson-05.ts",
+        "sha256": "5db7f5c2e2b41b69622b72e8deb192079ee3fd6c78dfa5ab1ff0e81583e4e26b"
       },
       {
         "path": "packages/runtime/src/policy/executor.ts",
         "sha256": "87317ba54b478e78edaa5aa2a501560da94e4108fff7123e77561215c58f3869"
+      },
+      {
+        "path": "packages/runtime/src/runtime.ts",
+        "sha256": "df73c83c23aa761989fbc7ed0e6076070a92b48a60eafda28b4708111950620f"
       },
       {
         "path": "packages/runtime/src/tools/files.ts",
@@ -55,14 +65,6 @@
       {
         "path": "packages/runtime/src/trace/recorder.ts",
         "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
-      },
-      {
-        "path": "packages/runtime/src/models/lesson-05.ts",
-        "sha256": "5db7f5c2e2b41b69622b72e8deb192079ee3fd6c78dfa5ab1ff0e81583e4e26b"
-      },
-      {
-        "path": "content/skills/document-review.md",
-        "sha256": "2b63354a74ad017ddd417f6727545575292e18efb6714753eb29b97e76512f25"
       }
     ]
   },
@@ -720,6 +722,21 @@
     }
   ],
   "anchors": {
+    "context-truncate": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 73,
+      "endLine": 73
+    },
+    "context-clear": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 77,
+      "endLine": 77
+    },
+    "context-summarize": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 104,
+      "endLine": 104
+    },
     "model-request": {
       "path": "packages/core/src/loop.ts",
       "startLine": 46,
@@ -735,6 +752,26 @@
       "startLine": 104,
       "endLine": 104
     },
+    "context-summary-request": {
+      "path": "packages/runtime/src/extensions/context.ts",
+      "startLine": 34,
+      "endLine": 34
+    },
+    "context-prepare": {
+      "path": "packages/runtime/src/extensions/context.ts",
+      "startLine": 67,
+      "endLine": 67
+    },
+    "before-hook": {
+      "path": "packages/runtime/src/extensions/hooks.ts",
+      "startLine": 45,
+      "endLine": 45
+    },
+    "after-hook": {
+      "path": "packages/runtime/src/extensions/hooks.ts",
+      "startLine": 62,
+      "endLine": 62
+    },
     "skill-load": {
       "path": "packages/runtime/src/extensions/skills.ts",
       "startLine": 77,
@@ -744,15 +781,35 @@
       "path": "packages/runtime/src/policy/executor.ts",
       "startLine": 15,
       "endLine": 15
+    },
+    "policy-approval": {
+      "path": "packages/runtime/src/policy/executor.ts",
+      "startLine": 45,
+      "endLine": 45
+    },
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 49,
+      "endLine": 49
+    },
+    "write-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 82,
+      "endLine": 82
+    },
+    "registry-execute": {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "startLine": 83,
+      "endLine": 83
     }
   },
   "events": [
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-1",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 7,
+      "atMs": 54,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -761,11 +818,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-2",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 15,
+      "atMs": 66,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -775,11 +832,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-3",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 19,
+      "atMs": 72,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -808,11 +865,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-4",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 20,
+      "atMs": 91,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -826,11 +883,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-5",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 22,
+      "atMs": 95,
       "anchorId": "hook-result",
       "type": "hook.resolved",
       "payload": {
@@ -841,11 +898,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-6",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-6",
       "seq": 6,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 108,
       "anchorId": "hook-result",
       "type": "hook.resolved",
       "payload": {
@@ -856,11 +913,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-7",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 109,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -871,11 +928,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-8",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-8",
       "seq": 8,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 27,
+      "atMs": 111,
       "anchorId": "skill-load",
       "type": "skill.loaded",
       "payload": {
@@ -884,11 +941,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-9",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-9",
       "seq": 9,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 30,
+      "atMs": 122,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -898,11 +955,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-10",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-10",
       "seq": 10,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 31,
+      "atMs": 123,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -931,11 +988,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-11",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-11",
       "seq": 11,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 31,
+      "atMs": 123,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -949,11 +1006,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-12",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-12",
       "seq": 12,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 32,
+      "atMs": 124,
       "anchorId": "hook-result",
       "type": "hook.resolved",
       "payload": {
@@ -964,11 +1021,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-13",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-13",
       "seq": 13,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 34,
+      "atMs": 137,
       "anchorId": "hook-result",
       "type": "hook.resolved",
       "payload": {
@@ -979,11 +1036,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-14",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-14",
       "seq": 14,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 34,
+      "atMs": 137,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -994,11 +1051,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-15",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-15",
       "seq": 15,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 36,
+      "atMs": 143,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1008,11 +1065,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-16",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-16",
       "seq": 16,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 37,
+      "atMs": 143,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1042,11 +1099,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-17",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-17",
       "seq": 17,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 37,
+      "atMs": 143,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1061,11 +1118,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-18",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-18",
       "seq": 18,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 37,
+      "atMs": 144,
       "anchorId": "hook-result",
       "type": "hook.resolved",
       "payload": {
@@ -1076,11 +1133,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-19",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-19",
       "seq": 19,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 37,
+      "atMs": 146,
       "anchorId": "hook-result",
       "type": "hook.resolved",
       "payload": {
@@ -1091,11 +1148,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-20",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-20",
       "seq": 20,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 37,
+      "atMs": 146,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1106,11 +1163,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-21",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-21",
       "seq": 21,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 39,
+      "atMs": 151,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1120,11 +1177,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-22",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-22",
       "seq": 22,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 40,
+      "atMs": 151,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1144,11 +1201,11 @@
       }
     },
     {
-      "id": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-23",
+      "id": "9f90f60f-58d9-4159-a7e9-df5e15256940-23",
       "seq": 23,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 40,
+      "atMs": 152,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

@@ -81,7 +81,7 @@
 
 比较第 2、8、9 步，找出技能摘要、资料快照和第一次包含正文的请求。随后把第 18 至 20 步连起来看。三条记录都属于 `protected-write`，只有工具结果能直接回答写入是否发生。
 
-展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，这份确定性演示由本课固定版本的 CLI 录制。
 
 <details className="step-group">
 <summary>第 1–8 步 · 从登记摘要到载入正文</summary>
@@ -147,10 +147,10 @@
 <details className="lab">
 <summary>Windows PowerShell</summary>
 
-示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
+从仓库根目录执行。第一行在仓库的同级目录选择一个新路径，请确认上级目录可写。临时目录设置只影响当前终端。
 
 ```powershell
-$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+$lab = Join-Path (Split-Path -Parent (Get-Location).Path) ("harness-lab-" + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $lab -Force | Out-Null
 $env:TEMP = $lab
 $env:TMP = $lab

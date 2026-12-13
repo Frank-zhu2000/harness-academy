@@ -11,6 +11,7 @@ const sourceFiles = [
   "packages/contracts/src/model.ts", "packages/core/src/loop.ts", "packages/core/src/ports.ts", "packages/core/src/context.ts",
   "packages/runtime/src/runtime.ts", "packages/runtime/src/runtime-06.ts", "packages/runtime/src/extensions/delegate.ts",
   "packages/runtime/src/extensions/memory.ts", "packages/runtime/src/extensions/planning.ts", "packages/runtime/src/extensions/context.ts",
+  "packages/runtime/src/extensions/skills.ts", "content/skills/document-review.md",
   "packages/runtime/src/tools/links.ts", "packages/runtime/src/tools/files.ts", "packages/runtime/src/tools/registry.ts",
   "packages/runtime/src/policy/executor.ts", "packages/runtime/src/policy/approval.ts", "packages/runtime/src/policy/workspace.ts",
   "packages/runtime/src/trace/recorder.ts", "packages/runtime/src/models/lesson-06.ts",
@@ -21,6 +22,7 @@ for (const [id, file] of [
   ["model-request", "packages/core/src/loop.ts"], ["tool-execute", "packages/core/src/loop.ts"],
   ["delegate-start", "packages/runtime/src/extensions/delegate.ts"], ["delegate-collect", "packages/runtime/src/extensions/delegate.ts"],
   ["approval-decision", "packages/runtime/src/policy/approval.ts"], ["memory-propose", "packages/runtime/src/extensions/memory.ts"],
+  ["skill-load", "packages/runtime/src/extensions/skills.ts"],
   ["plan-submit", "packages/runtime/src/extensions/planning.ts"], ["policy-approval", "packages/runtime/src/policy/executor.ts"],
   ["check-links", "packages/runtime/src/tools/links.ts"], ["memory-save", "packages/runtime/src/extensions/memory.ts"], ["run-settle", "packages/runtime/src/runtime-06.ts"],
 ]) {

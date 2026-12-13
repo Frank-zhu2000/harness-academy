@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="zh-CN"><body>
     <a href="#main" className="skip-link">跳到正文</a>
     <header className="site-header"><div className="header-inner">
-      <Link href="/" className="brand" aria-label="Harness Academy 首页"><span className="brand-mark" aria-hidden="true">h<span>_</span></span><span>Harness <b>Academy</b></span></Link>
+      <Link href="/" className="brand" aria-label="Harness Academy 首页"><span className="brand-mark" aria-hidden="true" /><span>Harness <b>Academy</b></span></Link>
       <nav aria-label="主导航"><Link href="/#curriculum">学习路径</Link><Link href="/learn/minimal-loop/">第一课</Link><Link href="/playground/lesson-01-scripted/">运行回放 <span aria-hidden="true">↗</span></Link></nav>
       <span className="preview-label">课程建设中</span>
     </div></header>

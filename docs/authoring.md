@@ -68,6 +68,52 @@ npm run course:verify -- --tag course-v1-06
 
 验证目录、缓存和失败样本均不自动删除。此过程只运行固定的 scripted 演示，不访问真实模型，不执行模型生成的程序。
 
+## 从私有录制准备候选轨迹
+
+在仓库和演示工作区之外新建私有目录，给 CLI 的 `run --record` 指定其中尚不存在的文件。录制完成后，可信宿主应立即记录文件原始字节的 SHA-256，并独立核实当次运行所用的源码、模型模式和目标。不要在导出时从待检查文件反推这些信息。
+
+从 `@harness/runtime` 调用 [`exportRecordingCandidate`](../packages/runtime/src/trace/capture.ts)。调用方提供的 [`RecordingMetadata`](../packages/contracts/src/recording.ts) 来自 `@harness/contracts`，包含候选的 `id`、`title`，预期的 `lessonId`、`caseId`（短演示传 `null`）、`mode`，以及 `rawSha256`、含文件哈希的 `source` 和 `anchors`。例如在宿主的异步函数中使用以下调用。
+
+```typescript
+const candidate = await exportRecordingCandidate(rawPath, {
+  workspace, sensitiveValues, metadata,
+});
+```
+
+转换器只读私有普通文件，在内存里返回通过脱敏与引用检查的候选。它会核对文件摘要、目标、录制模式和根事件的终止结果。外层环境、认证信息、供应商原始报文和自报来源不会进入输出。遇到无效事件、快照或不能安全保留的工具参数时，整次转换失败。不要在转换完成前创建输出文件。
+
+摘要只能核对文件是否变化。缺少可审计的历史运行证据时保留 `draft`，不得借用课程标签生成 `pinned`。只有完成独立核实及人工审阅后才能考虑登记。当前 CLI 的离线样例见[录制到候选的测试](../tests/cli/main.test.ts)，失败边界见[私有录制转换测试](../tests/runtime/capture.test.ts)。
+
+### 离线捕获 hello-workspace
+
+要从当前源码运行案例，可用 `@harness/runtime` 的 [`captureCase`](../packages/runtime/src/trace/capture.ts)。可信宿主准备仓库外已存在的私有父目录 `privateDir`、标为 `draft` 的当前源码清单 `codeRef`，以及从同一批源码生成的 `anchors`。清单内每个文件都要提供仓库相对路径和当前字节的 SHA-256。捕获前会逐项比对，清单覆盖范围由宿主负责。
+
+```typescript
+const run = await captureCase("hello-workspace", {
+  mode: "scripted", codeRef, privateDir, model: createLesson03Model(), approval, signal,
+});
+const candidate = await exportRecordingCandidate(run.rawPath, {
+  workspace: run.workspace, sensitiveValues,
+  metadata: { ...run.receipt, id, title, anchors },
+});
+```
+
+每次捕获都要新建脚本模型。审批端口先决定是否批准计划，再单独决定是否写入。每次运行使用独立子目录，演示目录只预置 `request.md`，状态目录和原始录制都留在演示目录之外。原始录制独占创建，已存在的文件不会被覆盖。允许分支检查 `hello.ts` 的读回文本，不执行该文件。拒绝分支要保留失败结果，不重试写入。两个分支分别指定不同的候选 ID。
+
+`run.receipt` 带有本次录制摘要、目标、模式和草稿来源。原始路径、运行结果和未审阅的候选仅供本地检查。此入口只用于当前源码的脚本模型实验，历史版本仍需从对应标签的 CLI 录制。
+
+### 离线捕获 repo-review
+
+沿用上面的私有目录和转换流程，将案例 ID 换为 `repo-review`，每次创建独立的 `createLesson06Model()`。源码清单与锚点应来自当前副本，包含委派、计划、审批、记忆、链接检查和技能加载相关文件。把 `packages/runtime/src/extensions/skills.ts` 中的 `skill-load` 锚点及 `content/skills/document-review.md` 的文件哈希纳入核对。当前脚本会实际调用 `load_skill`。历史标签的执行和事件数应按当时的 CLI 独立验证。
+
+捕获入口只复制 `README.md` 与 `docs/guide.md`。两个只读子任务各自检查一份文档，父任务收齐结果后载入 `document-review`。检查下一次父请求的快照，确认技能正文为独立的 `skill` 来源消息。两次子任务的完成顺序可变。
+
+- 计划、两次写入、记忆各自审批。全部批准后，文档应分别指向 `docs/guide.md` 和 `../README.md`。用 `checkMarkdownLinks` 重查 `run.workspace`，两条链接都应存在。记忆单独保存在 `run.stateDir`，本轮快照不应包含新保存的记忆。
+- 拒绝第一次写入时，两份原文都应保持不变。拒绝第二次时，只保留首份已批准的修订。两种情况均应停止，不重试写入，也不保存记忆。
+- 如果只拒绝记忆，两个已经核对的文档修订仍然保留，状态目录没有新增记忆。
+
+[仓库审阅捕获测试](../tests/runtime/repo-review-capture.test.ts)覆盖以上四种决定。每次都使用新目录，候选须分别审阅。
+
 ## 浏览器检查源码与回放
 
 课程页的“查看本课 Diff”进入 `/diff/lesson-NN/`，对比前一课与本课固定版本。回放页底部的源码检查器显示标签、完整提交 SHA、文件选择和当前事件的锚点行范围；手机使用“源码定位”标签查看。源码和 Diff 都作为文本渲染，不执行内容中的 HTML 或脚本。
@@ -98,7 +144,7 @@ npm run content:check -- --mode release
 
 release 将课程数量、章节结构、固定录制来源、两个案例及独立双模式轨迹等提升为错误，不能仅靠轨迹总数达到十份就通过。非法命令参数退出 2，内容错误退出 1，通过退出 0。
 
-T11 仍需覆盖后五课、完整案例正文、术语和逐页检查。发布前还需单独验证真实 Git 来源、历史执行、静态构建和浏览器行为。
+六课、案例导读、术语和逐页检查已具备。真实案例与公开轨迹的登记仍须通过 release 检查。按[发布核对表](release-checklist.md)分别验证 Git 来源、历史执行、静态产物及浏览器行为。
 
 ## 任务边界
 

@@ -141,7 +141,10 @@
       },
       "traceIds": [
         "lesson-03-scripted",
-        "lesson-03-denied"
+        "lesson-03-denied",
+        "hello-workspace-scripted",
+        "hello-workspace-denied",
+        "hello-workspace-live"
       ],
       "diffPath": "academy/diffs/lesson-03.diff"
     },
@@ -381,10 +384,28 @@
         "lesson-06-scripted",
         "lesson-06-next-session",
         "repo-review-scripted",
-        "repo-review-denied"
+        "repo-review-denied",
+        "repo-review-live"
       ],
       "diffPath": "academy/diffs/lesson-06.diff"
     }
   ],
-  "cases": []
+  "cases": [
+    {
+      "id": "hello-workspace",
+      "title": "写出第一个问候文件",
+      "description": "从读需求开始，分别确认计划和写入，再用实际读回的文件核对结果。",
+      "lessonId": "lesson-03",
+      "liveTraceId": "hello-workspace-live",
+      "scriptedTraceId": "hello-workspace-scripted"
+    },
+    {
+      "id": "repo-review",
+      "title": "修复仓库里的文档链接",
+      "description": "让两个只读子任务收集坏链证据，再由主任务在获准后修正和复查。",
+      "lessonId": "lesson-06",
+      "liveTraceId": "repo-review-live",
+      "scriptedTraceId": "repo-review-scripted"
+    }
+  ]
 }

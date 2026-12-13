@@ -2,42 +2,42 @@
   "traceId": "lesson-01-scripted",
   "steps": [
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-1",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-1",
       "title": "运行开始",
       "note": "本次任务只要求读取 request.md。文件中提到要创建 hello.ts，但本轮只有读取权限。"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-2",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-2",
       "title": "首次请求",
       "note": "两条消息分别说明运行规则和用户任务。read_file 的定义告诉模型能请求什么，文件正文还没出现。"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-3",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-3",
       "title": "提出调用",
       "note": "模型返回 read_file 和路径 request.md，调用编号是 read-request。此时还没有打开文件。"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-4",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-4",
       "title": "执行工具",
       "note": "循环把调用交给工具执行器。宿主检查路径和读取条件，再从演示目录读取文件。"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-5",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-5",
       "title": "工具结果",
       "note": "宿主拿到了文件正文。最近的快照仍来自第一次请求，只有两条消息。再前进一步会多出哪两条？"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-6",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-6",
       "title": "再次请求",
       "note": "消息从两条增至四条。新增的模型调用和工具结果通过 read-request 配对。现在模型才看得到文件内容。"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-7",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-7",
       "title": "模型给出回答",
       "note": "这次固定脚本返回最终回答，未请求其他工具。它确认读过需求，没有声称已经创建文件。"
     },
     {
-      "eventId": "493c7366-6438-4687-8bfb-79508aedd9fc-8",
+      "eventId": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-8",
       "title": "运行结束",
       "note": "completed 表示本次读取任务已结束。此时没有 hello.ts，写入与读回要到第三课再做。"
     }

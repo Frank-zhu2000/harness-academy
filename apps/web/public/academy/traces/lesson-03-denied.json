@@ -5,24 +5,26 @@
   "title": "计划通过，写入被拒绝",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-28T15:25:52.623Z",
-    "modelLabel": "Harness Academy scripted lesson 03",
+    "recordedAt": "2026-12-12T17:52:44.183Z",
+    "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-03",
+    "commit": "7f36727bed4d90c27a51ce497751b831160d9ee0",
     "files": [
       {
         "path": "packages/core/src/loop.ts",
         "sha256": "41078a58543eed9e7187c2c50b877ff18ce8401f71c9a755e8c4b815d9444a5c"
       },
       {
-        "path": "packages/runtime/src/tools/registry.ts",
-        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+        "path": "packages/runtime/src/extensions/planning.ts",
+        "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
       },
       {
-        "path": "packages/runtime/src/tools/files.ts",
-        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+        "path": "packages/runtime/src/models/lesson-03.ts",
+        "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
       },
       {
         "path": "packages/runtime/src/policy/approval.ts",
@@ -37,12 +39,12 @@
         "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
       },
       {
-        "path": "packages/runtime/src/extensions/planning.ts",
-        "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
       },
       {
-        "path": "packages/runtime/src/models/lesson-03.ts",
-        "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
       }
     ]
   },
@@ -699,7 +701,7 @@
         {
           "id": "main-tool-4-1",
           "role": "tool",
-          "content": "APPROVAL_DENIED：已明确选择的 scripted 演示审批",
+          "content": "APPROVAL_DENIED：显式 scripted 演示审批，只用于本地确定性案例",
           "source": "tool",
           "toolCallId": "write-hello"
         }
@@ -803,6 +805,11 @@
       "startLine": 67,
       "endLine": 67
     },
+    "plan-submit": {
+      "path": "packages/runtime/src/extensions/planning.ts",
+      "startLine": 56,
+      "endLine": 56
+    },
     "approval-decision": {
       "path": "packages/runtime/src/policy/approval.ts",
       "startLine": 37,
@@ -813,24 +820,29 @@
       "startLine": 39,
       "endLine": 39
     },
-    "plan-submit": {
-      "path": "packages/runtime/src/extensions/planning.ts",
-      "startLine": 56,
-      "endLine": 56
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 49,
+      "endLine": 49
     },
     "write-file": {
       "path": "packages/runtime/src/tools/files.ts",
       "startLine": 82,
       "endLine": 82
+    },
+    "registry-execute": {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "startLine": 83,
+      "endLine": 83
     }
   },
   "events": [
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-1",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 2,
+      "atMs": 8,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -839,11 +851,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-2",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 2,
+      "atMs": 17,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -853,11 +865,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-3",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 2,
+      "atMs": 23,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -886,11 +898,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-4",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 3,
+      "atMs": 25,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -904,11 +916,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-5",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 5,
+      "atMs": 30,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -919,11 +931,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-6",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-6",
       "seq": 6,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 32,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -933,11 +945,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-7",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 33,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -970,11 +982,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-8",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-8",
       "seq": 8,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 33,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -992,11 +1004,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-9",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-9",
       "seq": 9,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 34,
       "anchorId": "plan-submit",
       "type": "plan.updated",
       "payload": {
@@ -1010,11 +1022,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-10",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-10",
       "seq": 10,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 35,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1025,11 +1037,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-11",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-11",
       "seq": 11,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 7,
+      "atMs": 36,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1039,11 +1051,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-12",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-12",
       "seq": 12,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 7,
+      "atMs": 37,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1070,11 +1082,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-13",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-13",
       "seq": 13,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 7,
+      "atMs": 37,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1086,44 +1098,44 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-14",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-14",
       "seq": 14,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 8,
+      "atMs": 37,
       "anchorId": "approval-decision",
       "type": "approval.requested",
       "payload": {
         "approval": {
-          "id": "approval-8cb51518-a1bc-40c9-bc4f-dbfe3b6c7e8d",
+          "id": "approval-99fe63e7-07a3-4a54-aab3-8eb1c1894c12",
           "callId": "submit-plan",
-          "digest": "84ec3b21aff85d97f1fe7cdd5866022a4d1cd34b411ae2073009136cd7264316",
+          "digest": "f593b43fbe3e36ce40b33965c29fda65bee2a5dbbeb7a930844af7c1620bf435",
           "kind": "plan",
           "summary": "完整计划：\n1. 依据 request.md 创建导出 greet(name: string): string 的 hello.ts。\n2. 为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。\n3. 读回核对文本符合预期；不执行生成程序，不声称测试运行通过。\n批准后每次写文件仍会单独确认。"
         }
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-15",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-15",
       "seq": 15,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 8,
+      "atMs": 40,
       "anchorId": "approval-decision",
       "type": "approval.resolved",
       "payload": {
-        "approvalId": "approval-8cb51518-a1bc-40c9-bc4f-dbfe3b6c7e8d",
-        "digest": "84ec3b21aff85d97f1fe7cdd5866022a4d1cd34b411ae2073009136cd7264316",
+        "approvalId": "approval-99fe63e7-07a3-4a54-aab3-8eb1c1894c12",
+        "digest": "f593b43fbe3e36ce40b33965c29fda65bee2a5dbbeb7a930844af7c1620bf435",
         "decision": "allow",
-        "reason": "已明确选择的 scripted 演示审批"
+        "reason": "显式 scripted 演示审批，只用于本地确定性案例"
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-16",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-16",
       "seq": 16,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 8,
+      "atMs": 41,
       "anchorId": "plan-submit",
       "type": "plan.updated",
       "payload": {
@@ -1137,11 +1149,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-17",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-17",
       "seq": 17,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 8,
+      "atMs": 41,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1152,11 +1164,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-18",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-18",
       "seq": 18,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 9,
+      "atMs": 42,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1166,11 +1178,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-19",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-19",
       "seq": 19,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 9,
+      "atMs": 43,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1200,11 +1212,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-20",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-20",
       "seq": 20,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 9,
+      "atMs": 43,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1219,59 +1231,59 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-21",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-21",
       "seq": 21,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 11,
+      "atMs": 46,
       "anchorId": "approval-decision",
       "type": "approval.requested",
       "payload": {
         "approval": {
-          "id": "approval-8a6b57ec-2496-4b62-9fd9-694f2d5e5d95",
+          "id": "approval-b8539709-ca2e-4340-b7c4-91b7154d2b81",
           "callId": "write-hello",
-          "digest": "f69bfc06d2179f6bd3bdb98ac60454cd5b3424858792500a96259e3650de049d",
+          "digest": "75924ac1919b307dde190b5c785a8a1f7943584b5af3dcf725b9f020b3ed0041",
           "kind": "tool",
           "summary": "工具：write_file\n路径：hello.ts\n规范化参数：\n{\n  \"path\": \"hello.ts\",\n  \"content\": \"export function greet(name: string): string {\\n  const displayName = name.trim() || \\\"朋友\\\";\\n  return `你好，${displayName}！`;\\n}\\n\"\n}\n完整写入内容：\nexport function greet(name: string): string {\n  const displayName = name.trim() || \"朋友\";\n  return `你好，${displayName}！`;\n}\n"
         }
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-22",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-22",
       "seq": 22,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 11,
+      "atMs": 46,
       "anchorId": "approval-decision",
       "type": "approval.resolved",
       "payload": {
-        "approvalId": "approval-8a6b57ec-2496-4b62-9fd9-694f2d5e5d95",
-        "digest": "f69bfc06d2179f6bd3bdb98ac60454cd5b3424858792500a96259e3650de049d",
+        "approvalId": "approval-b8539709-ca2e-4340-b7c4-91b7154d2b81",
+        "digest": "75924ac1919b307dde190b5c785a8a1f7943584b5af3dcf725b9f020b3ed0041",
         "decision": "deny",
-        "reason": "已明确选择的 scripted 演示审批"
+        "reason": "显式 scripted 演示审批，只用于本地确定性案例"
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-23",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-23",
       "seq": 23,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 11,
+      "atMs": 46,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
         "callId": "write-hello",
-        "content": "APPROVAL_DENIED：已明确选择的 scripted 演示审批",
+        "content": "APPROVAL_DENIED：显式 scripted 演示审批，只用于本地确定性案例",
         "isError": true,
         "denied": true
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-24",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-24",
       "seq": 24,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 13,
+      "atMs": 48,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1281,11 +1293,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-25",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-25",
       "seq": 25,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 13,
+      "atMs": 48,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1305,11 +1317,11 @@
       }
     },
     {
-      "id": "d159162f-9d25-41c1-b7bb-3a06163a43c5-26",
+      "id": "469586b0-fad2-46b4-80bb-99ff4e9b15cd-26",
       "seq": 26,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 13,
+      "atMs": 48,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

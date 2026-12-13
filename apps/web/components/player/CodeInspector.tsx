@@ -30,7 +30,7 @@ function SourceExcerpt({ bundle, anchorId }: { bundle: CourseBundle; anchorId: s
   const end = !fullFile && highlighted ? Math.min(lines.length, highlighted.endLine + 8) : lines.length;
   return <><label className="source-picker">源码文件<select aria-label="源码文件" value={path} onChange={event => { setPath(event.currentTarget.value); setFullFile(false); }}>{bundle.files.map(entry => <option key={entry.path} value={entry.path}>{entry.path}</option>)}</select></label>
     <p className="source-location">{highlighted ? `锚点 ${anchorId} · 第 ${highlighted.startLine}–${highlighted.endLine} 行` : "当前步骤没有此文件的锚点，显示文件全文。"} <button type="button" onClick={() => setFullFile(value => !value)} disabled={!highlighted}>{fullFile ? "只看锚点附近" : "查看文件全文"}</button></p>
-    <pre className="source-code" data-testid="source-code"><code>{lines.slice(start - 1, end).map((line, index) => {
+    <pre className="source-code" data-testid="source-code" role="region" aria-label="固定版本源码正文" tabIndex={0}><code>{lines.slice(start - 1, end).map((line, index) => {
       const number = start + index;
       return <span className="source-line" key={number} data-line-number={number} data-highlighted={Boolean(highlighted && number >= highlighted.startLine && number <= highlighted.endLine)}><span className="line-number" aria-hidden="true">{number}</span>{line}{"\n"}</span>;
     })}</code></pre>

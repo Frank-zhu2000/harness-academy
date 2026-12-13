@@ -59,16 +59,19 @@ export function createLesson06Model(): ModelPort {
       const accepted = tools.at(-1)?.content.startsWith("MEMORY_ACCEPTED：");
       return Promise.resolve(reply(`两个只读子任务已完成调查，未修改工作区。记忆${accepted ? "已单独确认保存，仅下次运行加载" : "未保存"}；当前请求快照没有被回写。`));
     }
-    if (step === 1) return Promise.resolve(reply("汇总调查结果，先确认完整修复计划。", [call("plan", "update_plan", { items: ["将 README.md 的指南链接改为 docs/guide.md。", "将 docs/guide.md 的返回链接改为 ../README.md。", "读回两份文档并运行本地链接检查，另行确认记忆建议。"] })]));
-    if (step === 2) return Promise.resolve(reply("提交计划；批准计划不代表批准具体写入。", [call("submit", "submit_plan", {})]));
-    if (step === 3) return Promise.resolve(reply("请求批准 README.md 的具体修改。", [call("write-readme", "write_file", { path: "README.md", content: REPO_REVIEW_FIXED["README.md"] ?? "" })]));
-    if (step === 4) return Promise.resolve(reply("请求批准指南的具体修改。", [call("write-guide", "write_file", { path: "docs/guide.md", content: REPO_REVIEW_FIXED["docs/guide.md"] ?? "" })]));
-    if (step === 5) return Promise.resolve(reply("读回实际文件，再检查全部相对文档链接。", [call("verify-readme", "read_file", { path: "README.md" }), call("verify-guide", "read_file", { path: "docs/guide.md" }), call("verify-links", "check_links", { files: ["README.md", "docs/guide.md"] })]));
+    if (step === 1) return Promise.resolve(reply("两份调查已收齐，先载入文档检查资料，再整理修复计划。",
+      [call("review", "load_skill", { name: "document-review" })]));
+    if (step === 2 && !request.messages.some(message => message.source === "skill" && message.content.trim())) return Promise.resolve(fail());
+    if (step === 2) return Promise.resolve(reply("汇总调查结果，先确认完整修复计划。", [call("plan", "update_plan", { items: ["将 README.md 的指南链接改为 docs/guide.md。", "将 docs/guide.md 的返回链接改为 ../README.md。", "读回两份文档并运行本地链接检查，另行确认记忆建议。"] })]));
+    if (step === 3) return Promise.resolve(reply("提交计划；批准计划不代表批准具体写入。", [call("submit", "submit_plan", {})]));
+    if (step === 4) return Promise.resolve(reply("请求批准 README.md 的具体修改。", [call("write-readme", "write_file", { path: "README.md", content: REPO_REVIEW_FIXED["README.md"] ?? "" })]));
+    if (step === 5) return Promise.resolve(reply("请求批准指南的具体修改。", [call("write-guide", "write_file", { path: "docs/guide.md", content: REPO_REVIEW_FIXED["docs/guide.md"] ?? "" })]));
+    if (step === 6) return Promise.resolve(reply("读回实际文件，再检查全部相对文档链接。", [call("verify-readme", "read_file", { path: "README.md" }), call("verify-guide", "read_file", { path: "docs/guide.md" }), call("verify-links", "check_links", { files: ["README.md", "docs/guide.md"] })]));
     const links = array(tools.find(message => message.toolCallId === "main-verify-links")?.content);
     const verified = links?.length === 2 && links.every(item => { const link = JsonObjectSchema.safeParse(item); return link.success && link.data.exists === true; });
     if (!verified || tools.find(message => message.toolCallId === "main-verify-readme")?.content.replaceAll("\r\n", "\n") !== REPO_REVIEW_FIXED["README.md"]
       || tools.find(message => message.toolCallId === "main-verify-guide")?.content.replaceAll("\r\n", "\n") !== REPO_REVIEW_FIXED["docs/guide.md"]) return Promise.resolve(fail());
-    if (step === 6) return Promise.resolve(reply("两份文件已读回，本地链接检查通过；单独提议跨会话约定。", [call("remember", "remember", { text: REPO_REVIEW_MEMORY })]));
+    if (step === 7) return Promise.resolve(reply("两份文件已读回，本地链接检查通过；单独提议跨会话约定。", [call("remember", "remember", { text: REPO_REVIEW_MEMORY })]));
     return Promise.resolve(reply(`两份文档已按逐次批准修正，并经实际读回与本地链接检查。记忆${tools.at(-1)?.content.startsWith("MEMORY_ACCEPTED：") ? "已确认保存，下次运行加载" : "未保存"}。没有访问外部网络或执行文档。`));
   } };
 }

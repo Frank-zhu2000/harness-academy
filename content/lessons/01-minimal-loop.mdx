@@ -67,7 +67,7 @@
 
 <Exercise id="snapshot" />
 
-选一步进入播放器，查看「事件与结果」和「请求上下文」。手机上可以切换这两个标签。下面的八条讲解来自作者，回放保留原始草稿来源，固定源码供对照阅读。
+选一步进入播放器，查看「事件与结果」和「请求上下文」。手机上可以切换这两个标签。下面的八条讲解来自作者，这份确定性演示由第一课固定版本的 CLI 录制。
 
 <ol className="guided-steps" aria-label="八步运行记录">
   <TraceLink traceId="lesson-01-scripted" step="1" />
@@ -95,10 +95,10 @@
 <details className="lab">
 <summary>Windows PowerShell</summary>
 
-下面在 F 盘创建独立副本。没有 F 盘时，把第一行的路径换成你有写入权限的实验目录。临时目录设置只在当前终端生效。
+从仓库根目录执行。第一行在仓库的同级目录选择一个新路径，请确认上级目录可写。临时目录设置只影响当前终端。
 
 ```powershell
-$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+$lab = Join-Path (Split-Path -Parent (Get-Location).Path) ("harness-lab-" + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $lab -Force
 $env:TEMP = $lab
 $env:TMP = $lab

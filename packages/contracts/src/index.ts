@@ -9,3 +9,5 @@ export { CourseBundleSchema, parseCourseBundle } from "./course.js";
 export type { CourseBundle } from "./course.js";
 export { parseLessonNotes } from "./lesson-notes.js";
 export type { LessonNotes } from "./lesson-notes.js";
+export { RawRecordingSchema, RecordingMetadataSchema } from "./recording.js";
+export type { RecordingMetadata } from "./recording.js";

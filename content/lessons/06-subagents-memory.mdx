@@ -83,7 +83,7 @@ README 指向一个不存在的指南，指南又指向一个不存在的介绍�
 
 依次检查第 9、10 步的请求快照。两个子任务都有两条消息和三个工具，调查目标却不同。然后跳到第 29、30 步，看看主任务收到了什么。最后比较第 36 步保存事件和第 38 步请求，别把 `MEMORY_ACCEPTED` 工具结果认成新载入的记忆。
 
-展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，这份确定性演示由本课固定版本的 CLI 录制。
 
 <details className="step-group">
 <summary>第 1–4 步 · 主任务拆分两份独立调查</summary>
@@ -128,9 +128,9 @@ README 指向一个不存在的指南，指南又指向一个不存在的介绍�
 </details>
 
 <details className="step-group">
-<summary>第 19–23 步 · README 调查返回第一份证据</summary>
+<summary>第 19–23 步 · 指南调查先返回证据</summary>
 
-<ol className="guided-steps" start="19" aria-label="README 调查返回第一份证据">
+<ol className="guided-steps" start="19" aria-label="指南调查先返回证据">
   <TraceLink traceId="lesson-06-scripted" step="19" />
   <TraceLink traceId="lesson-06-scripted" step="20" />
   <TraceLink traceId="lesson-06-scripted" step="21" />
@@ -141,9 +141,9 @@ README 指向一个不存在的指南，指南又指向一个不存在的介绍�
 </details>
 
 <details className="step-group">
-<summary>第 24–30 步 · 指南调查完成，父级收集结果</summary>
+<summary>第 24–30 步 · README 调查完成，父级收集结果</summary>
 
-<ol className="guided-steps" start="24" aria-label="指南调查完成，父级收集结果">
+<ol className="guided-steps" start="24" aria-label="README 调查完成，父级收集结果">
   <TraceLink traceId="lesson-06-scripted" step="24" />
   <TraceLink traceId="lesson-06-scripted" step="25" />
   <TraceLink traceId="lesson-06-scripted" step="26" />
@@ -184,8 +184,9 @@ README 指向一个不存在的指南，指南又指向一个不存在的介绍�
 ### 对照另外三份记录
 
 - [检查新会话的已确认记忆](/playground/lesson-06-next-session/)。打开第 2 步的请求上下文，寻找「已确认记忆」。这份记录使用上一次运行的状态目录。
-- [检查 repo-review 完整回放](/playground/repo-review-scripted/)。找到计划、两次具体写入和记忆原文共四次确认，检查读回后的链接结果。
+- [检查 repo-review 脚本回放](/playground/repo-review-scripted/)。找到计划、两次具体写入和记忆原文共四次确认，检查读回后的链接结果。
 - [检查 repo-review 拒绝回放](/playground/repo-review-denied/)。定位被拒绝的写入，再核对最终回答有没有宣称完成。
+- [查看真实模型录制](/playground/repo-review-live/)。第 37、43 步读取了两个不存在的目标。沿着后续写入和链接检查，判断这两次读取失败是否影响了最终修订。
 
 <h2 id="practice">本地复现</h2>
 
@@ -196,10 +197,10 @@ README 指向一个不存在的指南，指南又指向一个不存在的介绍�
 <details className="lab">
 <summary>Windows PowerShell</summary>
 
-示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
+从仓库根目录执行。第一行在仓库的同级目录选择一个新路径，请确认上级目录可写。临时目录设置只影响当前终端。
 
 ```powershell
-$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+$lab = Join-Path (Split-Path -Parent (Get-Location).Path) ("harness-lab-" + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $lab -Force | Out-Null
 $env:TEMP = $lab
 $env:TMP = $lab

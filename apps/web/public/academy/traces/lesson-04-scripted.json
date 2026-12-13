@@ -5,44 +5,34 @@
   "title": "清理和摘要，不改写历史",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-29T09:21:39.361Z",
-    "modelLabel": "Harness Academy scripted lesson 04",
+    "recordedAt": "2026-12-12T17:57:28.507Z",
+    "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-04",
+    "commit": "6c3802d6cde47f71d0df39eb8eeac2d04f089a25",
     "files": [
       {
         "path": "packages/core/src/context.ts",
         "sha256": "6b30c4fb69437b8769942825a3b4d57622c99a9f9cdfb2834f38135ff22565b8"
       },
       {
-        "path": "packages/core/src/loop.ts",
-        "sha256": "002a7f088c16733fd69b2f02af5a29fde786140005790cea5db49f74793793c0"
-      },
-      {
         "path": "packages/core/src/errors.ts",
         "sha256": "a22ecf89d59af0a3fcf8d7c8777e0270283790be989baa3bb7b9de36c7fa6ce1"
+      },
+      {
+        "path": "packages/core/src/loop.ts",
+        "sha256": "002a7f088c16733fd69b2f02af5a29fde786140005790cea5db49f74793793c0"
       },
       {
         "path": "packages/runtime/src/extensions/context.ts",
         "sha256": "22c6c6f7d72d187c0a504810607264b56b0c2ccc6058a8d3ddaa665e39a95da6"
       },
       {
-        "path": "packages/runtime/src/runtime.ts",
-        "sha256": "dadde58002db3a2b4fa812c07a66b128d52b47e73bd3c194ffe6ce23024faa27"
-      },
-      {
         "path": "packages/runtime/src/models/lesson-04.ts",
         "sha256": "d528e3e49759138d3e628160d5a06b855f931c47e1c7a365bdf07dfc01b26614"
-      },
-      {
-        "path": "packages/runtime/src/tools/files.ts",
-        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
-      },
-      {
-        "path": "packages/runtime/src/tools/registry.ts",
-        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
       },
       {
         "path": "packages/runtime/src/policy/executor.ts",
@@ -51,6 +41,18 @@
       {
         "path": "packages/runtime/src/policy/workspace.ts",
         "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
+      },
+      {
+        "path": "packages/runtime/src/runtime.ts",
+        "sha256": "dadde58002db3a2b4fa812c07a66b128d52b47e73bd3c194ffe6ce23024faa27"
+      },
+      {
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+      },
+      {
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
       },
       {
         "path": "packages/runtime/src/trace/recorder.ts",
@@ -1267,6 +1269,21 @@
     }
   ],
   "anchors": {
+    "context-truncate": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 73,
+      "endLine": 73
+    },
+    "context-clear": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 77,
+      "endLine": 77
+    },
+    "context-summarize": {
+      "path": "packages/core/src/context.ts",
+      "startLine": 104,
+      "endLine": 104
+    },
     "model-request": {
       "path": "packages/core/src/loop.ts",
       "startLine": 42,
@@ -1286,15 +1303,35 @@
       "path": "packages/runtime/src/extensions/context.ts",
       "startLine": 67,
       "endLine": 67
+    },
+    "policy-approval": {
+      "path": "packages/runtime/src/policy/executor.ts",
+      "startLine": 39,
+      "endLine": 39
+    },
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 49,
+      "endLine": 49
+    },
+    "write-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 82,
+      "endLine": 82
+    },
+    "registry-execute": {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "startLine": 83,
+      "endLine": 83
     }
   },
   "events": [
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-1",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 8,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1303,11 +1340,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-2",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 14,
+      "atMs": 16,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1317,11 +1354,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-3",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 17,
+      "atMs": 19,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1350,11 +1387,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-4",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 18,
+      "atMs": 21,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1368,11 +1405,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-5",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 31,
+      "atMs": 25,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1383,11 +1420,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-6",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-6",
       "seq": 6,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 34,
+      "atMs": 29,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1397,11 +1434,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-7",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 35,
+      "atMs": 29,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1430,11 +1467,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-8",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-8",
       "seq": 8,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 35,
+      "atMs": 29,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1448,11 +1485,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-9",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-9",
       "seq": 9,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 47,
+      "atMs": 31,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1463,11 +1500,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-10",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-10",
       "seq": 10,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 50,
+      "atMs": 34,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1477,11 +1514,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-11",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-11",
       "seq": 11,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 51,
+      "atMs": 35,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1510,11 +1547,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-12",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-12",
       "seq": 12,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 51,
+      "atMs": 35,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1528,11 +1565,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-13",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-13",
       "seq": 13,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 65,
+      "atMs": 37,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1543,11 +1580,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-14",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-14",
       "seq": 14,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 68,
+      "atMs": 40,
       "anchorId": "context-prepare",
       "type": "context.changed",
       "payload": {
@@ -1557,11 +1594,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-15",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-15",
       "seq": 15,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 70,
+      "atMs": 42,
       "anchorId": "context-summary-request",
       "type": "model.requested",
       "payload": {
@@ -1571,11 +1608,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-16",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-16",
       "seq": 16,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 70,
+      "atMs": 42,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1595,11 +1632,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-17",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-17",
       "seq": 17,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 72,
+      "atMs": 44,
       "anchorId": "context-prepare",
       "type": "context.changed",
       "payload": {
@@ -1609,11 +1646,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-18",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-18",
       "seq": 18,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 73,
+      "atMs": 45,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1623,11 +1660,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-19",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-19",
       "seq": 19,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 73,
+      "atMs": 46,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1647,11 +1684,11 @@
       }
     },
     {
-      "id": "f6421e6d-2df9-4202-afe7-c2e5ffc9eac8-20",
+      "id": "18f40dd4-072c-4ba7-9478-8113a93b3187-20",
       "seq": 20,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 73,
+      "atMs": 46,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

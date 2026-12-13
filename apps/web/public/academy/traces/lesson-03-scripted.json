@@ -5,24 +5,26 @@
   "title": "计划与写入分别批准",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-28T15:25:52.590Z",
-    "modelLabel": "Harness Academy scripted lesson 03",
+    "recordedAt": "2026-12-12T17:52:41.023Z",
+    "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-03",
+    "commit": "7f36727bed4d90c27a51ce497751b831160d9ee0",
     "files": [
       {
         "path": "packages/core/src/loop.ts",
         "sha256": "41078a58543eed9e7187c2c50b877ff18ce8401f71c9a755e8c4b815d9444a5c"
       },
       {
-        "path": "packages/runtime/src/tools/registry.ts",
-        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
+        "path": "packages/runtime/src/extensions/planning.ts",
+        "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
       },
       {
-        "path": "packages/runtime/src/tools/files.ts",
-        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
+        "path": "packages/runtime/src/models/lesson-03.ts",
+        "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
       },
       {
         "path": "packages/runtime/src/policy/approval.ts",
@@ -37,12 +39,12 @@
         "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
       },
       {
-        "path": "packages/runtime/src/extensions/planning.ts",
-        "sha256": "d1c4c35c7ebc6f59613d7c14dd617db65274ebed931ae4cc6c26cac6d46053fa"
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "1fc4b9089a1a1943ac01f08364f4bb1084f3132a4720fad662bae9356e0141ec"
       },
       {
-        "path": "packages/runtime/src/models/lesson-03.ts",
-        "sha256": "348943bc4a8a3e374b365147d1c9c578a948f374023bd44fe0775cef128c28f5"
+        "path": "packages/runtime/src/tools/registry.ts",
+        "sha256": "3b1b57021596b5b977ac6399e927ca73d86ca1c35567916e32a539ef6f0eacb4"
       }
     ]
   },
@@ -1019,6 +1021,11 @@
       "startLine": 67,
       "endLine": 67
     },
+    "plan-submit": {
+      "path": "packages/runtime/src/extensions/planning.ts",
+      "startLine": 56,
+      "endLine": 56
+    },
     "approval-decision": {
       "path": "packages/runtime/src/policy/approval.ts",
       "startLine": 37,
@@ -1029,24 +1036,29 @@
       "startLine": 39,
       "endLine": 39
     },
-    "plan-submit": {
-      "path": "packages/runtime/src/extensions/planning.ts",
-      "startLine": 56,
-      "endLine": 56
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 49,
+      "endLine": 49
     },
     "write-file": {
       "path": "packages/runtime/src/tools/files.ts",
       "startLine": 82,
       "endLine": 82
+    },
+    "registry-execute": {
+      "path": "packages/runtime/src/tools/registry.ts",
+      "startLine": 83,
+      "endLine": 83
     }
   },
   "events": [
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-1",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 6,
+      "atMs": 8,
       "anchorId": null,
       "type": "run.started",
       "payload": {
@@ -1055,11 +1067,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-2",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 13,
+      "atMs": 14,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1069,11 +1081,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-3",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 17,
+      "atMs": 18,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1102,11 +1114,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-4",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 18,
+      "atMs": 19,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1120,11 +1132,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-5",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 23,
+      "atMs": 24,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1135,7 +1147,7 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-6",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-6",
       "seq": 6,
       "agentId": "main",
       "parentAgentId": null,
@@ -1149,11 +1161,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-7",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 27,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1186,11 +1198,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-8",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-8",
       "seq": 8,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 26,
+      "atMs": 28,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1208,11 +1220,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-9",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-9",
       "seq": 9,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 27,
+      "atMs": 28,
       "anchorId": "plan-submit",
       "type": "plan.updated",
       "payload": {
@@ -1226,11 +1238,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-10",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-10",
       "seq": 10,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 28,
+      "atMs": 29,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1241,11 +1253,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-11",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-11",
       "seq": 11,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 29,
+      "atMs": 31,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1255,11 +1267,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-12",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-12",
       "seq": 12,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 30,
+      "atMs": 31,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1286,11 +1298,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-13",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-13",
       "seq": 13,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 30,
+      "atMs": 31,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1302,44 +1314,44 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-14",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-14",
       "seq": 14,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 31,
+      "atMs": 32,
       "anchorId": "approval-decision",
       "type": "approval.requested",
       "payload": {
         "approval": {
-          "id": "approval-59f6e624-4819-4945-9b02-4d9c0add0405",
+          "id": "approval-82b9023e-ec75-49dc-af7c-e0a92dfbdb22",
           "callId": "submit-plan",
-          "digest": "6731628fd8ee4070e644cb78c7fcba8d1225f1951630a7c3a5d7801fd13b55a8",
+          "digest": "381c36a654c081fc81279e915e05c3be2f50cf41fc0f79d5ffd3a6688c372ef2",
           "kind": "plan",
           "summary": "完整计划：\n1. 依据 request.md 创建导出 greet(name: string): string 的 hello.ts。\n2. 为完整文件内容申请单次写入批准；拒绝后停止，不改名重试。\n3. 读回核对文本符合预期；不执行生成程序，不声称测试运行通过。\n批准后每次写文件仍会单独确认。"
         }
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-15",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-15",
       "seq": 15,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 33,
+      "atMs": 35,
       "anchorId": "approval-decision",
       "type": "approval.resolved",
       "payload": {
-        "approvalId": "approval-59f6e624-4819-4945-9b02-4d9c0add0405",
-        "digest": "6731628fd8ee4070e644cb78c7fcba8d1225f1951630a7c3a5d7801fd13b55a8",
+        "approvalId": "approval-82b9023e-ec75-49dc-af7c-e0a92dfbdb22",
+        "digest": "381c36a654c081fc81279e915e05c3be2f50cf41fc0f79d5ffd3a6688c372ef2",
         "decision": "allow",
-        "reason": "已明确选择的 scripted 演示审批"
+        "reason": "显式 scripted 演示审批，只用于本地确定性案例"
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-16",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-16",
       "seq": 16,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 35,
+      "atMs": 37,
       "anchorId": "plan-submit",
       "type": "plan.updated",
       "payload": {
@@ -1353,11 +1365,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-17",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-17",
       "seq": 17,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 35,
+      "atMs": 37,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1368,11 +1380,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-18",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-18",
       "seq": 18,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 36,
+      "atMs": 38,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1382,11 +1394,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-19",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-19",
       "seq": 19,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 36,
+      "atMs": 39,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1416,11 +1428,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-20",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-20",
       "seq": 20,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 36,
+      "atMs": 39,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1435,44 +1447,44 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-21",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-21",
       "seq": 21,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 42,
+      "atMs": 41,
       "anchorId": "approval-decision",
       "type": "approval.requested",
       "payload": {
         "approval": {
-          "id": "approval-92ed312a-6dfc-419e-93c3-b5b490c3be22",
+          "id": "approval-cb91dfea-6f4c-4ed8-a949-4a2ffeefb4f3",
           "callId": "write-hello",
-          "digest": "1bfcbf19e974bab41b225431517ec5f4e56ee23608ecd3ed2a3edfc5b7cf03a7",
+          "digest": "f119c90d30d34bb781ada80a70d8e602cef4c6b9a008af7a909b61866e8a14b2",
           "kind": "tool",
           "summary": "工具：write_file\n路径：hello.ts\n规范化参数：\n{\n  \"path\": \"hello.ts\",\n  \"content\": \"export function greet(name: string): string {\\n  const displayName = name.trim() || \\\"朋友\\\";\\n  return `你好，${displayName}！`;\\n}\\n\"\n}\n完整写入内容：\nexport function greet(name: string): string {\n  const displayName = name.trim() || \"朋友\";\n  return `你好，${displayName}！`;\n}\n"
         }
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-22",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-22",
       "seq": 22,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 42,
+      "atMs": 41,
       "anchorId": "approval-decision",
       "type": "approval.resolved",
       "payload": {
-        "approvalId": "approval-92ed312a-6dfc-419e-93c3-b5b490c3be22",
-        "digest": "1bfcbf19e974bab41b225431517ec5f4e56ee23608ecd3ed2a3edfc5b7cf03a7",
+        "approvalId": "approval-cb91dfea-6f4c-4ed8-a949-4a2ffeefb4f3",
+        "digest": "f119c90d30d34bb781ada80a70d8e602cef4c6b9a008af7a909b61866e8a14b2",
         "decision": "allow",
-        "reason": "已明确选择的 scripted 演示审批"
+        "reason": "显式 scripted 演示审批，只用于本地确定性案例"
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-23",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-23",
       "seq": 23,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 53,
+      "atMs": 276,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1483,11 +1495,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-24",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-24",
       "seq": 24,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 55,
+      "atMs": 277,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1497,11 +1509,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-25",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-25",
       "seq": 25,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 55,
+      "atMs": 278,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1530,11 +1542,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-26",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-26",
       "seq": 26,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 55,
+      "atMs": 278,
       "anchorId": "tool-execute",
       "type": "tool.requested",
       "payload": {
@@ -1548,11 +1560,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-27",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-27",
       "seq": 27,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 57,
+      "atMs": 282,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -1563,11 +1575,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-28",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-28",
       "seq": 28,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 58,
+      "atMs": 283,
       "anchorId": "model-request",
       "type": "model.requested",
       "payload": {
@@ -1577,11 +1589,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-29",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-29",
       "seq": 29,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 59,
+      "atMs": 284,
       "anchorId": null,
       "type": "model.responded",
       "payload": {
@@ -1601,11 +1613,11 @@
       }
     },
     {
-      "id": "f6157719-e272-4a6f-8799-66850c1af565-30",
+      "id": "9b91fd18-c729-4ef2-bae3-1405c6b45ab2-30",
       "seq": 30,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 59,
+      "atMs": 284,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

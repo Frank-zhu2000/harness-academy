@@ -1,3 +1,4 @@
+import { sitePath } from "../helpers/site-path.js";
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -6,7 +7,7 @@ import { parseCurriculum } from "@harness/contracts";
 test("第一课的目录、历史源码和行级讲解可交叉检查", async ({ page }) => {
   const consoleErrors: string[] = [];
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
-  await page.goto("./learn/minimal-loop/");
+  await page.goto(sitePath("./learn/minimal-loop/"));
   const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
   if (!icon) throw new Error("缺少站点图标路径");
   const expected = new URL("../../academy.svg", page.url());
@@ -35,7 +36,7 @@ test("第一课的目录、历史源码和行级讲解可交叉检查", async ({
 });
 
 test("先判断再看证据，第五步和第六步对应不同的真实快照", async ({ page }) => {
-  await page.goto("./learn/minimal-loop/");
+  await page.goto(sitePath("./learn/minimal-loop/"));
   const question = page.getByTestId("exercise-owner");
   await question.getByRole("button", { name: /模型直接/ }).click();
   await expect(question.getByRole("status")).toContainText("再想一想");
@@ -75,7 +76,7 @@ test("先判断再看证据，第五步和第六步对应不同的真实快照",
 
 test("手机可读九节目录、实验和答案，展开源码不撑宽页面", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./learn/minimal-loop/");
+  await page.goto(sitePath("./learn/minimal-loop/"));
   await page.getByText("展开本课目录", { exact: true }).click();
   await page.getByRole("link", { name: /固定版本源码/ }).click();
   await expect(page).toHaveURL(url => url.hash === "#source");
@@ -116,7 +117,7 @@ const extraReaderPages = expectsEditorial ? [
 
 function readerBase(baseURL: string | undefined): URL {
   if (!baseURL) throw new Error("缺少预览站点地址");
-  return new URL(baseURL);
+  return new URL(sitePath("./"), baseURL);
 }
 
 function readerHref(base: URL, relative: string) {
@@ -144,7 +145,7 @@ test("学习路径从课程清单逐页验证标题、邻课、回放和双宽�
   const base = readerBase(baseURL);
   if (readerScope) {
     const count = 1 + 2 * readerLessons.length + readerTraces.length + extraReaderPages.length;
-    expect(count).toBe(readerScope === "integration" ? 27 : 23);
+    expect(count).toBe(readerScope === "integration" ? 31 : 27);
   }
   await openReaderPage(page, base, "./", /运行过程/u);
   const primary = page.getByRole("link", { name: "开始第一课" });

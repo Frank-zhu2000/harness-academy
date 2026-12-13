@@ -1,4 +1,7 @@
 export { createRecorder } from "./trace/recorder.js";
+export { captureCase, exportRecordingCandidate } from "./trace/capture.js";
+export type { CaptureOptions } from "./trace/capture.js";
+export { exportPublicTrace, scanPublicData } from "./trace/redact.js";
 export { delegateTasks } from "./extensions/delegate.js";
 export type { DelegateOptions } from "./extensions/delegate.js";
 export { createMemoryStore, proposeMemory } from "./extensions/memory.js";

@@ -1,6 +1,6 @@
 # Harness Academy
 
-> **2026-12-12 · T11 第一课样课待审阅**　[样课验证与预览方法](docs/verification/2026-12-12-t11-lesson-01.md) 记录当前工作区进度。其余五课仍保留原文，正式案例、术语、真实模型录制与发布验收尚未完成。
+> **2026-12-13 · 私有开发版**　六课正文、首页总览、案例导读和术语已完成。六课的[历史脚本录制](docs/verification/2026-12-13-t12-historical-recordings.md)和[两个真实模型案例](docs/verification/2026-12-13-t12-live.md)已经审阅并登记。阅读和回放无需配置密钥。尚未公开发布。
 >
 > 接手请先读[交接入口](docs/handoff/START_HERE.md)。[详细交接](docs/handoff/2026-11-30-agent-handoff.md)与[恢复包](docs/handoff/packages/README.md)保存的是 11 月 30 日的历史检查点。
 
@@ -42,14 +42,25 @@ npm test
 npm run cli -- run --lesson lesson-01 --workspace ./examples/hello-workspace --model scripted
 ```
 
-当前分支已有六课内核和文章、十条确定性回放。前两课只读，第三课确认计划与具体写入，第四课管理上下文，第五课加入技能与钩子，第六课加入只读委派、确认记忆和 repo-review 执行路径。六个课程标签均已同步远端；源码内容包和章节 Diff 由各自真实提交生成，课程清单使用 pinned 引用。回放页支持请求检查、固定源码与锚点定位，课程页可进入章节 Diff。完整案例页面和真实模型录制按后续任务推进，尚未公开发布课程站。
+六课共收录 12 条确定性回放和 2 条真实模型回放。前两课只读，第三课确认计划与具体写入，第四课管理上下文，第五课加入技能与钩子，第六课加入只读委派、确认记忆和 repo-review 执行路径。六个课程标签均已同步远端；源码内容包和章节 Diff 由各自真实提交生成，课程清单使用 pinned 引用。回放页支持请求检查、固定源码与锚点定位，课程页可进入章节 Diff。两个案例导读都提供脚本演示的允许、拒绝分支与单独的真实模型回放。每份录制都标明模型、时间和对应版本。
 
-作者生成与复现命令见 [课程内容编写](docs/authoring.md)：
+### 静态构建与验收
 
 ```bash
-npm run course:export -- --all
+npm run build:root
+npm run test:e2e:root
+npm run build:pages
+npm run test:e2e:pages
+```
+
+每次构建先检查草稿和类型，再导出并检查本地资源。两套产物分别保存在 `.verification/exports`。浏览器验收使用本机 Edge，按顺序启动和关闭回环预览。严格检查运行 `npm run verify:release`。本地命令与发布边界见[发布核对表](docs/release-checklist.md)。
+
+详见[课程内容编写](docs/authoring.md)、[本地运行边界](docs/security.md)和[发布核对表](docs/release-checklist.md)。以下前两条命令用于只读来源核对与独立复现。最后一条仅供作者在确认需要重新生成时使用，会写入课程包、Diff 与清单。
+
+```bash
 npm run content:provenance
 npm run course:verify -- --all
+npm run course:export -- --all
 ```
 
 历史验证会在 `.verification/` 保留六份独立源码、依赖和运行日志，不自动清理，也不会切换当前分支。

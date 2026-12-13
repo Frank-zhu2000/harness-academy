@@ -1,18 +1,19 @@
+import { sitePath } from "../helpers/site-path.js";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 const cases = [
   {
     id: "hello-workspace", title: "写出第一个问候文件", lesson: "permissions-planning",
-    recording: "第三课短演示（并非独立完整案例录制）", artifacts: ["hello.ts"],
+    tag: "course-v1-03", endStep: 32, approvalCount: 2, artifacts: ["hello.ts"],
     branches: [
-      { name: "允许执行", trace: "lesson-03-scripted", end: "文件内容符合要求" },
-      { name: "拒绝执行", trace: "lesson-03-denied", end: "尚未完成" },
+      { name: "允许执行", trace: "hello-workspace-scripted", end: "文件内容符合要求" },
+      { name: "拒绝执行", trace: "hello-workspace-denied", end: "尚未完成" },
     ],
   },
   {
     id: "repo-review", title: "修复仓库里的文档链接", lesson: "subagents-memory",
-    recording: "确定性案例回放", artifacts: ["README.md", "docs/guide.md"],
+    tag: "course-v1-06", endStep: 108, approvalCount: 4, artifacts: ["README.md", "docs/guide.md"],
     branches: [
       { name: "允许执行", trace: "repo-review-scripted", end: "本地链接检查" },
       { name: "拒绝执行", trace: "repo-review-denied", end: "未声明整体完成" },
@@ -33,10 +34,33 @@ function observe(page: Page, baseURL: string) {
 }
 
 for (const entry of cases) {
+  test(entry.id + " 真实回放可用键盘进入并核对来源、审批和终态", async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error("缺少静态站点地址");
+    const errors = observe(page, baseURL);
+    await page.goto(sitePath("./cases/" + entry.id + "/"));
+    const link = page.getByRole("link", { name: "查看真实模型录制" });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    const target = sitePath("./playground/" + entry.id + "-live/");
+    await expect(page).toHaveURL(url => url.pathname === target);
+    await expect(page.locator(".capture-label")).toHaveText("真实模型录制");
+    const caption = page.locator(".capture-caption");
+    await expect(caption).toContainText("deepseek/deepseek-v4.1-flash-fast");
+    await expect(caption).toContainText("2026-12-13");
+    await expect(caption).toContainText(entry.tag);
+    await expect(page.getByRole("button", { name: /请求确认/u })).toHaveCount(entry.approvalCount);
+    await page.getByRole("button", { name: /运行结束/u }).last().click();
+    await expect(page.getByTestId("step-position")).toHaveText(entry.endStep + " / " + entry.endStep);
+    await expect(page.getByTestId("event-content")).toContainText(entry.id === "repo-review" ? "失效链接 0 条" : "hello.ts");
+    await page.reload();
+    await expect(page.getByTestId("step-position")).toHaveText(entry.endStep + " / " + entry.endStep);
+    expect(errors).toEqual([]);
+  });
+
   test("从首页打开" + entry.id + "并进入允许与拒绝回放", async ({ page, baseURL }) => {
     if (!baseURL) throw new Error("缺少静态站点地址");
     const errors = observe(page, baseURL);
-    await page.goto("./");
+    await page.goto(sitePath("./"));
     const directory = page.getByRole("region", { name: "案例导读" });
     await expect(directory).toBeVisible();
     const home = new URL(page.url());
@@ -54,9 +78,10 @@ for (const entry of cases) {
     await expect(heading).toBeVisible();
     await page.reload();
     await expect(heading).toBeVisible();
-    await expect(page.getByText(entry.recording, { exact: true })).toBeVisible();
-    await expect(page.getByText("真实模型录制：尚未录制", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /真实模型录制/u })).toHaveCount(0);
+    await expect(page.getByText("确定性案例回放", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "查看真实模型录制" }))
+      .toHaveAttribute("href", new URL("playground/" + entry.id + "-live/", home).pathname);
+    await expect(page.getByText("尚未录制", { exact: false })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /相关课程/u })).toHaveAttribute("href", new URL("learn/" + entry.lesson + "/", home).pathname);
 
     const practice = page.getByRole("region", { name: "本地复现" });
@@ -84,6 +109,7 @@ for (const entry of cases) {
         actual.origin === target.origin && actual.pathname === target.pathname && actual.hash === "" &&
         (actual.search === "" || actual.search === "?step=1")
       );
+      await expect(page.locator(".capture-label")).toHaveText("确定性演示 · 真实内核执行");
       await page.getByRole("button", { name: /运行结束/u }).last().click();
       await expect(page.getByTestId("event-content")).toContainText(branch.end);
       await page.goto(intro.href);
@@ -96,7 +122,7 @@ for (const entry of cases) {
 test("从补充阅读用键盘进入术语表与关于页，并回到对应课程", async ({ page, baseURL }) => {
   if (!baseURL) throw new Error("缺少静态站点地址");
   const errors = observe(page, baseURL);
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   const home = new URL(page.url());
   const footer = page.getByRole("navigation", { name: "补充阅读" });
   await expect(footer).toBeVisible();
@@ -133,7 +159,7 @@ test.describe("390px 触控阅读", () => {
 
   test("案例分支竖排，术语与关于不溢出，未登记案例可返回首页", async ({ page }) => {
     for (const entry of cases) {
-      await page.goto("./");
+      await page.goto(sitePath("./"));
       const directory = page.getByRole("region", { name: "案例导读" });
       await expect(directory).toBeVisible();
       await directory.getByRole("link", { name: entry.title }).tap();
@@ -141,11 +167,18 @@ test.describe("390px 触控阅读", () => {
       const second = page.getByRole("region", { name: "拒绝执行" });
       await expect(first).toBeVisible();
       await expect(second).toBeVisible();
+      const live = page.getByRole("link", { name: "查看真实模型录制" });
+      await expect(live).toBeVisible();
+      expect((await live.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       const top = await first.boundingBox();
       const bottom = await second.boundingBox();
       expect(top && bottom && bottom.y >= top.y + top.height && Math.abs(top.x - bottom.x) < 1).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+      await live.tap();
+      await expect(page.locator(".capture-label")).toHaveText("真实模型录制");
+      await expect(page.getByTestId("step-position")).toHaveText("1 / " + entry.endStep);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
     const footer = page.getByRole("navigation", { name: "补充阅读" });
     for (const { link, heading } of [{ link: "术语表", heading: "术语表" }, { link: "关于", heading: "关于 Harness Academy" }]) {
@@ -153,7 +186,7 @@ test.describe("390px 触控阅读", () => {
       await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
-    const missing = await page.goto("./cases/not-a-case/");
+    const missing = await page.goto(sitePath("./cases/not-a-case/"));
     expect(missing?.status()).toBe(404);
     await expect(page.getByRole("link", { name: "返回学习路径" })).toBeVisible();
   });
