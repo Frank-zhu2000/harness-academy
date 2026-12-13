@@ -1,3 +1,4 @@
+import { sitePath } from "../helpers/site-path.js";
 import { expect, test } from "@playwright/test";
 
 test("首页保留学习入口，键盘可展开总览并检查三条运行路径", async ({ page, baseURL }) => {
@@ -14,7 +15,7 @@ test("首页保留学习入口，键盘可展开总览并检查三条运行路�
     }
   });
 
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   const home = new URL(page.url());
   const hero = page.locator(".hero");
   const firstLesson = hero.getByRole("link", { name: "开始第一课" });
@@ -82,7 +83,7 @@ test.describe("触控与降低动态效果", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
 
   test("390px 下按顺序竖排阅读总览，支持触控和减少动态效果", async ({ page }) => {
-    await page.goto("./");
+    await page.goto(sitePath("./"));
 
     const overview = page.getByRole("region", { name: "系统总览" });
     await overview.locator("summary").tap();

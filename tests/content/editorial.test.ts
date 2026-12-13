@@ -1,15 +1,55 @@
 import { expect, it } from "vitest";
 import { parseCaseIntroductions, parseGlossary } from "@harness/contracts";
-import { loadCaseIntroductions, loadGlossary } from "../../apps/web/lib/content.js";
+import { loadCaseIntroductions, loadCurriculum, loadGlossary, loadLessonTrace } from "../../apps/web/lib/content.js";
 
-it("案例导读分别链接第三课短演示和已录制的脚本案例", async () => {
+it("两个独立案例均有允许、拒绝和真实回放，关联对应的课程版本", async () => {
   const items = await loadCaseIntroductions();
-  expect(items.map(({ id, lesson, recordingKind, allow, deny }) => [
-    id, lesson.slug, recordingKind, allow.traceId, deny.traceId,
+  expect(items.map(({ id, lesson, recordingKind, allow, deny, live }) => [
+    id, lesson.slug, recordingKind, allow.traceId, deny.traceId, live?.id, live?.capture.mode,
   ])).toEqual([
-    ["hello-workspace", "permissions-planning", "lesson-short", "lesson-03-scripted", "lesson-03-denied"],
-    ["repo-review", "subagents-memory", "case-scripted", "repo-review-scripted", "repo-review-denied"],
+    ["hello-workspace", "permissions-planning", "case-scripted", "hello-workspace-scripted", "hello-workspace-denied", "hello-workspace-live", "live"],
+    ["repo-review", "subagents-memory", "case-scripted", "repo-review-scripted", "repo-review-denied", "repo-review-live", "live"],
   ]);
+});
+
+it("逐份回放核实来源、模式、审批后终态和快照数量", async () => {
+  const { lessons, cases } = await loadCurriculum();
+  const liveIds = cases.map(entry => entry.liveTraceId);
+  expect(liveIds).toEqual(["hello-workspace-live", "repo-review-live"]);
+  const records = [];
+  for (const lesson of lessons) {
+    for (const id of lesson.traceIds) {
+      const trace = await loadLessonTrace(lesson, id);
+      expect(trace.source).toEqual(lesson.codeRef);
+      expect(trace.source.kind).toBe("pinned");
+      expect(trace.capture.mode).toBe(liveIds.includes(id) ? "live" : "scripted");
+      expect(trace.capture.sanitized).toBe(true);
+      const end = trace.events.at(-1);
+      if (end?.type !== "run.finished") throw new Error("缺少终态 " + id);
+      expect(end.payload.status).toBe(id.endsWith("-denied") ? "failed" : "completed");
+      records.push(trace);
+    }
+  }
+  expect(records).toHaveLength(14);
+  const events = records.flatMap(item => item.events);
+  expect(events).toHaveLength(511);
+  expect(new Set(events.map(event => event.id)).size).toBe(events.length);
+  expect(records.flatMap(item => item.snapshots)).toHaveLength(100);
+  expect(records.filter(item => item.capture.mode === "live").map(item => [
+    item.capture.modelLabel, item.capture.recordedAt, item.events.length, item.snapshots.length,
+  ])).toEqual([
+    ["deepseek/deepseek-v4.1-flash-fast", "2026-12-13T08:34:43.864Z", 32, 6],
+    ["deepseek/deepseek-v4.1-flash-fast", "2026-12-13T08:37:11.521Z", 108, 19],
+  ]);
+}, 20_000);
+
+it("拒绝跨课引用、伪造的归属和不一致的固定来源", async () => {
+  const [lesson, other] = (await loadCurriculum()).lessons;
+  if (!lesson || !other) throw new Error("课程缺失");
+  const id = "lesson-02-scripted";
+  await expect(loadLessonTrace(lesson, id)).rejects.toThrow("未登记");
+  await expect(loadLessonTrace({ ...lesson, traceIds: [id] }, id)).rejects.toThrow("课程");
+  await expect(loadLessonTrace({ ...other, codeRef: lesson.codeRef }, id)).rejects.toThrow("来源");
 });
 
 it("案例的两个结果不能指向同一份回放", () => {

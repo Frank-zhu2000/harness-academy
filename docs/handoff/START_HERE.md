@@ -1,6 +1,11 @@
 # 从这里接手
 
-**2026-12-12 最新进度**　T11 步骤 2 的六课正文已合并；步骤 3 的首页系统总览已通过双路径本地验收。先读[系统总览交付与接手说明](../verification/2026-12-12-t11-system-overview.md)，核对当前分支、工作区和授权。下一项是步骤 4；release 仍有 12 个缺项，不可发布。下方 11 月 30 日 ZIP 是历史检查点。
+**2026-12-13 · 当前隔离开发副本**　已在 `bcf89313` 完成 [T11 主线复验](../verification/2026-12-12-t11-main.md)。T12 经[真实录制与人工审阅](../verification/2026-12-13-t12-live.md)后完成登记，T11 步骤 5 已在登记后的开发副本通过。先读[唯一计划](../superpowers/plans/2026-11-28-harness-academy-v1-plan.md)、[历史录制验收](../verification/2026-12-13-t12-historical-recordings.md)、[安全边界](../security.md)和[发布核对表](../release-checklist.md)。旧材料中的“样课待审”和“下一项是步骤 4”仅适用于对应的历史检查点。
+
+- **录制**　两个案例均由用户在交互终端逐次审批。无须再调用真实模型。禁止自动代批、用脚本响应充当真实响应，或把当前运行标记为历史提交。
+- **站点**　正式清单登记 12 份脚本录制与 2 份真实录制。六个源码版本、讲解和两个案例已通过严格检查。基线的 12 项错误和候选的 3 项错误保留在各自历史记录中。未公开发布。
+- **验收与后续**　[T13 两套静态导出](../verification/2026-12-13-t13-static.md)均通过。T14 目前只运行私有验收。代码许可尚待确定，仓库保持私有，Pages 未启用。具体范围见[发布核对表](../release-checklist.md)。
+- **交接**　先核对实际 HEAD、远端主线、未提交文件和课程标签。开发副本的本地进度不能直接当作远端状态。不要复制原始录制、个人配置及运行缓存。
 
 ## 2026-11-30 交接包基线
 
@@ -24,7 +29,7 @@
 | 原始用户决策与历次进度 | 根 `CODEX_HANDOFF.md` |
 | T11 当前实现 | `scripts/check-content.ts`、`tests/content/curriculum.test.ts` |
 | T11 步骤 5–6 验证与接手 | [内容门槛与静态逐页验收](../verification/2026-12-12-t11-content-qa.md) |
-| 当前验证范围与待办 | [T11 第一课样课](../verification/2026-12-12-t11-lesson-01.md) |
+| 录制与交接边界 | [第一课历史录制](../verification/2026-12-13-t12-lesson-01.md)和[六课历史录制](../verification/2026-12-13-t12-historical-recordings.md) |
 | 可上传的历史验证证据 | [evidence/README.md](evidence/README.md) |
 | 静态预览与 E2E 辅助脚本 | `docs/handoff/tools/` |
 | PR #1 R1 原审阅报告副本 | [reviews/pr1-review-original.md](reviews/pr1-review-original.md) |
@@ -34,5 +39,5 @@
 可直接复制给下一位 agent：
 
 ```text
-请先核对当前 SHA、分支、工作区和验证结果，保护未提交的改动。阅读 AGENTS.md、docs/handoff/START_HERE.md 和最新验证记录。按唯一设计与计划，在获准后继续 T11 步骤 4。不重做已验收的步骤，不另建计划。没有新授权，不开启 Work 或 Codex 任务、不额外启动子代理或使用其他模型。不移动课程标签或伪造录制，不放宽 release 检查。后续提交、推送、合并、真实模型、CI/CD 和发布按我的新授权执行。
+请先核对当前 SHA、分支、工作区和验证结果，保护未提交的改动。阅读 AGENTS.md、docs/handoff/START_HERE.md 和最新验证记录。按唯一设计与计划，先核对 T13 两套静态导出的结果和 T14 的授权范围。不重做已验收的步骤，不另建计划。没有新授权，不开启 Work 或 Codex 任务、不额外启动子代理或使用其他模型。不移动课程标签或伪造录制，不放宽 release 检查。后续提交、推送、合并、真实模型、CI/CD 和发布按我的新授权执行。
 ```

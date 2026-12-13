@@ -1,9 +1,10 @@
+import { sitePath } from "../helpers/site-path.js";
 import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { parseCourseBundle } from "@harness/contracts";
 
 test("深链接刷新保持步骤，暂停后不会继续跳动", async ({ page }) => {
-  await page.goto("./playground/lesson-01-scripted/?step=2&agent=main");
+  await page.goto(sitePath("./playground/lesson-01-scripted/?step=2&agent=main"));
   await expect(page.getByTestId("step-position")).toHaveText("2 / 8");
   await page.reload();
   await expect(page.getByTestId("step-position")).toHaveText("2 / 8");
@@ -15,7 +16,7 @@ test("深链接刷新保持步骤，暂停后不会继续跳动", async ({ page 
 });
 
 test("Agent 筛选保留全局序号，父子请求不串看，刷新保留深链接", async ({ page }) => {
-  await page.goto("./playground/lesson-06-scripted/");
+  await page.goto(sitePath("./playground/lesson-06-scripted/"));
   await page.getByRole("button", { name: /请求模型.*main-readme/ }).first().click();
   const position = await page.getByTestId("step-position").textContent();
   await expect(page.getByTestId("snapshot-id")).toContainText("main-readme");
@@ -32,7 +33,7 @@ test("Agent 筛选保留全局序号，父子请求不串看，刷新保留深�
 });
 
 test("按请求检查旧快照，保留完整公开历史和未知用量", async ({ page }) => {
-  await page.goto("./playground/lesson-01-scripted/?step=8");
+  await page.goto(sitePath("./playground/lesson-01-scripted/?step=8"));
   await expect(page.getByTestId("snapshot-id")).toHaveText("main-request-2-snapshot");
   await page.getByLabel("检查模型请求", { exact: true }).selectOption("main-request-1");
   await expect(page.getByTestId("snapshot-id")).toHaveText("main-request-1-snapshot");
@@ -44,12 +45,12 @@ test("按请求检查旧快照，保留完整公开历史和未知用量", async
 });
 
 test("固定源码和章节 Diff 来自静态课程包，390px 源码面板不溢出", async ({ page }) => {
-  await page.goto("./playground/lesson-01-scripted/?step=2");
+  await page.goto(sitePath("./playground/lesson-01-scripted/?step=2"));
   await expect(page.getByRole("heading", { name: "固定版本源码", exact: true })).toBeVisible();
   await expect(page.getByTestId("source-version")).toContainText("course-v1-01");
   await expect(page.getByTestId("source-version")).toContainText("4922e79f900f30bfb023f8efd4a609cb3b8ea6ad");
   await expect(page.locator('.source-line[data-highlighted="true"]')).toContainText("@anchor model-request：");
-  await expect(page.getByTestId("trace-source-label")).toContainText("录制来源：开发草稿");
+  await expect(page.getByTestId("trace-source-label")).toContainText("录制来源：course-v1-01 · 4922e79f900f30bfb023f8efd4a609cb3b8ea6ad");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "源码定位", exact: true }).click();
   await expect(page.getByRole("heading", { name: "固定版本源码", exact: true })).toBeVisible();
@@ -74,7 +75,7 @@ test("轨迹与源码加载失败都有重试入口，损坏数据不展示半�
     if (failCourse) { failCourse = false; await route.fulfill({ status: 503, body: "missing" }); }
     else await route.continue();
   });
-  await page.goto("./playground/lesson-01-scripted/");
+  await page.goto(sitePath("./playground/lesson-01-scripted/"));
   await expect(page.getByRole("alert").filter({ hasText: "轨迹数据未通过校验" })).toBeVisible();
   await page.getByRole("button", { name: "重试加载", exact: true }).click();
   await expect(page.getByTestId("step-position")).toHaveText("1 / 8");
@@ -99,7 +100,7 @@ test("源码与 Diff 中的 HTML 只显示字面文本", async ({ page }) => {
     bundle.diff += `\n+${text}\n`;
     await route.fulfill({ json: bundle });
   });
-  await page.goto("./playground/lesson-01-scripted/?step=2");
+  await page.goto(sitePath("./playground/lesson-01-scripted/?step=2"));
   await expect(page.getByTestId("source-code")).toContainText(text);
   await expect(page.locator(".code-panel script, .code-panel img")).toHaveCount(0);
   expect(await page.evaluate(() => Object.hasOwn(window, "__sourceInjected"))).toBe(false);
@@ -110,7 +111,7 @@ test("源码与 Diff 中的 HTML 只显示字面文本", async ({ page }) => {
 });
 
 test("键盘仅在播放器有焦点时响应，非法 URL 有中文回退提示", async ({ page }) => {
-  await page.goto("./playground/lesson-01-scripted/?step=wrong&agent=unknown");
+  await page.goto(sitePath("./playground/lesson-01-scripted/?step=wrong&agent=unknown"));
   await expect(page.getByTestId("step-position")).toHaveText("1 / 8");
   await expect(page.getByText(/URL 步骤无效.*回退/u)).toBeVisible();
   await page.locator("h1").click();
@@ -122,6 +123,6 @@ test("键盘仅在播放器有焦点时响应，非法 URL 有中文回退提示
   await page.getByLabel("播放速度", { exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByTestId("step-position")).toHaveText("2 / 8");
-  await page.goto("./playground/lesson-02-scripted/");
+  await page.goto(sitePath("./playground/lesson-02-scripted/"));
   await expect(page.getByTestId("step-position")).toHaveText("1 / 10");
 });

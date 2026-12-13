@@ -1,0 +1,23 @@
+import { readFileSync } from "node:fs";
+import { parseCaseIntroductions, parseCurriculum } from "@harness/contracts";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+const curriculum = parseCurriculum(JSON.parse(readFileSync("content/curriculum.json", "utf8")));
+const cases = parseCaseIntroductions(JSON.parse(readFileSync("content/cases.json", "utf8")));
+
+export const readerRoutes = [
+  "./", ...curriculum.lessons.map(l => "learn/" + l.slug + "/"),
+  ...curriculum.lessons.map(l => "diff/" + l.id + "/"),
+  ...curriculum.lessons.flatMap(l => l.traceIds.map(id => "playground/" + id + "/")),
+  ...cases.map(c => "cases/" + c.id + "/"), "glossary/", "about/",
+];
+
+export async function expectReady(page: Page, route: string) {
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (route.startsWith("playground/")) {
+    await expect(page.getByTestId("step-position")).toBeVisible();
+    await expect(page.getByTestId("trace-player")).toBeVisible();
+  }
+  if (route.startsWith("diff/")) await expect(page.getByTestId("diff-content")).toContainText("diff --git");
+}

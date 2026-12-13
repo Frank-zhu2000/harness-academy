@@ -1,10 +1,12 @@
+import { createHash } from "node:crypto";
 import { access, mkdir, mkdtemp, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { main } from "../../apps/cli/src/main.js";
-import { CONTEXT_WORKSPACE_NOTES, SKILLS_WORKSPACE_README, REPO_REVIEW_FILES } from "@harness/runtime";
+import { collectSourceAnchors } from "../../scripts/export-course.js";
+import { exportRecordingCandidate, CONTEXT_WORKSPACE_NOTES, SKILLS_WORKSPACE_README, REPO_REVIEW_FILES } from "@harness/runtime";
 
 let output: string;
 beforeEach(() => {
@@ -190,4 +192,34 @@ it("私有录制拒绝仓库、工作区和别名路径；外部文件独占创�
   expect(await readFile(recordPath, "utf8")).toBe(first);
   const target = await realpath(recordPath);
   expect(target).toContain("run.json");
+});
+
+it("当前 CLI 的私有录制可生成脱敏草稿，保留实际的工具调用和源码锚点", async () => {
+  const workspace = await fixture();
+  const privateDir = await mkdtemp(path.join(os.tmpdir(), "academy-cli-record-"));
+  const rawPath = path.join(privateDir, "raw.json");
+  const file = "packages/core/src/loop.ts";
+  const text = await readFile(file, "utf8");
+  expect(await main(["run", "--lesson", "lesson-01", "--model", "scripted", "--workspace", workspace, "--record", rawPath])).toBe(0);
+  const bytes = await readFile(rawPath);
+  expect(bytes.toString("utf8")).toContain("CLI 测试专用需求");
+  const candidate = await exportRecordingCandidate(rawPath, {
+    workspace, sensitiveValues: ["CLI 测试专用需求"],
+    metadata: {
+      id: "test-cli", title: "当前 CLI 测试", lessonId: "lesson-01", caseId: null, mode: "scripted",
+      rawSha256: createHash("sha256").update(bytes).digest("hex"),
+      source: { kind: "draft", files: [{ path: file, sha256: createHash("sha256").update(text).digest("hex") }] },
+      anchors: collectSourceAnchors([{ path: file, text }]),
+    },
+  });
+  expect(candidate.source.kind).toBe("draft");
+  expect(candidate.capture).toMatchObject({ mode: "scripted", sanitized: true });
+  expect(candidate.events.find(e => e.type === "tool.requested")).toMatchObject({
+    anchorId: "tool-execute", payload: { call: { id: "read-request" } },
+  });
+  const result = candidate.events.find(event => event.type === "tool.finished");
+  expect(result?.payload.callId).toBe("read-request");
+  expect(result?.payload.content).toContain("[已脱敏]");
+  expect(JSON.stringify(candidate)).not.toContain("CLI 测试专用需求");
+  expect(await readFile(rawPath)).toEqual(bytes);
 });

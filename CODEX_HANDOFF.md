@@ -5,7 +5,11 @@
 > 本文件是执行入口；可见对话归档见 [会话记录](docs/handoff/2026-11-28-session-conversation.md)。
 > 原始交接时尚未实施；当前进度以以下“最新执行进度”为准。
 
-## 最新执行进度（2026-12-12）
+## 最新执行进度（2026-12-13）
+
+六课与两个案例的[录制和人工审阅](docs/verification/2026-12-13-t12-live.md)已完成。14 份轨迹、6 份逐步讲解和正式清单通过严格检查。后续从[最新交接入口](docs/handoff/START_HERE.md)查阅[唯一计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md)和验收记录。公开发布需另行确认许可、对外范围与部署权限。
+
+## 历史执行进度（2026-12-12）
 
 T11 步骤 2 已交付第一课样课供审阅，后五课保留原文。参见[第一课样课验证记录](docs/verification/2026-12-12-t11-lesson-01.md)。用户已授权完成检查后把本次样课随 [PR #4](https://github.com/Frank-zhu2000/harness-academy/pull/4) 合入私人仓库。下一阶段在样课审阅后继续其余课程。11 月 30 日的交接 ZIP 只用于复原当时版本。
 

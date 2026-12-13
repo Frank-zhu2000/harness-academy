@@ -17,7 +17,7 @@ export function CodeReading({ excerpt, source, filename, version }: {
   const highlights = new Set(excerpt.annotations.map(item => item.line));
   return <figure className="reading" data-testid={`excerpt-${excerpt.anchorId}`}>
     <figcaption><code>{filename}</code><span>{version}</span></figcaption>
-    <pre tabIndex={0} aria-label={`${filename} 第 ${start} 到 ${end} 行`}><code>{lines.slice(start - 1, end).map((line, index) => {
+    <pre role="region" tabIndex={0} aria-label={`${filename} 第 ${start} 到 ${end} 行`}><code>{lines.slice(start - 1, end).map((line, index) => {
       const number = start + index;
       return <span key={number} className="reading-line" data-line-number={number} data-marked={highlights.has(number)}>
         <span aria-hidden="true">{number}</span>{line}{"\n"}

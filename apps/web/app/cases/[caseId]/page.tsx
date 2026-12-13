@@ -34,13 +34,13 @@ export default async function CasePage({ params }: PageProps) {
       <ul className="editorial-status" aria-label="录制状态">
         <li>{entry.recordingKind === "lesson-short" ? "第三课短演示（并非独立完整案例录制）" : "确定性案例回放"}</li>
         <li>脚本模型 · 真实内核执行</li>
-        <li>真实模型录制：尚未录制</li>
+        <li>{entry.live ? "含真实模型录制" : "尚未录制真实模型"}</li>
       </ul>
       <Link href={"/learn/" + entry.lesson.slug + "/"} className="editorial-link">相关课程：{entry.lesson.title}</Link>
     </header>
 
     <section className="editorial-section" aria-labelledby="case-outcomes">
-      <h2 id="case-outcomes">对照两条路径</h2>
+      <h2 id="case-outcomes">对照脚本演示的两条路径</h2>
       <div className="editorial-grid">
         {branches.map(branch => <section className="editorial-card case-branch" data-outcome={branch.id} key={branch.id}
           aria-labelledby={"branch-" + branch.id}>
@@ -51,6 +51,14 @@ export default async function CasePage({ params }: PageProps) {
           </Link>
         </section>)}
       </div>
+      {entry.live ? <p className="case-live">
+        <Link href={"/playground/" + entry.live.id + "/"} className="editorial-link">
+          查看真实模型录制 <span aria-hidden="true">↗</span>
+        </Link>
+        <span>{entry.live.capture.modelLabel} · <time dateTime={entry.live.capture.recordedAt}>
+          {new Date(entry.live.capture.recordedAt).toISOString().slice(0, 10)} UTC
+        </time></span>
+      </p> : null}
     </section>
 
     <section className="editorial-section" aria-labelledby="case-steps">

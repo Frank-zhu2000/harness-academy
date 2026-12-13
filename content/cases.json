@@ -4,7 +4,7 @@
     "title": "写出第一个问候文件",
     "description": "从读需求开始，分别确认计划和写入，再用实际读回的文件核对结果。",
     "lessonId": "lesson-03",
-    "recordingKind": "lesson-short",
+    "recordingKind": "case-scripted",
     "steps": [
       "读取独立演示目录中的需求，提交完整计划。",
       "计划获批后进入可申请写入的模式；写 hello.ts 仍须单独确认。",
@@ -12,13 +12,13 @@
     ],
     "allow": {
       "summary": "计划和这次写入分别获批。宿主写入 hello.ts，再读回检查内容。结果只证明文件内容符合要求，不代表程序跑通。",
-      "traceId": "lesson-03-scripted"
+      "traceId": "hello-workspace-scripted"
     },
     "deny": {
       "summary": "计划已获批，但本次写入被拒绝。演示目录没有新增 hello.ts；运行明确报告任务未完成，不会自动重试。",
-      "traceId": "lesson-03-denied"
+      "traceId": "hello-workspace-denied"
     },
-    "boundary": "练习只在新建的演示目录进行。不会运行生成的 hello.ts，也没有运行它的测试。这里提供的是第三课短演示，不是独立的完整案例回放。",
+    "boundary": "只核对读回的文件内容，未执行生成的程序，也没有运行程序测试。",
     "examplePath": "examples/hello-workspace",
     "artifacts": [
       "hello.ts"

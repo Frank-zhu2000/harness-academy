@@ -9,117 +9,117 @@
   ],
   "steps": [
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-1",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-1",
       "title": "开始检查",
       "note": "任务要求检查文档，并演示一次被拒绝的替换操作。只读模式贯穿本次运行。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-2",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-2",
       "title": "技能摘要",
       "note": "展开系统消息，只能找到技能名称和摘要。正文尚未进入这份请求。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-3",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-3",
       "title": "选择技能",
       "note": "助手提出 load_skill，参数使用登记名 document-review，不传任意文件路径。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-4",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-4",
       "title": "请求载入",
       "note": "调用 ID 为 load-review。沿着这个编号观察执行前、执行后和工具结果三个事件。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-5",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-5",
       "title": "允许继续",
       "note": "before-1 允许这次技能请求继续检查。它没有改变运行模式或授予写权限。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-6",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-6",
       "title": "观察载入结果",
       "note": "after-1 观察的是执行器已有的结果。外层循环随后才记录配对的 tool.finished。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-7",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-7",
       "title": "返回载入状态",
       "note": "工具结果说明载入成功。技能正文会作为带来源的独立消息出现，工具返回值里只有状态。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-8",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-8",
       "title": "载入正文",
       "note": "查看 document-review 的实际资料及消息 ID。只读资料可以影响模型如何回答，不能新增权限。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-9",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-9",
       "title": "查看来源",
       "note": "第二次请求变成五条消息。对照工具结果与标有 skill 的资料，两者各有自己的消息 ID。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-10",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-10",
       "title": "请求看文档",
       "note": "助手依据现有任务选择 read_file，文件名为 README.md。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-11",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-11",
       "title": "发起读取",
       "note": "宿主开始检查 read-readme。它和载入技能是两个独立的工具调用。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-12",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-12",
       "title": "读取前检查",
       "note": "保护钩子允许读取 README.md。稍后对同一文件提出写入时，决定会不同。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-13",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-13",
       "title": "读取后观察",
       "note": "观察钩子接收读取结果的冻结副本，无权把它替换成另一份文件。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-14",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-14",
       "title": "取得文档",
       "note": "实际读回的 README.md 是演示工作区里的文件。与第 8 步的技能资料比较来源。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-15",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-15",
       "title": "准备保护演示",
       "note": "第三次请求同时包含技能资料和读取结果。资料中出现某个动作，不会让宿主自动执行它。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-16",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-16",
       "title": "提出替换",
       "note": "助手明确提出写入受保护文件。看到模型给出的目标和文本，还无法断定文件已经变化。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-17",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-17",
       "title": "进入执行器",
       "note": "protected-write 关联本次替换请求。往下找这一编号的钩子事件与最终结果。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-18",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-18",
       "title": "钩子拒绝",
       "note": "before-1 用 PRESERVE_README 拒绝替换。它发生在写入审批之前，时间线上没有文件确认事件。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-19",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-19",
       "title": "观察拒绝",
       "note": "after-1 的 allow 只说明观察步骤结束。它不会撤销前一个钩子的拒绝。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-20",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-20",
       "title": "拒绝结果",
       "note": "工具返回 HOOK_DENIED。判断是否实际写入，要看这条结果，不能只看最后一个钩子的决定。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-21",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-21",
       "title": "结果回填",
       "note": "第四次请求有九条消息。末尾的工具消息把拒绝原因交给模型，让它能够报告未执行的动作。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-22",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-22",
       "title": "如实说明",
       "note": "最终回答分别说明资料已载入、文档已读取和替换被拒绝。没有自动重试写入。"
     },
     {
-      "eventId": "1090d4c9-6ddd-409e-8b4a-c92977fa026b-23",
+      "eventId": "9f90f60f-58d9-4159-a7e9-df5e15256940-23",
       "title": "运行结束",
       "note": "completed 对应的是文档检查和拒绝演示，README.md 保持不变。"
     }

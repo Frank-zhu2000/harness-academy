@@ -59,7 +59,7 @@ function Playback({ trace, notes }: { trace: PublicTrace; notes: Readonly<Record
     else if (event.key === "ArrowLeft") { event.preventDefault(); jump(step - 1); }
     else if (event.key === " ") { event.preventDefault(); toggle(); }
   };
-  return <div className="player" data-testid="trace-player" tabIndex={0} aria-label="运行回放，聚焦后可用左右方向键跳步、空格播放或暂停" onKeyDown={onKeyDown}>
+  return <div className="player" data-testid="trace-player" role="region" tabIndex={0} aria-label="运行回放，聚焦后可用左右方向键跳步、空格播放或暂停" onKeyDown={onKeyDown}>
     <Controls step={step} count={trace.events.length} playing={playing} speed={speed} onJump={jump} onToggle={toggle} onSpeed={setSpeed} onReset={() => { setPlaying(false); setSpeed(1); setLocation({ step: 0, agentId: "" }); }} />
     {notice ? <p role="status" className="player-notice">{notice}</p> : null}
     <AgentTabs trace={trace} selected={agentId} onSelect={id => { setPlaying(false); setLocation({ step, agentId: id }); }} />

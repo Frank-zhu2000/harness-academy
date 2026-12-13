@@ -21,8 +21,7 @@ it("每一课都能从正文追溯到固定源码和主回放的全部事件", a
   }
 }, 20_000);
 
-it("课程草稿只允许录制来源待固定，正文结构与本地实验均应完整", async () => {
-  const report = await checkContent(process.cwd(), "draft");
-  expect(report.errors).toEqual([]);
-  expect(report.warnings.filter(warning => !warning.startsWith("回放来源尚未固定"))).toEqual([]);
+it.each<"draft" | "release">(["draft", "release"])("实际课程在 %s 检查中没有缺项或提示", async mode => {
+  const report = await checkContent(process.cwd(), mode);
+  expect(report).toEqual({ errors: [], warnings: [] });
 }, 20_000);

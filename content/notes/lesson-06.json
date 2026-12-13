@@ -9,202 +9,202 @@
   ],
   "steps": [
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-1",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-1",
       "title": "开始调查",
       "note": "主任务只调查 README 和指南中的链接，稍后另行提议保存一条约定。文件修订在完整案例中演示。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-2",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-2",
       "title": "主任务请求",
       "note": "观察主任务的工具箱与初始消息。稍后两份子任务请求会各自从独立上下文开始。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-3",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-3",
       "title": "拆分任务",
       "note": "一条 delegate_tasks 调用提交两个检查目标。记住输入顺序是 readme 在前、guide 在后。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-4",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-4",
       "title": "执行委派",
       "note": "调用编号为 main-delegate。父循环等待这次工具调用返回，子任务期间的事件共享一条时间线。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-5",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-5",
       "title": "派出 README",
       "note": "父任务记录第一个子任务的编号和目标。这个事件由父任务发出，下一条才是子运行开始。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-6",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-6",
       "title": "README 启动",
       "note": "main-readme 进入 readonly 模式。本次调查目标是 README.md。它可以在工作区内列目录、读文件和检查链接，不能写入或继续委派。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-7",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-7",
       "title": "派出指南",
       "note": "第一个子任务还没有结束，第二个已经启动。由此可以观察到两份调查的运行区间重叠。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-8",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-8",
       "title": "指南启动",
       "note": "main-guide 也从只读模式开始。筛选此任务时注意保留下来的全局序号。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-9",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-9",
       "title": "入口任务",
       "note": "main-readme 的首次请求只含自己的两条消息。展开工具定义，检查三个只读工具。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-10",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-10",
       "title": "指南任务",
       "note": "换到 main-guide 的首次请求。消息数同样是两条，任务内容、请求编号和快照均已改变。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-11",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-11",
       "title": "README 调用",
       "note": "第一个子任务提出两个动作，先读取 README.md，再让本地检查器判断链接文件是否存在。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-12",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-12",
       "title": "读取 README",
       "note": "请求路径是 README.md。文件内容和链接是否有效将由两条不同的工具结果回答。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-13",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-13",
       "title": "指南调用",
       "note": "第二个子任务也需要读取和检查。两个助手回答有相似的工具组合，但调用编号各自独立。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-14",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-14",
       "title": "读取指南",
       "note": "读取目标是 docs/guide.md。指南中的相对链接必须从 docs 目录解析。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-15",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-15",
       "title": "入口正文",
       "note": "README 实际写着 docs/start.md。看到文字还不能说明这个目标存在。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-16",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-16",
       "title": "检查入口链接",
       "note": "检查器只接收文件清单并读取本地文本，不运行这个仓库里的程序。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-17",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-17",
       "title": "指南正文",
       "note": "指南写着 ../OVERVIEW.md。先回到工作区根目录，再判断该文件是否存在。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-18",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-18",
       "title": "检查指南链接",
       "note": "此次请求属于 main-guide。即使两个检查交错返回，结果也可以通过调用编号区分。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-19",
-      "title": "入口坏链",
-      "note": "检查结果中 docs/start.md 的 exists 是 false。工具成功查出一处问题，本次工具本身没有失败。"
-    },
-    {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-20",
-      "title": "入口证据",
-      "note": "main-readme 收到自己的两条工具结果。它看不到另一个子任务的工具消息。"
-    },
-    {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-21",
-      "title": "入口结论",
-      "note": "子模型把文件名和缺失链接整理成结构化文本，供父任务汇总。"
-    },
-    {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-22",
-      "title": "入口运行结束",
-      "note": "completed 表示检查已完成，不表示 README 中没有坏链，也不表示已经修复。"
-    },
-    {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-23",
-      "title": "父级收集入口",
-      "note": "父任务记录 main-readme 完成。另一项调查仍在进行，委派工具尚未交回最终数组。"
-    },
-    {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-24",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-19",
       "title": "指南坏链",
-      "note": "第二份结果指出 ../OVERVIEW.md 不存在。返回顺序由实际执行决定。"
+      "note": "指南的链接检查先返回。../OVERVIEW.md 不存在，工具本身执行成功。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-25",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-20",
       "title": "指南证据",
-      "note": "在 main-guide 的第二份快照里找到自己的读取和链接检查结果，再切回入口任务对比。"
+      "note": "main-guide 的第二次请求只看见自己读到的指南和链接检查结果。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-26",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-21",
       "title": "指南结论",
       "note": "子模型把指南的坏链整理成报告。它没有修改 Markdown 文件。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-27",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-22",
       "title": "指南运行结束",
-      "note": "两份子运行到这里都已终止。还需要区分子运行的结束和父级收集结果。"
+      "note": "指南调查先结束。它查出了坏链，没有修改指南。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-28",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-23",
       "title": "父级收集指南",
-      "note": "父记录器登记第二份任务完成。回看两次 agent.finished，二者指向不同的 childId。"
+      "note": "父任务先收到了 main-guide 的报告，仍须等待入口文档调查完成。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-29",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-24",
+      "title": "入口坏链",
+      "note": "检查结果中 docs/start.md 的 exists 是 false。工具成功查出一处问题，本次工具本身没有失败。"
+    },
+    {
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-25",
+      "title": "入口证据",
+      "note": "main-readme 收到自己的两条工具结果。它看不到另一个子任务的工具消息。"
+    },
+    {
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-26",
+      "title": "入口结论",
+      "note": "子模型把文件名和缺失链接整理成结构化文本，供父任务汇总。"
+    },
+    {
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-27",
+      "title": "入口运行结束",
+      "note": "README 调查也已结束。两份子运行都已终止，接下来由父级收集第二份报告。"
+    },
+    {
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-28",
+      "title": "父级收集入口",
+      "note": "父任务收齐 main-readme 的报告。先完成的是指南调查，返回数组的第一项仍是先提交的 readme。"
+    },
+    {
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-29",
       "title": "合并报告",
       "note": "main-delegate 返回两个结果，按提交任务的顺序排列。父任务拿到调查结论，没有复制两份子会话的完整历史。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-30",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-30",
       "title": "主任务继续",
       "note": "对照主任务前后两次请求。新增的是委派调用和汇总结果，主任务不必逐条拼接两个子任务的输入。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-31",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-31",
       "title": "提出记忆",
       "note": "助手请求 remember。它提议保留一条文档约定，不把整个调查历史永久保存。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-32",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-32",
       "title": "进入记忆工具",
       "note": "主任务可以提出记忆申请，子任务不能。保存位置由宿主决定。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-33",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-33",
       "title": "展示原文",
       "note": "状态为 proposed。这里记录的是待确认文本，此时不能宣布已经保存。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-34",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-34",
       "title": "独立确认",
       "note": "这次确认只针对记忆原文。主任务没有借用计划批准，也没有要求改动示例文档。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-35",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-35",
       "title": "同意保存",
       "note": "确认方给出 allow。宿主还要确认审批过程中存储内容没有变化。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-36",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-36",
       "title": "保存完成",
       "note": "accepted 表示专用记忆文件已更新。当前快照仍保持原样，要在新运行里检查载入情况。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-37",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-37",
       "title": "返回保存结果",
       "note": "工具返回 MEMORY_ACCEPTED。这里的结果消息属于 tool，不能把它当作会话启动时的 memory 消息。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-38",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-38",
       "title": "最后一次请求",
       "note": "主任务已收到保存结果，但本次会话中没有新注入的 memory 消息。和新会话第 2 步对照。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-39",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-39",
       "title": "汇报范围",
       "note": "最终回答说明调查完成、工作区未修改、记忆下次加载。三项结论分别有自己的证据。"
     },
     {
-      "eventId": "8053cb0e-eff6-4c02-a8e5-2b0ac451f4b1-40",
+      "eventId": "03bde3c5-9f49-41c8-884f-014b2feaca6b-40",
       "title": "父运行结束",
       "note": "父任务收尾晚于两份子任务。沿着全局序号回看，子任务没有在父任务结束后追加新事件。"
     }

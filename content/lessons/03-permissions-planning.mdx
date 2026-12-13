@@ -70,7 +70,7 @@
 
 在第 14 步，确认的是三条计划。到第 21 步，检查写入摘要里的 `hello.ts` 和 `greet` 实现。比较第 23 步返回的字节数与第 27 步读回的完整文本，再判断可以对外报告什么。
 
-展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，当前回放是脚本模型驱动的内核执行记录，录制版本仍待固定。
+展开一组步骤，点击其中一行即可定位到播放器。讲解由作者编写，这份确定性演示由本课固定版本的 CLI 录制。
 
 <details className="step-group">
 <summary>第 1–6 步 · 读取并确认演示需求</summary>
@@ -144,6 +144,8 @@
 
 [检查写入被拒绝的回放](/playground/lesson-03-denied/)。对照成功分支的第 21 步，找到 `APPROVAL_DENIED` 和原调用 ID。拒绝后没有文件读回，结束说明明确标注任务尚未完成。
 
+再打开独立问候案例的[允许写入](/playground/hello-workspace-scripted/)和[拒绝写入](/playground/hello-workspace-denied/)分支。对照[真实模型录制](/playground/hello-workspace-live/)第 29 步读回的文件，想一想空字符串和只含空格的输入会得到相同的问候吗？
+
 <h2 id="practice">本地复现</h2>
 
 从已有课程标签的仓库根目录开始，准备 Git、Node.js 22.22.2 和 npm 10.9.7。打开新终端，选择一种操作系统。确认副本的提交以 `7f36727` 开头后再做实验。首次安装需要 npm 源或可用缓存，脚本模式无需模型密钥。
@@ -153,10 +155,10 @@
 <details className="lab">
 <summary>Windows PowerShell</summary>
 
-示例将实验目录放在 F 盘。若磁盘布局不同，请换成仓库之外可写的目录。临时目录设置只影响当前终端。
+从仓库根目录执行。第一行在仓库的同级目录选择一个新路径，请确认上级目录可写。临时目录设置只影响当前终端。
 
 ```powershell
-$lab = Join-Path 'F:\tmp\harness_learning_doc' ([guid]::NewGuid().ToString())
+$lab = Join-Path (Split-Path -Parent (Get-Location).Path) ("harness-lab-" + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $lab -Force | Out-Null
 $env:TEMP = $lab
 $env:TMP = $lab

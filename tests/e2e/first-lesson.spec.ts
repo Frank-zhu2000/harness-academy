@@ -1,3 +1,4 @@
+import { sitePath } from "../helpers/site-path.js";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { parseTrace } from "@harness/contracts";
@@ -12,7 +13,7 @@ async function openReplayAndRefresh(page: Page, traceId: string) {
 }
 
 test("第六课区分父子上下文、记忆审批与新会话，再检查完整案例", async ({ page }) => {
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   await page.getByRole("link", { name: "只读子任务与记忆", exact: true }).click();
   await expect(page.getByRole("heading", { name: "只读委派：共享预算，隔离上下文", exact: true })).toBeVisible();
   await openReplayAndRefresh(page, "lesson-06-scripted");
@@ -24,7 +25,7 @@ test("第六课区分父子上下文、记忆审批与新会话，再检查完�
   await page.getByRole("button", { name: /记忆提议.*已确认保存/ }).click();
   await expect(page.getByTestId("event-content")).toContainText("下次");
   await page.screenshot({ path: test.info().outputPath("t08-delegation-desktop.png"), fullPage: true });
-  await page.goto("./learn/subagents-memory/");
+  await page.goto(sitePath("./learn/subagents-memory/"));
   await page.getByRole("link", { name: "检查新会话的已确认记忆", exact: true }).click();
   await page.getByRole("button", { name: /请求模型/ }).first().click();
   await expect(page.locator(".message-stack .source-badge").filter({ hasText: "已确认记忆" })).toBeVisible();
@@ -33,21 +34,21 @@ test("第六课区分父子上下文、记忆审批与新会话，再检查完�
   await page.screenshot({ path: test.info().outputPath("t08-memory-mobile.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("./learn/subagents-memory/");
-  await page.getByRole("link", { name: "检查 repo-review 完整回放", exact: true }).click();
+  await page.goto(sitePath("./learn/subagents-memory/"));
+  await page.getByRole("link", { name: "检查 repo-review 脚本回放", exact: true }).click();
   await expect(page.getByRole("button", { name: /请求确认/ })).toHaveCount(4);
   await page.getByRole("button", { name: /请求确认/ }).last().click();
   await expect(page.getByTestId("event-content")).toContainText("跨会话记忆原文");
   await page.getByRole("button", { name: /运行结束/ }).last().click();
   await expect(page.getByTestId("event-content")).toContainText("本地链接检查");
-  await page.goto("./learn/subagents-memory/");
+  await page.goto(sitePath("./learn/subagents-memory/"));
   await page.getByRole("link", { name: "检查 repo-review 拒绝回放", exact: true }).click();
   await page.getByRole("button", { name: /运行结束/ }).last().click();
   await expect(page.getByTestId("event-content")).toContainText("未声明整体完成");
 });
 
 test("第五课展示按需技能与钩子拒绝，资料来源和未执行结果清楚", async ({ page }) => {
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   await page.getByRole("link", { name: "Skills 与 Hooks", exact: true }).click();
   await expect(page.getByRole("heading", { name: "资料与宿主行为的边界", exact: true })).toBeVisible();
   await openReplayAndRefresh(page, "lesson-05-scripted");
@@ -67,12 +68,12 @@ test("第五课展示按需技能与钩子拒绝，资料来源和未执行结�
   await page.getByRole("button", { name: "请求上下文", exact: true }).click();
   await page.screenshot({ path: test.info().outputPath("t07-skills-mobile.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.goto("./learn/skills-hooks/");
+  await page.goto(sitePath("./learn/skills-hooks/"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("第四课回放保留清理与摘要前后快照，摘要来源可辨认", async ({ page }) => {
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   await page.getByRole("link", { name: "上下文工程", exact: true }).click();
   await expect(page.getByRole("heading", { name: "历史记录与请求工作集", exact: true })).toBeVisible();
   await openReplayAndRefresh(page, "lesson-04-scripted");
@@ -100,7 +101,7 @@ test("第四课回放保留清理与摘要前后快照，摘要来源可辨认",
   await page.screenshot({ path: test.info().outputPath("t06-context-mobile.png"), fullPage: true });
   await page.getByRole("button", { name: "请求上下文", exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.goto("./learn/context-engineering/");
+  await page.goto(sitePath("./learn/context-engineering/"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -108,7 +109,7 @@ test("从首页读第一课并检查单步、回退、上下文与播放", async
   const failures: string[] = [];
   page.on("pageerror", error => { failures.push(error.message); });
   page.on("response", response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   await page.getByRole("link", { name: /开始第一课/ }).click();
   await expect(page.getByRole("heading", { name: "最小 Agent Loop", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "本地复现", exact: true })).toBeVisible();
@@ -137,7 +138,7 @@ test("从首页读第一课并检查单步、回退、上下文与播放", async
 
 test("390px 手机用标签切换上下文，页面无横向溢出", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./playground/lesson-01-scripted/");
+  await page.goto(sitePath("./playground/lesson-01-scripted/"));
   await expect(page.getByTestId("step-position")).toHaveText("1 / 8");
   await page.getByRole("button", { name: "下一步", exact: true }).click();
   await page.getByRole("button", { name: "请求上下文", exact: true }).click();
@@ -145,14 +146,14 @@ test("390px 手机用标签切换上下文，页面无横向溢出", async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("button", { name: "事件与结果", exact: true }).click();
   await expect(page.getByRole("heading", { name: "运行时间线" })).toBeVisible();
-  await page.goto("./learn/minimal-loop/");
+  await page.goto(sitePath("./learn/minimal-loop/"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("静态深层页面刷新仍可加载，错误轨迹有中文提示", async ({ page }) => {
-  await page.goto("./playground/lesson-01-scripted/");
+  await page.goto(sitePath("./playground/lesson-01-scripted/"));
   await page.reload();
   await expect(page.getByTestId("step-position")).toHaveText("1 / 8");
   await page.route("**/academy/traces/lesson-01-scripted.json", route => route.fulfill({ json: { schemaVersion: "999" } }));
@@ -172,14 +173,14 @@ test("轨迹里的 HTML 与脚本标签只作为文本显示", async ({ page }) 
     first.payload.input = text;
     await route.fulfill({ json: trace });
   });
-  await page.goto("./playground/lesson-01-scripted/");
+  await page.goto(sitePath("./playground/lesson-01-scripted/"));
   await expect(page.getByTestId("event-content")).toHaveText(text);
   await expect(page.locator(".event-detail img, .event-detail script")).toHaveCount(0);
   expect(await page.evaluate(() => Object.hasOwn(window, "__harnessInjected"))).toBe(false);
 });
 
 test("第二课从清单进入，回放两个注册工具并保留结果调用 ID", async ({ page }) => {
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   await expect(page.getByRole("link", { name: "工具与事件", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "工具与事件", exact: true }).click();
   await expect(page.getByRole("heading", { name: "工具与事件", exact: true })).toBeVisible();
@@ -202,7 +203,7 @@ test("第三课能分别检查计划与写入审批，再查看拒绝分支", as
   const failures: string[] = [];
   page.on("pageerror", error => { failures.push(error.message); });
   page.on("response", response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
-  await page.goto("./");
+  await page.goto(sitePath("./"));
   await page.getByRole("link", { name: "权限与计划", exact: true }).click();
   await expect(page.getByRole("heading", { name: "批准计划之后，写入仍要确认", exact: true })).toBeVisible();
   await page.getByRole("link", { name: /查看运行回放/ }).click();
@@ -216,7 +217,7 @@ test("第三课能分别检查计划与写入审批，再查看拒绝分支", as
   await expect(page.getByTestId("event-content")).toContainText("export function greet");
   await page.getByRole("button", { name: /运行结束/ }).click();
   await expect(page.getByTestId("event-content")).toContainText("文件内容符合要求");
-  await page.goto("./learn/permissions-planning/");
+  await page.goto(sitePath("./learn/permissions-planning/"));
   await page.getByRole("link", { name: "检查写入被拒绝的回放", exact: true }).click();
   await page.getByRole("button", { name: /工具结果/ }).last().click();
   await expect(page.getByTestId("event-content")).toContainText("APPROVAL_DENIED");
@@ -224,7 +225,7 @@ test("第三课能分别检查计划与写入审批，再查看拒绝分支", as
   await expect(page.getByTestId("event-content")).toContainText("尚未完成");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.goto("./learn/permissions-planning/");
+  await page.goto(sitePath("./learn/permissions-planning/"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(failures).toEqual([]);
 });

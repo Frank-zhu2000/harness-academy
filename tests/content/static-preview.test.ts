@@ -21,9 +21,12 @@ await import(pathToFileURL(script).href);
 let status;
 let headers;
 let body;
-await handler({ url, method }, {
-  writeHead(code, values) { status = code; headers = values; },
-  end(value) { body = value === undefined ? "" : String(value); },
+await new Promise((resolve, reject) => {
+  handler({ url, method }, {
+    writeHead(code, values) { status = code; headers = values; },
+    end(value) { body = value === undefined ? "" : String(value); resolve(); },
+    destroy() { reject(new Error("响应意外中止")); },
+  });
 });
 process.stdout.write(JSON.stringify({ status, headers, body }));
 `;

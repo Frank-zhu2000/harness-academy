@@ -5,12 +5,14 @@
   "title": "第一课：读取需求并结束循环",
   "capture": {
     "mode": "scripted",
-    "recordedAt": "2026-11-28T11:51:37.004Z",
+    "recordedAt": "2026-12-12T17:08:05.476Z",
     "modelLabel": "固定脚本模型",
     "sanitized": true
   },
   "source": {
-    "kind": "draft",
+    "kind": "pinned",
+    "tag": "course-v1-01",
+    "commit": "4922e79f900f30bfb023f8efd4a609cb3b8ea6ad",
     "files": [
       {
         "path": "packages/core/src/loop.ts",
@@ -21,20 +23,20 @@
         "sha256": "2845c541ccc54593d79cb719592daa93155da518a4ff3984616745bb7f701778"
       },
       {
-        "path": "packages/runtime/src/tools/files.ts",
-        "sha256": "df51e7b21809d47374e3d80f7236b1d852eb23aa383fcfcf9d9aea0a59796490"
+        "path": "packages/runtime/src/models/lesson-01.ts",
+        "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
       },
       {
         "path": "packages/runtime/src/policy/workspace.ts",
         "sha256": "0ef77d2cef05b57bcfdd1d798477e3af18fa366cc57bd37d5968bc8a742cf679"
       },
       {
-        "path": "packages/runtime/src/trace/recorder.ts",
-        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
+        "path": "packages/runtime/src/tools/files.ts",
+        "sha256": "df51e7b21809d47374e3d80f7236b1d852eb23aa383fcfcf9d9aea0a59796490"
       },
       {
-        "path": "packages/runtime/src/models/lesson-01.ts",
-        "sha256": "94646255c9c15d352a89d203d8a44841ceef586b3ef7afb6638d1a34a77e2878"
+        "path": "packages/runtime/src/trace/recorder.ts",
+        "sha256": "33320c423dc34fd5e87b4c835db6401d66c70eb3dce875112543f0a4cba9dd59"
       }
     ]
   },
@@ -138,17 +140,22 @@
     "model-request": {
       "path": "packages/core/src/loop.ts",
       "startLine": 37,
-      "endLine": 38
+      "endLine": 37
     },
     "tool-execute": {
       "path": "packages/core/src/loop.ts",
       "startLine": 67,
-      "endLine": 68
+      "endLine": 67
+    },
+    "read-file": {
+      "path": "packages/runtime/src/tools/files.ts",
+      "startLine": 24,
+      "endLine": 24
     }
   },
   "events": [
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-1",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-1",
       "seq": 1,
       "agentId": "main",
       "parentAgentId": null,
@@ -161,7 +168,7 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-2",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-2",
       "seq": 2,
       "agentId": "main",
       "parentAgentId": null,
@@ -175,7 +182,7 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-3",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-3",
       "seq": 3,
       "agentId": "main",
       "parentAgentId": null,
@@ -208,7 +215,7 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-4",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-4",
       "seq": 4,
       "agentId": "main",
       "parentAgentId": null,
@@ -226,11 +233,11 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-5",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-5",
       "seq": 5,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 22,
+      "atMs": 21,
       "anchorId": null,
       "type": "tool.finished",
       "payload": {
@@ -241,7 +248,7 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-6",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-6",
       "seq": 6,
       "agentId": "main",
       "parentAgentId": null,
@@ -255,7 +262,7 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-7",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-7",
       "seq": 7,
       "agentId": "main",
       "parentAgentId": null,
@@ -279,11 +286,11 @@
       }
     },
     {
-      "id": "493c7366-6438-4687-8bfb-79508aedd9fc-8",
+      "id": "f1fd1af2-f550-47a0-9c6f-8769a6e6f96c-8",
       "seq": 8,
       "agentId": "main",
       "parentAgentId": null,
-      "atMs": 25,
+      "atMs": 24,
       "anchorId": null,
       "type": "run.finished",
       "payload": {

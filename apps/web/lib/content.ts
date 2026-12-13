@@ -25,19 +25,28 @@ async function readJson(relative: string): Promise<unknown> {
   return JSON.parse(await readFile(path.join(repositoryRoot, relative), "utf8"));
 }
 
+export async function loadLessonTrace(lesson: Lesson, traceId: string) {
+  if (!lesson.traceIds.includes(traceId)) throw new Error("回放未登记在关联课程中：" + traceId);
+  const trace = parseTrace(await readJson("apps/web/public/academy/traces/" + traceId + ".json"));
+  if (trace.id !== traceId || trace.lessonId !== lesson.id) throw new Error("回放编号或课程不一致：" + traceId);
+  if (trace.source.kind === "pinned" && !isDeepStrictEqual(trace.source, lesson.codeRef)) {
+    throw new Error("录制来源与课程版本不一致：" + traceId);
+  }
+  return trace;
+}
+
 // 仅构建时读取，不把整份轨迹、源码包或文件系统依赖交给文章的客户端组件。
 export async function loadStudyGuide(lesson: Lesson) {
   if (!lesson.notesPath) return null;
   const traceId = lesson.traceIds[0];
   if (!traceId) throw new Error("讲解缺少课程短演示");
-  const [source, recording, annotations] = await Promise.all([
+  const [source, trace, annotations] = await Promise.all([
     readJson(`apps/web/public/academy/courses/${lesson.id}.json`),
-    readJson(`apps/web/public/academy/traces/${traceId}.json`),
+    loadLessonTrace(lesson, traceId),
     readJson(lesson.notesPath),
   ]);
   const course = parseCourseBundle(source);
-  const trace = parseTrace(recording);
-  if (course.lessonId !== lesson.id || trace.id !== traceId || !isDeepStrictEqual(course.source, lesson.codeRef) ||
+  if (course.lessonId !== lesson.id || !isDeepStrictEqual(course.source, lesson.codeRef) ||
       course.files.some(file => createHash("sha256").update(file.text).digest("hex") !== file.sha256)) {
     throw new Error(`课程或源码与清单不一致：${lesson.id}`);
   }
@@ -45,13 +54,10 @@ export async function loadStudyGuide(lesson: Lesson) {
 }
 export type StudyGuide = NonNullable<Awaited<ReturnType<typeof loadStudyGuide>>>;
 
-
-// 导读只链接已经能打开的回放，不登记为满足发布要求的完整案例。
 async function verifyIntroBranch(lesson: Lesson, traceId: string, status: "completed" | "failed") {
-  if (!lesson.traceIds.includes(traceId)) throw new Error("案例回放未登记在关联课程中：" + traceId);
-  const trace = parseTrace(await readJson("apps/web/public/academy/traces/" + traceId + ".json"));
+  const trace = await loadLessonTrace(lesson, traceId);
   const last = trace.events.at(-1);
-  if (trace.id !== traceId || trace.lessonId !== lesson.id || trace.capture.mode !== "scripted" ||
+  if (trace.capture.mode !== "scripted" ||
       last?.type !== "run.finished" || last.payload.status !== status) {
     throw new Error("案例回放与导读的模式、课程或结果不一致：" + traceId);
   }
@@ -71,11 +77,22 @@ export async function loadCaseIntroductions() {
         [entry.allow.traceId, entry.deny.traceId].some(id => !id.startsWith(entry.id + "-"))) {
       throw new Error("独立案例回放未使用对应案例编号：" + entry.id);
     }
-    await Promise.all([
+    const registered = curriculum.cases.find(item => item.id === entry.id);
+    if (registered && (registered.lessonId !== lesson.id || registered.scriptedTraceId !== entry.allow.traceId ||
+        entry.recordingKind !== "case-scripted")) {
+      throw new Error("案例导读与正式清单不一致：" + entry.id);
+    }
+    const [recording] = await Promise.all([
+      registered?.liveTraceId ? loadLessonTrace(lesson, registered.liveTraceId) : null,
       verifyIntroBranch(lesson, entry.allow.traceId, "completed"),
       verifyIntroBranch(lesson, entry.deny.traceId, "failed"),
     ]);
-    return { ...entry, lesson };
+    if (recording && (recording.capture.mode !== "live" || recording.source.kind !== "pinned" ||
+        !recording.id.startsWith(entry.id + "-"))) {
+      throw new Error("真实回放与案例或固定来源不一致：" + entry.id);
+    }
+    const live = recording ? { id: recording.id, capture: recording.capture } : null;
+    return { ...entry, lesson, live };
   }));
 }
 
