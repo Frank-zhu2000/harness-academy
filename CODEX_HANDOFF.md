@@ -7,6 +7,8 @@
 
 ## 最新执行进度（2026-12-13）
 
+[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)。[首次发布验收](docs/verification/2026-12-13-t14-pages.md)保存实际提交、运行记录、归档摘要和线上检查范围。
+
 六课与两个案例的[录制和人工审阅](docs/verification/2026-12-13-t12-live.md)已完成。14 份轨迹、6 份逐步讲解和正式清单通过严格检查。后续从[最新交接入口](docs/handoff/START_HERE.md)查阅[唯一计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md)和验收记录。用户已确认代码与课程内容可公开展示，保留其他权利。原仓库已公开，后续发布遵循[发布核对表](docs/release-checklist.md)。
 
 ## 历史执行进度（2026-12-12）

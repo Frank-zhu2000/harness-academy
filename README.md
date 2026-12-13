@@ -1,8 +1,17 @@
 # Harness Academy
 
-> **2026-12-13 · 课程站**　六课正文、首页总览、案例导读和术语已完成。六课的[历史脚本录制](docs/verification/2026-12-13-t12-historical-recordings.md)和[两个真实模型案例](docs/verification/2026-12-13-t12-live.md)已经审阅并登记。阅读和回放无需配置密钥。代码与课程内容获准公开展示，权利人保留其他权利。
->
-> 接手请先读[交接入口](docs/handoff/START_HERE.md)。[详细交接](docs/handoff/2026-11-30-agent-handoff.md)与[恢复包](docs/handoff/packages/README.md)保存的是 11 月 30 日的历史检查点。
+[![课程站验收](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml)
+
+**[进入课程站](https://frank-zhu2000.github.io/harness-academy/)**　·　[从第一课开始](https://frank-zhu2000.github.io/harness-academy/learn/minimal-loop/)　·　[先看一次运行](https://frank-zhu2000.github.io/harness-academy/playground/lesson-01-scripted/?step=2)
+
+六课已经开放。沿着一次真实的工具调用，查看模型收到的请求、宿主执行的操作，以及结果如何进入下一轮上下文。浏览器可直接回放，无需 API Key。
+
+| 案例 | 可以检查什么 |
+| --- | --- |
+| [写出第一个问候文件](https://frank-zhu2000.github.io/harness-academy/cases/hello-workspace/) | 计划获准后，为什么写入还要再确认一次？ |
+| [修复仓库里的文档链接](https://frank-zhu2000.github.io/harness-academy/cases/repo-review/) | 两个只读子任务如何交回证据，主任务怎样修复并验证链接？ |
+
+每个案例都有脚本允许、脚本拒绝和真实模型录制三条入口。[首次发布验收](docs/verification/2026-12-13-t14-pages.md)记录了实际部署与线上检查。
 
 ## 项目定位
 
@@ -28,6 +37,10 @@
 | [T10 验证记录](docs/verification/2026-11-30-t10.md) | 深链接、回放控制、独立快照、源码/Diff、317 项测试与双路径静态验收 |
 | [T11 起步记录](docs/verification/2026-11-30-t11-start.md) | PR #3 合并回执、内容分级检查器、331 项测试与仍未完成的发布条件 |
 | [T11 第一课样课](docs/verification/2026-12-12-t11-lesson-01.md) | 九节正文、逐步回放、源码精读、实验、双路径验收与待办 |
+| [T11 主线复验](docs/verification/2026-12-12-t11-main.md) | 合并后主线的两套独立构建与浏览器复验 |
+| [T12 真实录制与审阅](docs/verification/2026-12-13-t12-live.md) | 原版 CLI、逐项确认和回放来源 |
+| [T13 本地验收](docs/verification/2026-12-13-t13-static.md) | 根路径、项目子路径、键盘与移动端 |
+| [T14 首次公开发布](docs/verification/2026-12-13-t14-pages.md) | 线上验收、产物摘要与回滚准备 |
 | [可见会话归档](docs/handoff/2026-11-28-session-conversation.md) | 从本地会话日志导出的用户与助手发言，不含内部推理或工具日志 |
 
 ## 本地开发
@@ -101,30 +114,16 @@ CLI 默认确定性演示，无需 API Key；只有显式 `--model live` 才读�
 
 需要保留私有原始录制时，在 CLI 命令后加 `--record <仓库和工作区之外的新文件>`；父目录必须已存在，文件不能覆盖，公开使用前仍需脱敏和审阅。测试及验证见 [T02 验证记录](docs/verification/2026-11-28-t02.md)。
 
-`packages/contracts` 提供 `parseTrace()`、`parseCurriculum()` 与对应的 Schema 和推导类型。`tests/helpers/trace.ts` 的数据仅用于测试，不是课程录制。完整课程验收仍按实施计划逐项推进。
+`packages/contracts` 提供 `parseTrace()`、`parseCurriculum()` 与对应的 Schema 和推导类型。`tests/helpers/trace.ts` 的数据仅用于测试，不是课程录制。正式记录见[唯一实施计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md)。
 
-## 六课
+## 回放来源与许可
 
-1. 最小 Agent Loop。
-2. 工具系统与结构化事件。
-3. 权限、写入与计划模式。
-4. 上下文管理与不可变请求快照。
-5. Skills 与 Hooks。
-6. 只读子 Agent 与确认后的持久记忆。
+- **确定性演示**（`scripted`）使用预设模型响应，真实执行教学内核、工具和审批流程。六课和两个案例可用同版本的 CLI 离线复现。
+- **真实模型录制**（`live`）保存用户授权后的实际运行。播放器标明模型、时间与课程版本。重跑时回答和工具调用顺序可能变化。
+- 课程站获准公开展示原创文章、图解、脱敏回放、教学源码、版本差异（Diff）及回放中的代码，权利人保留其他权利。第三方资料按各自许可使用。
 
-两个案例：生成第一个文件；调查并修复演示仓库的文档链接。
+网站只读取静态数据，不在浏览器里调用模型、执行样例或保存模型密钥。详见[运行与审阅边界](docs/security.md)。
 
-## 实施顺序
+## 维护与交接
 
-1. **先闭环第一课：** CLI → 执行记录 → 静态网页回放。
-2. **再逐课推进：** 固定每课真实代码里程碑，避免六套重复源码。
-3. **最后完整验收：** 文章、Diff、案例、真实录制、移动端和 GitHub 子路径。
-4. **获授权后发布：** 单独确认 Git 操作、真实模型调用、许可、CI/CD 与公开部署。
-
-## 不混称
-
-- `scripted`：固定模型响应，但真实执行教学循环、工具、审批和记录；界面标明“确定性演示”。
-- `live`：用户授权后的真实模型运行录制，记录模型、时间与代码版本；不能保证重跑逐字相同。
-- 六课内核已通过 PR #1 合并到 main。T09 的源码包与 Diff 固定完整 SHA，原始轨迹仍保留各自录制来源；不能把源码包固定版本冒充历史轨迹已经重新录制。release 内容验收仍待后续任务，文档测试样例不替代实际验证。
-
-首版不做在线执行、浏览器 API Key、账号数据库、任意 shell 或生产级隔离平台。
+维护者请先读[交接入口](docs/handoff/START_HERE.md)和[发布核对表](docs/release-checklist.md)。[旧交接记录](docs/handoff/2026-11-30-agent-handoff.md)与[恢复包](docs/handoff/packages/README.md)仅用于复原历史检查点。

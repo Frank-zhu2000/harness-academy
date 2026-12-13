@@ -148,6 +148,7 @@ test("学习路径从课程清单逐页验证标题、邻课、回放和双宽�
     expect(count).toBe(readerScope === "integration" ? 31 : 27);
   }
   await openReaderPage(page, base, "./", /运行过程/u);
+  await expect(page.getByRole("banner").getByText("六课已开放", { exact: true })).toBeVisible();
   const primary = page.getByRole("link", { name: "开始第一课" });
   const replay = page.getByRole("link", { name: "先看一次运行" });
   await expect(primary).toHaveAttribute("href", readerHref(base, "learn/minimal-loop/"));
