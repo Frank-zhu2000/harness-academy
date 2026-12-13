@@ -1,8 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
+import AboutPage from "../../apps/web/app/about/page.js";
 import CasePage from "../../apps/web/app/cases/[caseId]/page.js";
 import Playground from "../../apps/web/app/playground/[traceId]/page.js";
 import { loadCurriculum, loadLessonTrace } from "../../apps/web/lib/content.js";
+
+it("关于页说明课程内容的展示范围，避免把展示授权写成开源许可", () => {
+  const page = renderToStaticMarkup(AboutPage());
+  for (const word of ["教学源码", "Diff", "回放中的代码", "原创文章", "图解", "脱敏回放", "公开展示", "保留其他权利"]) {
+    expect(page).toContain(word);
+  }
+  expect(page).not.toMatch(/尚未公开发布|发布前确认授权范围|采用 MIT|已上线/u);
+});
 
 it("构建时按每份回放标明录制方式、模型、日期与对应版本", async () => {
   const { lessons } = await loadCurriculum();

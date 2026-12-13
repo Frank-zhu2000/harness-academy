@@ -148,7 +148,10 @@ test("从补充阅读用键盘进入术语表与关于页，并回到对应课�
   await expect(page).toHaveURL(new URL("about/", home).href);
   await expect(page.getByRole("heading", { name: "关于 Harness Academy", level: 1 })).toBeVisible();
   await page.reload();
-  await expect(page.getByText("发布前确认授权范围", { exact: false })).toBeVisible();
+  const license = page.getByRole("region", { name: "参考来源与许可" });
+  await expect(license).toContainText("公开展示");
+  await expect(license).toContainText("教学源码");
+  await expect(license).toContainText("保留其他权利");
   await expect(page.getByRole("heading", { name: "脚本演示与真实录制" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "参考来源与许可" })).toBeVisible();
   expect(errors).toEqual([]);

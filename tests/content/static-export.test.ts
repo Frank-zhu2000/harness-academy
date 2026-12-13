@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, symlink, writeFile } from "node:fs/promises";
+import { link, mkdir, mkdtemp, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { checkStatic } from "../../scripts/check-static.js";
@@ -59,6 +59,14 @@ it("不把源码和 Diff 教学文本当成执行依赖，仍检查宿主路径�
   expect(errors.some(error => error.includes("source.txt"))).toBe(true);
   expect(errors.some(error => error.includes("lesson.diff"))).toBe(true);
   expect(JSON.stringify(errors)).not.toContain(marker);
+});
+
+it("打包前拒绝硬链接，即使目标和副本都是普通的站内文件", async () => {
+  const root = await site("");
+  await link(path.join(root, "style.css"), path.join(root, "alias.css"));
+  const { errors } = await checkStatic(root, "");
+  expect(errors).toContain("不允许硬链接：alias.css");
+  expect(errors).toContain("不允许硬链接：style.css");
 });
 
 it("不跟随导出目录内的目录链接", async () => {

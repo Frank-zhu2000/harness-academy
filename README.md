@@ -1,6 +1,6 @@
 # Harness Academy
 
-> **2026-12-13 · 私有开发版**　六课正文、首页总览、案例导读和术语已完成。六课的[历史脚本录制](docs/verification/2026-12-13-t12-historical-recordings.md)和[两个真实模型案例](docs/verification/2026-12-13-t12-live.md)已经审阅并登记。阅读和回放无需配置密钥。尚未公开发布。
+> **2026-12-13 · 课程站**　六课正文、首页总览、案例导读和术语已完成。六课的[历史脚本录制](docs/verification/2026-12-13-t12-historical-recordings.md)和[两个真实模型案例](docs/verification/2026-12-13-t12-live.md)已经审阅并登记。阅读和回放无需配置密钥。代码与课程内容获准公开展示，权利人保留其他权利。
 >
 > 接手请先读[交接入口](docs/handoff/START_HERE.md)。[详细交接](docs/handoff/2026-11-30-agent-handoff.md)与[恢复包](docs/handoff/packages/README.md)保存的是 11 月 30 日的历史检查点。
 
@@ -8,7 +8,7 @@
 
 一套面向中文开发者的 Coding Agent / Harness 教学项目：**六课渐进代码 + 原创教程 + 可检查的运行轨迹**。
 
-读者在浏览器直接阅读与回放，下载代码后可用确定性模型复现，无需先准备 API Key。网站采用 TypeScript strict、Next.js 静态导出，计划部署到 GitHub Project Pages 的 `/harness-academy/` 子路径。
+读者在浏览器直接阅读与回放，下载代码后可用确定性模型复现，无需先准备 API Key。网站采用 TypeScript strict、Next.js 静态导出，构建目标为 GitHub Project Pages 的 `/harness-academy/` 子路径。
 
 ## 文档入口
 

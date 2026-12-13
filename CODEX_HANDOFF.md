@@ -7,7 +7,7 @@
 
 ## 最新执行进度（2026-12-13）
 
-六课与两个案例的[录制和人工审阅](docs/verification/2026-12-13-t12-live.md)已完成。14 份轨迹、6 份逐步讲解和正式清单通过严格检查。后续从[最新交接入口](docs/handoff/START_HERE.md)查阅[唯一计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md)和验收记录。公开发布需另行确认许可、对外范围与部署权限。
+六课与两个案例的[录制和人工审阅](docs/verification/2026-12-13-t12-live.md)已完成。14 份轨迹、6 份逐步讲解和正式清单通过严格检查。后续从[最新交接入口](docs/handoff/START_HERE.md)查阅[唯一计划](docs/superpowers/plans/2026-11-28-harness-academy-v1-plan.md)和验收记录。用户已确认代码与课程内容可公开展示，保留其他权利。原仓库已公开，后续发布遵循[发布核对表](docs/release-checklist.md)。
 
 ## 历史执行进度（2026-12-12）
 
