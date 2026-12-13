@@ -13,6 +13,35 @@ async function fits(page: Page) {
   expect(width.scroll).toBeLessThanOrEqual(width.viewport);
 }
 
+test("手机标题末行不会只剩一个汉字和句号", async ({ page }) => {
+  for (const route of ["./", "./playground/lesson-01-scripted/"]) {
+    await page.goto(sitePath(route));
+    const title = page.getByRole("heading", { level: 1 });
+    await expect(title).toBeVisible();
+    await expect(page.locator(".preview-label")).toBeHidden();
+    const lines = await title.evaluate(async element => {
+      await document.fonts.ready;
+      // 比较实际渲染位置，覆盖跨越强调文字的标题。
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const counts = new Map<number, number>();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? "";
+        for (let index = 0; index < text.length; index++) {
+          if (!/\p{L}/u.test(text.charAt(index))) continue;
+          const range = document.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + 1);
+          const top = Math.round(range.getBoundingClientRect().top);
+          counts.set(top, (counts.get(top) ?? 0) + 1);
+        }
+      }
+      return Array.from(counts.values());
+    });
+    expect.soft(lines.at(-1), route).toBeGreaterThan(1);
+    await fits(page);
+  }
+});
+
 test("竖屏触控切换事件、上下文、历史和源码，刷新保留同一次请求", async ({ page }) => {
   await page.goto(sitePath("./playground/lesson-01-scripted/?step=6"));
   const position = page.getByTestId("step-position");

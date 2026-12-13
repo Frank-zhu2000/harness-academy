@@ -1,5 +1,7 @@
 # 从这里接手
 
+**[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)**　[首次发布验收](../verification/2026-12-13-t14-pages.md)记录首次签收的提交、产物与回滚依据。后续版本以 [Pages 工作流](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml)和实际站点为准。
+
 **2026-12-13 · 课程站接手入口**　已在 `bcf89313` 完成 [T11 主线复验](../verification/2026-12-12-t11-main.md)。T12 经[真实录制与人工审阅](../verification/2026-12-13-t12-live.md)后完成登记，T11 步骤 5 已在登记后的开发副本通过。先读[唯一计划](../superpowers/plans/2026-11-28-harness-academy-v1-plan.md)、[历史录制验收](../verification/2026-12-13-t12-historical-recordings.md)、[安全边界](../security.md)和[发布核对表](../release-checklist.md)。旧材料中的“样课待审”和“下一项是步骤 4”仅适用于对应的历史检查点。
 
 - **录制**　两个案例均由用户在交互终端逐次审批。无须再调用真实模型。禁止自动代批、用脚本响应充当真实响应，或把当前运行标记为历史提交。
@@ -39,5 +41,5 @@
 可直接复制给下一位 agent：
 
 ```text
-请先核对当前 SHA、分支、工作区和验证结果，保护未提交的改动。阅读 AGENTS.md、docs/handoff/START_HERE.md 和最新验证记录。按唯一设计与计划，先核对 T13 两套静态导出的结果和 T14 的授权范围。不重做已验收的步骤，不另建计划。没有新授权，不开启 Work 或 Codex 任务、不额外启动子代理或使用其他模型。不移动课程标签或伪造录制，不放宽 release 检查。后续提交、推送、合并、真实模型、CI/CD 和发布按我的新授权执行。
+请先核对当前 SHA、分支、工作区和验证结果，保护未提交的改动。阅读 AGENTS.md、docs/handoff/START_HERE.md 和最新验证记录。按唯一设计与计划，先核对最新主线、当前部署与后续变更的授权范围。不重做已验收的步骤，不另建计划。没有新授权，不开启 Work 或 Codex 任务、不额外启动子代理或使用其他模型。不移动课程标签或伪造录制，不放宽 release 检查。后续提交、推送、合并、真实模型、CI/CD 和发布按我的新授权执行。
 ```

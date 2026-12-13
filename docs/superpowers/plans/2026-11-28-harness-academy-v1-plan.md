@@ -1073,16 +1073,16 @@ npm run test:e2e:pages
   **早期私库阶段（2026-12-13）**　仓库为现有的私有 `Frank-zhu2000/harness-academy`，默认分支 `main`。用户已授权在本轮检查通过后提交、推送、开 PR 和合并，并允许增加 CI。文章、原创图解、14 份审阅过的脱敏回放可公开展示，其他权利保留。代码许可待定。静态站包含教学源码和 Diff，故尚未满足公开条件。用户要求保持私库，在代码授权完整、套餐支持且验收成功时才启用并部署 Pages。当前不更改仓库可见性、Pages 设置或公开地址，不公开历史交接包、会话、原始录制或私有配置。
   **步骤 1 验收（2026-12-13）**　私库启用 Pages 收到 HTTP 422 后停止了原方案。用户确认公开原库及历史，并仅授权公开展示代码和课程内容，其他权利保留。已检查分支、标签、PR、恢复包及已有 Actions 日志，未发现真实密钥或原始模型录制。仓库已改为公开，Pages 启用工作流模式。Git 操作、CI 与静态站部署均已单独确认，范围见[发布核对表](../../release-checklist.md)。
 
-- [ ] **步骤 2：授权后创建最小 workflow。** 构建 job 做 `npm ci`、lint、typecheck、test、release 内容校验、build:pages；部署 job 只消费成功构建产物，`needs: build`、`environment: github-pages`，部署权限 `pages: write` 与 `id-token: write`，源码读取 `contents: read`。不将模型密钥写入 Actions；真实录制不在 CI 中运行。
+- [x] **步骤 2：授权后创建最小 workflow。** 构建 job 做 `npm ci`、lint、typecheck、test、release 内容校验、build:pages；部署 job 只消费成功构建产物，`needs: build`、`environment: github-pages`，部署权限 `pages: write` 与 `id-token: write`，源码读取 `contents: read`。不将模型密钥写入 Actions；真实录制不在 CI 中运行。
 
   **步骤 2–3 私库阶段（2026-12-13）**　[私有 CI](../../../.github/workflows/pages.yml)仅包含构建与检查。两项构建 Action 已按[官方版本记录](../../release-checklist.md)固定到完整提交。代码公开条件未齐，工作流不含产物上传、部署任务或部署写权限。步骤 2、3 保持未完成。
 
-- [ ] **步骤 3：按实施时官方文档选择并固定 Actions 版本。** 上传目录只选 `apps/web/out/`，不上传整个仓库或 `.next/`。产物无链接类型文件，保留上一份已验证 artifact。不要在纯文档阶段提前写 workflow。
-- [ ] **步骤 4：获得对应授权后推送并部署。** 未授权或 CI 失败停止；不得强推、rebase、清历史或绕过 release 检查。
-- [ ] **步骤 5：线上验收。** 打开真实 Project Pages 地址，检查首页、课程深链接刷新、轨迹 JSON、Diff、手机布局、404 和控制台。线上通过后才写“已上线”。
-- [ ] **步骤 6：回滚预案。** 通过重新部署上一份已验证静态产物回退；在当前主线保存修复，不用 `reset --hard` 或改写标签。
+- [x] **步骤 3：按实施时官方文档选择并固定 Actions 版本。** 上传目录只选 `apps/web/out/`，不上传整个仓库或 `.next/`。产物无链接类型文件，保留上一份已验证 artifact。不要在纯文档阶段提前写 workflow。
+- [x] **步骤 4：获得对应授权后推送并部署。** 未授权或 CI 失败停止；不得强推、rebase、清历史或绕过 release 检查。
+- [x] **步骤 5：线上验收。** 打开真实 Project Pages 地址，检查首页、课程深链接刷新、轨迹 JSON、Diff、手机布局、404 和控制台。线上通过后才写“已上线”。
+- [x] **步骤 6：回滚预案。** 通过重新部署上一份已验证静态产物回退；在当前主线保存修复，不用 `reset --hard` 或改写标签。
 
-**完成条件：** 地址确实可访问且所有授权操作与验证结果有记录；未执行时明确写“发布准备完成，未公开发布”。
+**首次发布验收（2026-12-13）**　[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)。[PR #10](https://github.com/Frank-zhu2000/harness-academy/pull/10) 合并后，PR 和主线构建均已验证，部署仅在手动触发时执行。构建产物已按内容摘要核验并留存。首次发布提交 `73dd8c73dcccafae0e3eb872d0aa422ba926d867`，部署编号 `8514545672`。Edge 在线核验 31 个桌面页面、26 份数据、6 个手机入口及未知路径 404。上一版快照的本地恢复演练和回滚预案已完成，未实际回滚线上站点。详见[首次上线回执](../../verification/2026-12-13-t14-pages.md)与[发布核对表](../../release-checklist.md)。
 
 ## 16. 验收覆盖表
 
