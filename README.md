@@ -11,6 +11,8 @@
 | [写出第一个问候文件](https://frank-zhu2000.github.io/harness-academy/cases/hello-workspace/) | 计划获准后，为什么写入还要再确认一次？ |
 | [修复仓库里的文档链接](https://frank-zhu2000.github.io/harness-academy/cases/repo-review/) | 两个只读子任务如何交回证据，主任务怎样修复并验证链接？ |
 
+在课程中对照工具结果、写入审批、上下文清理、钩子拦截和跨会话记忆。点击关键步骤可检查请求快照和固定版本源码。[改版验收记录](docs/verification/2026-12-18-reader-edition.md)列出交互路径与验证范围。
+
 每个案例都有脚本允许、脚本拒绝和真实模型录制三条入口。[首次发布验收](docs/verification/2026-12-13-t14-pages.md)记录了实际部署与线上检查。
 
 ## 项目定位
