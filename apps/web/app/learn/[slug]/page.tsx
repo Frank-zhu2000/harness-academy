@@ -7,61 +7,165 @@ import FourthLesson from "../../../../../content/lessons/04-context-engineering.
 import FifthLesson from "../../../../../content/lessons/05-skills-hooks.mdx";
 import SixthLesson from "../../../../../content/lessons/06-subagents-memory.mdx";
 import { loadCurriculum, loadLesson, loadStudyGuide } from "../../../lib/content.js";
+import { chapterLabels, lectureNames, replayUrl, two } from "../../../lib/edition.js";
+import { lessonExperiment } from "../../../lib/experiments.js";
 import { LessonDiagram, studyComponents } from "../../../components/lesson/StudyArticle.js";
 import { LessonContents } from "../../../components/lesson/LessonContents.js";
+import { ExperimentPanel } from "../../../components/lesson/ExperimentPanel.js";
+import { Icon, Plate } from "../../../components/Marks.js";
 import "../../../styles/study.css";
 
-const articleBySlug: Record<string, typeof FirstLesson> = { "minimal-loop": FirstLesson, "tools-events": SecondLesson, "permissions-planning": ThirdLesson, "context-engineering": FourthLesson, "skills-hooks": FifthLesson, "subagents-memory": SixthLesson };
+const articleBySlug: Record<string, typeof FirstLesson> = {
+  "minimal-loop": FirstLesson,
+  "tools-events": SecondLesson,
+  "permissions-planning": ThirdLesson,
+  "context-engineering": FourthLesson,
+  "skills-hooks": FifthLesson,
+  "subagents-memory": SixthLesson,
+};
 const sections: Array<[string, string]> = [
-  ["goals", "本课目标"], ["changes", "新增机制"], ["loop", "最小机制"], ["source", "固定版本源码"],
-  ["context", "逐步回放"], ["practice", "本地复现"], ["limits", "失败与边界"], ["exercise", "动手练习"], ["answers", "答案要点"],
+  ["goals", "本课目标"],
+  ["changes", "新增机制"],
+  ["loop", "最小机制"],
+  ["source", "固定版本源码"],
+  ["context", "逐步回放"],
+  ["practice", "本地复现"],
+  ["limits", "失败与边界"],
+  ["exercise", "动手练习"],
+  ["answers", "答案要点"],
 ];
 
 export const dynamicParams = false;
 export async function generateStaticParams() {
   return (await loadCurriculum()).lessons.map(lesson => ({ slug: lesson.slug }));
 }
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const { lesson } = await loadLesson(slug);
-  return { title: lesson.title };
+type Props = { params: Promise<{ slug: string }> };
+export async function generateMetadata({ params }: Props) {
+  const { lesson } = await loadLesson((await params).slug);
+  return { title: lesson.title, description: lesson.description };
 }
-export default async function LessonPage({ params }: { params: Promise<{ slug: string }> }) {
+
+export default async function LessonPage({ params }: Props) {
   const { slug } = await params;
   const Article = articleBySlug[slug];
   if (!Article) notFound();
   const { lesson } = await loadLesson(slug);
-  const traceId = lesson.traceIds[0];
-  if (!traceId) notFound();
+  const { order, title, id } = lesson;
   const [curriculum, guide] = await Promise.all([loadCurriculum(), loadStudyGuide(lesson)]);
-  const previous = curriculum.lessons.find(item => item.order === lesson.order - 1);
-  const next = curriculum.lessons.find(item => item.order === lesson.order + 1);
-  const mode = lesson.order === 3 ? "逐次审批" : lesson.order === 6 ? "只读调查与记忆确认" : "只读演示";
-  return <div className="page-shell lesson-layout study">
-    <aside className="lesson-sidebar">
-      <Link className="back-link" href="/#curriculum">← 学习路径</Link>
-      <strong>第 {lesson.order} 课 · {lesson.title}</strong>
-      <LessonContents key={slug} sections={sections} />
-      <div className="sidebar-note">预备知识<br />
-        {previous ? <Link href={`/learn/${previous.slug}/`}>{previous.title}</Link> : "TypeScript 基础、Promise、JSON"}
-      </div>
-    </aside>
-    <article className="lesson-article">
-      <header className="study-header">
-        <h1>{lesson.title}</h1>
-        <p className="article-lead">{lesson.description}</p>
-        <div className="study-links">
-          <Link href={`/playground/${traceId}/`}>查看运行回放</Link>
-          <Link href={`/diff/${lesson.id}/`}>查看本课 Diff</Link>
-          <span>{lesson.codeRef.kind === "pinned" ? lesson.codeRef.tag : "开发预览"} · {mode}</span>
+  if (!guide) throw new Error("缺少课程讲解 " + id);
+  const { trace } = guide;
+  const previous = curriculum.lessons.find(item => item.order === order - 1);
+  const next = curriculum.lessons.find(item => item.order === order + 1);
+  const studyCase = curriculum.cases.find(item => item.lessonId === id);
+  const labels = chapterLabels(order);
+  const example =
+    order > 1 ? <ExperimentPanel key={id} experiment={await lessonExperiment(lesson, trace)} /> : null;
+  const mode = order === 3 ? "逐次审批" : order === 6 ? "只读调查与记忆确认" : "脚本回放";
+  const source = guide.course.source;
+  return (
+    <div className="reader" data-order={two(order)}>
+      <div className="opening measure">
+        <div className="intro">
+          <Link className="breadcrumb" href="/#curriculum">
+            <Icon name="arrow" />
+            六课目录
+          </Link>
+          <span className="split" aria-hidden="true">
+            /
+          </span>
+          <span className="folio">第 {two(order)} 课</span>
+          <h1>
+            {order === 1 ? (
+              <>
+                最小 <em>Agent Loop</em>
+              </>
+            ) : order === 5 ? (
+              <>
+                <em>Skills</em> 与 <em>Hooks</em>
+              </>
+            ) : (
+              title
+            )}
+          </h1>
+          <p>{labels.lead}</p>
+          <div className="actions">
+            <a className="primary" href={example ? "#lab" : "#player"}>
+              <Icon name="play" />
+              {labels.action}
+            </a>
+            <Link className="ink" href={replayUrl(trace.id)}>
+              查看运行回放 <Icon name="arrow" />
+            </Link>
+          </div>
         </div>
-      </header>
-      {guide && <LessonDiagram guide={guide} />}
-      <div className="prose">{guide ? <Article key={slug} components={studyComponents(guide)} /> : <Article />}</div>
-      <nav className="study-next" aria-label="继续学习">
-        {previous && <Link className="previous" href={`/learn/${previous.slug}/`}>← 上一课 · {previous.title}</Link>}
-        {next ? <Link href={`/learn/${next.slug}/`}>下一课 · {next.title} →</Link> : <Link href="/#curriculum">返回学习路径 →</Link>}
-      </nav>
-    </article>
-  </div>;
+        <figure className="drawing">
+          <Plate name={id} alt={labels.alt} eager />
+          <figcaption>
+            <span>{labels.left}</span>
+            <span>{labels.right}</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div className="paper measure">
+        <aside className="rail">
+          <LessonContents key={id} sections={sections} />
+          <div className="meta">
+            <span>
+              {lectureNames[order - 1]} · {mode}
+            </span>
+            <code>{source.tag}</code>
+            <a
+              href={"https://github.com/Frank-zhu2000/harness-academy/tree/" + source.tag}
+              target="_blank"
+              rel="noopener"
+            >
+              {source.commit.slice(0, 7)} <Icon name="diagonal" />
+            </a>
+            <span>
+              预备知识 ·{" "}
+              {previous ? (
+                <Link href={"/learn/" + previous.slug + "/"}>{previous.title}</Link>
+              ) : (
+                "TypeScript、Promise、JSON"
+              )}
+            </span>
+          </div>
+        </aside>
+        <article>
+          <div className="prose">
+            <Article key={slug} components={studyComponents(guide, example, <LessonDiagram guide={guide} />)} />
+            {studyCase && (
+              <p className="case-jump">
+                <Link href={"/cases/" + studyCase.id + "/"}>
+                  案例实践 · {studyCase.title} <Icon name="arrow" />
+                </Link>
+              </p>
+            )}
+          </div>
+          <nav className="next" aria-label="继续学习">
+            {previous ? (
+              <Link className="return" href={"/learn/" + previous.slug + "/"}>
+                <Icon name="arrow" /> 上一课<span>{previous.title}</span>
+              </Link>
+            ) : (
+              <Link className="return" href="/#curriculum">
+                <Icon name="arrow" /> 六课目录
+              </Link>
+            )}
+            {next ? (
+              <Link href={"/learn/" + next.slug + "/"}>
+                <span>下一课</span>
+                {next.title}
+                <Icon name="arrow" />
+              </Link>
+            ) : (
+              <Link href="/#curriculum">
+                返回学习路径 <Icon name="arrow" />
+              </Link>
+            )}
+          </nav>
+        </article>
+      </div>
+    </div>
+  );
 }

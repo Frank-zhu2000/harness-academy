@@ -1,29 +1,84 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { two } from "../../lib/edition.js";
+import { Icon } from "../Marks.js";
 
 export function LessonContents({ sections }: { sections: Array<[string, string]> }) {
-  const [active, setActive] = useState(sections[0]?.[0]);
-  const menu = useRef<HTMLDetailsElement>(null);
+  const [active, setActive] = useState(0);
+  const [opened, setOpened] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const headings = sections.map(([id]) => document.getElementById(id)).reverse();
+    const headings = sections.map(([id]) => document.getElementById(id));
     const update = () => {
-      const current = headings.find(heading => heading && heading.getBoundingClientRect().top <= 150);
-      setActive(current?.id ?? sections[0]?.[0]);
+      let index = 0;
+      headings.forEach((heading, i) => {
+        if (heading && heading.getBoundingClientRect().top <= 105) index = i;
+      });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 3) index = headings.length - 1;
+      setActive(index);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [sections]);
-
-  const contents = <nav aria-label="本课目录">
-    {sections.map(([id, label], index) => <a key={id} href={`#${id}`} aria-current={id === active ? "location" : undefined}
-      onClick={() => { if (menu.current) menu.current.open = false; }}>
-      <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{label}
-    </a>)}
-  </nav>;
-  return <>
-    {contents}
-    <details className="mobile-contents" ref={menu}><summary>展开本课目录</summary>{contents}</details>
-  </>;
+  return (
+    <div
+      className="contents"
+      onKeyDown={e => {
+        if (e.key === "Escape") {
+          setOpened(false);
+          toggle.current?.focus();
+        }
+      }}
+      onBlur={e => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpened(false);
+      }}
+    >
+      <button
+        ref={toggle}
+        aria-expanded={opened}
+        aria-controls="rail"
+        id="toggle"
+        onClick={() => {
+          if (!opened) toggle.current?.scrollIntoView({ block: "start" });
+          setOpened(!opened);
+        }}
+      >
+        <Icon name="list" />
+        <span>展开本课目录</span>
+        <span id="current">
+          {two(active + 1)} {sections[active]?.[1]}
+        </span>
+        <Icon name="chevron" />
+      </button>
+      <div className="rail-top">
+        <strong>本课目录</strong>
+        <span id="page-count">
+          {two(active + 1)} / {two(sections.length)}
+        </span>
+      </div>
+      <div className="strut">
+        <div id="progress" style={{ width: ((active + 1) * 100) / sections.length + "%" }} />
+      </div>
+      <nav id="rail" aria-label="本课目录">
+        {sections.map(([id, label], i) => (
+          <Link
+            key={id}
+            href={"#" + id}
+            aria-current={active === i ? "location" : undefined}
+            onClick={() => setOpened(false)}
+          >
+            <span>{two(i + 1)}</span>
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
 }

@@ -1,3 +1,6 @@
+import { CaseStudy } from "../../../components/CaseStudy.js";
+import { caseEvidence } from "../../../lib/case-evidence.js";
+import "../../../styles/cases.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadCaseIntroductions } from "../../../lib/content.js";
@@ -25,58 +28,86 @@ export default async function CasePage({ params }: PageProps) {
     { id: "deny", label: "拒绝执行", linkLabel: "查看拒绝回放", ...entry.deny },
   ];
 
-  return <div className="page-shell editorial-page">
-    <header className="editorial-header">
-      <Link href="/#cases" className="back-link">← 返回案例导读</Link>
-      <p className="eyebrow">案例导读 / <code>{entry.id}</code></p>
-      <h1>{entry.title}</h1>
-      <p className="editorial-lead">{entry.description}</p>
-      <ul className="editorial-status" aria-label="录制状态">
-        <li>{entry.recordingKind === "lesson-short" ? "第三课短演示（并非独立完整案例录制）" : "确定性案例回放"}</li>
-        <li>脚本模型 · 真实内核执行</li>
-        <li>{entry.live ? "含真实模型录制" : "尚未录制真实模型"}</li>
-      </ul>
-      <Link href={"/learn/" + entry.lesson.slug + "/"} className="editorial-link">相关课程：{entry.lesson.title}</Link>
-    </header>
+  return (
+    <div className="measure case-page">
+      <CaseStudy
+        key={entry.id}
+        records={await caseEvidence(entry)}
+        title={entry.title}
+        order={entry.lesson.order}
+        slug={entry.lesson.slug}
+      />
+      <div className="case-section">
+        <p className="eyebrow">确定性案例回放</p>
+        <section className="editorial-section" aria-labelledby="case-outcomes">
+          <h2 id="case-outcomes">对照脚本演示的两条路径</h2>
+          <div className="editorial-grid">
+            {branches.map(branch => (
+              <section
+                className="editorial-card case-branch"
+                data-outcome={branch.id}
+                key={branch.id}
+                aria-labelledby={"branch-" + branch.id}
+              >
+                <h3 id={"branch-" + branch.id}>{branch.label}</h3>
+                <p>{branch.summary}</p>
+                <Link href={"/playground/" + branch.traceId + "/"} className="editorial-link">
+                  {branch.linkLabel} <span aria-hidden="true">↗</span>
+                </Link>
+              </section>
+            ))}
+          </div>
+          {entry.live ? (
+            <p className="case-live">
+              <Link href={"/playground/" + entry.live.id + "/"} className="editorial-link">
+                查看真实模型录制 <span aria-hidden="true">↗</span>
+              </Link>
+              <span>
+                {entry.live.capture.modelLabel} ·{" "}
+                <time dateTime={entry.live.capture.recordedAt}>
+                  {new Date(entry.live.capture.recordedAt).toISOString().slice(0, 10)} UTC
+                </time>
+              </span>
+            </p>
+          ) : null}
+        </section>
 
-    <section className="editorial-section" aria-labelledby="case-outcomes">
-      <h2 id="case-outcomes">对照脚本演示的两条路径</h2>
-      <div className="editorial-grid">
-        {branches.map(branch => <section className="editorial-card case-branch" data-outcome={branch.id} key={branch.id}
-          aria-labelledby={"branch-" + branch.id}>
-          <h3 id={"branch-" + branch.id}>{branch.label}</h3>
-          <p>{branch.summary}</p>
-          <Link href={"/playground/" + branch.traceId + "/"} className="editorial-link">
-            {branch.linkLabel} <span aria-hidden="true">↗</span>
+        <section className="editorial-section" aria-labelledby="case-steps">
+          <h2 id="case-steps">从任务到结果</h2>
+          <ol className="editorial-steps">
+            {entry.steps.map(step => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="editorial-section editorial-reading" aria-labelledby="case-practice">
+          <h2 id="case-practice">本地复现</h2>
+          <p>
+            按关联课程的步骤，把 <code>{entry.examplePath}</code>{" "}
+            中需要的示例文件复制到新的演示目录，不直接修改原样本。
+          </p>
+          <p>
+            获准分支要核对的文件：
+            {entry.artifacts.map((file, index) => (
+              <span key={file}>
+                {index > 0 ? "、" : ""}
+                <code>{file}</code>
+              </span>
+            ))}
+            。
+          </p>
+          {entry.workspaceNote ? <p>{entry.workspaceNote}</p> : null}
+          <Link href={"/learn/" + entry.lesson.slug + "/#practice"} className="editorial-link">
+            查看本地复现步骤
           </Link>
-        </section>)}
+        </section>
+
+        <aside className="editorial-boundary" aria-labelledby="case-boundary">
+          <h2 id="case-boundary">安全边界</h2>
+          <p>{entry.boundary}</p>
+        </aside>
       </div>
-      {entry.live ? <p className="case-live">
-        <Link href={"/playground/" + entry.live.id + "/"} className="editorial-link">
-          查看真实模型录制 <span aria-hidden="true">↗</span>
-        </Link>
-        <span>{entry.live.capture.modelLabel} · <time dateTime={entry.live.capture.recordedAt}>
-          {new Date(entry.live.capture.recordedAt).toISOString().slice(0, 10)} UTC
-        </time></span>
-      </p> : null}
-    </section>
-
-    <section className="editorial-section" aria-labelledby="case-steps">
-      <h2 id="case-steps">从任务到结果</h2>
-      <ol className="editorial-steps">{entry.steps.map(step => <li key={step}>{step}</li>)}</ol>
-    </section>
-
-    <section className="editorial-section editorial-reading" aria-labelledby="case-practice">
-      <h2 id="case-practice">本地复现</h2>
-      <p>按关联课程的步骤，把 <code>{entry.examplePath}</code> 中需要的示例文件复制到新的演示目录，不直接修改原样本。</p>
-      <p>获准分支要核对的文件：{entry.artifacts.map((file, index) => <span key={file}>{index > 0 ? "、" : ""}<code>{file}</code></span>)}。</p>
-      {entry.workspaceNote ? <p>{entry.workspaceNote}</p> : null}
-      <Link href={"/learn/" + entry.lesson.slug + "/#practice"} className="editorial-link">查看本地复现步骤</Link>
-    </section>
-
-    <aside className="editorial-boundary" aria-labelledby="case-boundary">
-      <h2 id="case-boundary">安全边界</h2>
-      <p>{entry.boundary}</p>
-    </aside>
-  </div>;
+    </div>
+  );
 }

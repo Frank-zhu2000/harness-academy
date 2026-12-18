@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { replayUrl, two } from "../../lib/edition.js";
+import { Plate, Icon } from "../Marks.js";
+
+interface Chapter {
+  title: string;
+  traceId: string;
+  total: number;
+  note: string;
+  id: string;
+  slug: string;
+  step: number;
+  art: { lead: string; alt: string; left: string; right: string };
+}
+
+export function Library({ chapters }: { chapters: Chapter[] }) {
+  const [active, setActive] = useState(0);
+  return (
+    <section id="curriculum" className="measure curriculum" aria-labelledby="lesson-list">
+      <h2 id="lesson-list">六课，逐步接上运行机制。</h2>
+      <ol className="index-list">
+        {chapters.map((chapter, i) => (
+          <li key={chapter.slug} className={active === i ? "current" : ""}>
+            <div
+              className="chapter-row"
+              onPointerEnter={event => {
+                if (event.pointerType === "mouse") setActive(i);
+              }}
+            >
+              <span>{two(i + 1)}</span>
+              <h3>
+                <Link href={"/learn/" + chapter.slug + "/"} onFocus={() => setActive(i)}>
+                  {chapter.title}
+                </Link>
+              </h3>
+              <button
+                aria-label={"预览" + chapter.title + " · " + chapter.total + " 步"}
+                aria-expanded={active === i}
+                aria-controls={chapter.id}
+                onClick={() => setActive(i)}
+              >
+                {chapter.total} 步 <Icon name="chevron" />
+              </button>
+            </div>
+            <div className="folio" hidden={active !== i} id={chapter.id}>
+              <div className="folio-head">
+                <span>FIG. {two(i + 1)}</span>
+                <Link href={"/learn/" + chapter.slug + "/#changes"}>
+                  本课变化 <Icon name="arrow" />
+                </Link>
+              </div>
+              <Plate name={chapter.id} alt={chapter.art.alt} />
+              <div className="folio-key">
+                <span>{chapter.art.left}</span>
+                <span>{chapter.art.right}</span>
+              </div>
+              <strong>{chapter.art.lead}</strong>
+              <p>{chapter.note}</p>
+              <div className="folio-links">
+                <Link className="primary" href={"/learn/" + chapter.slug + "/"}>
+                  进入第 {two(i + 1)} 课 <Icon name="arrow" />
+                </Link>
+                <Link href={replayUrl(chapter.traceId, chapter.step)}>
+                  回放第 {two(chapter.step)} 步 <Icon name="diagonal" />
+                </Link>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

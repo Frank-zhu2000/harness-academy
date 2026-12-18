@@ -2,6 +2,8 @@
 
 **[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)**　[首次发布验收](../verification/2026-12-13-t14-pages.md)记录首次签收的提交、产物与回滚依据。后续版本以 [Pages 工作流](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml)和实际站点为准。
 
+**2026-12-18 · 阅读与回放改版**　首页、六课和案例可按步骤进入播放器，旧版章节差异链接继续可用。[改版验收记录](../verification/2026-12-18-reader-edition.md)列出交互路径与验证范围。
+
 **2026-12-13 · 课程站接手入口**　已在 `bcf89313` 完成 [T11 主线复验](../verification/2026-12-12-t11-main.md)。T12 经[真实录制与人工审阅](../verification/2026-12-13-t12-live.md)后完成登记，T11 步骤 5 已在登记后的开发副本通过。先读[唯一计划](../superpowers/plans/2026-11-28-harness-academy-v1-plan.md)、[历史录制验收](../verification/2026-12-13-t12-historical-recordings.md)、[安全边界](../security.md)和[发布核对表](../release-checklist.md)。旧材料中的“样课待审”和“下一项是步骤 4”仅适用于对应的历史检查点。
 
 - **录制**　两个案例均由用户在交互终端逐次审批。无须再调用真实模型。禁止自动代批、用脚本响应充当真实响应，或把当前运行标记为历史提交。
