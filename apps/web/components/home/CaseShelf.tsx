@@ -36,14 +36,16 @@ function Example({ entry, index }: { entry: Entry; index: number }) {
         </button>
       </div>
       <h3>
-        <Link href={path + (index ? "?branch=" + selected.mode : "")}>{entry.title}</Link>
+        <Link prefetch={false} href={path + (index ? "?branch=" + selected.mode : "")}>
+          {entry.title}
+        </Link>
       </h3>
       <p>{selected.text}</p>
       <div className="case-links">
-        <Link href={replayUrl(selected.id, selected.seq)}>
+        <Link prefetch={false} href={replayUrl(selected.id, selected.seq)}>
           回放第 {two(selected.seq)} 步 <Icon name="diagonal" />
         </Link>
-        <Link href={path + (index ? "?branch=" + selected.mode : "")}>
+        <Link prefetch={false} href={path + (index ? "?branch=" + selected.mode : "")}>
           案例详情 <Icon name="arrow" />
         </Link>
       </div>
@@ -55,7 +57,7 @@ function Example({ entry, index }: { entry: Entry; index: number }) {
           </button>
         </div>
         <pre tabIndex={0}>{selected.raw}</pre>
-        <Link href={replayUrl(selected.id, selected.seq)}>
+        <Link prefetch={false} href={replayUrl(selected.id, selected.seq)}>
           查看完整记录 <Icon name="arrow" />
         </Link>
       </dialog>

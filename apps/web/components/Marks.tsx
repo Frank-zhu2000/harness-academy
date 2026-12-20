@@ -49,9 +49,22 @@ export function Plate({ name, alt = "", eager = false }: { name: string; alt?: s
         : name.startsWith("lesson-")
           ? [1750, 670]
           : [1560, 612];
+  // 对首页需用的六张原图提供较小版本，保持宽高比、透明度和高分屏原图。
+  const flow = name.startsWith("silk-");
+  const responsive = flow || name === "lesson-01";
+  const original = assetPath("/illustrations/" + name + ".webp");
+  const candidates = responsive
+    ? [700, 1050].map(size => assetPath("/illustrations/" + size + "/" + name + ".webp") + " " + size + "w")
+    : [];
+  const sizes = flow
+    ? "(max-width: 740px) min(81vw, 335px), (max-width: 900px) 48vw, min(51vw, 770px)"
+    : "(max-width: 740px) min(88vw, 430px), min(45vw, 660px)";
   return (
     <img
-      src={assetPath("/illustrations/" + name + ".webp")}
+      src={original}
+      srcSet={responsive ? [...candidates, original + " " + width + "w"].join(", ") : undefined}
+      sizes={responsive ? sizes : undefined}
+      fetchPriority={eager ? "auto" : "low"}
       alt={alt}
       width={width}
       height={height}

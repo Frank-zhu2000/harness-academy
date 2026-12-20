@@ -32,7 +32,7 @@ export function Library({ chapters }: { chapters: Chapter[] }) {
             >
               <span>{two(i + 1)}</span>
               <h3>
-                <Link href={"/learn/" + chapter.slug + "/"} onFocus={() => setActive(i)}>
+                <Link prefetch={false} href={"/learn/" + chapter.slug + "/"} onFocus={() => setActive(i)}>
                   {chapter.title}
                 </Link>
               </h3>
@@ -48,7 +48,7 @@ export function Library({ chapters }: { chapters: Chapter[] }) {
             <div className="folio" hidden={active !== i} id={chapter.id}>
               <div className="folio-head">
                 <span>FIG. {two(i + 1)}</span>
-                <Link href={"/learn/" + chapter.slug + "/#changes"}>
+                <Link prefetch={false} href={"/learn/" + chapter.slug + "/#changes"}>
                   本课变化 <Icon name="arrow" />
                 </Link>
               </div>
@@ -60,10 +60,10 @@ export function Library({ chapters }: { chapters: Chapter[] }) {
               <strong>{chapter.art.lead}</strong>
               <p>{chapter.note}</p>
               <div className="folio-links">
-                <Link className="primary" href={"/learn/" + chapter.slug + "/"}>
+                <Link prefetch={false} className="primary" href={"/learn/" + chapter.slug + "/"}>
                   进入第 {two(i + 1)} 课 <Icon name="arrow" />
                 </Link>
-                <Link href={replayUrl(chapter.traceId, chapter.step)}>
+                <Link prefetch={false} href={replayUrl(chapter.traceId, chapter.step)}>
                   回放第 {two(chapter.step)} 步 <Icon name="diagonal" />
                 </Link>
               </div>

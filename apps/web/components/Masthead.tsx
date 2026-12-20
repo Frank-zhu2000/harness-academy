@@ -25,7 +25,13 @@ export function Masthead() {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <Link href="/" aria-label="Harness Academy 首页" className="wordmark" onClick={() => setOpen(false)}>
+      <Link
+        prefetch={false}
+        href="/"
+        aria-label="Harness Academy 首页"
+        className="wordmark"
+        onClick={() => setOpen(false)}
+      >
         <BrandMark />
         <span>Harness Academy</span>
       </Link>
@@ -41,11 +47,21 @@ export function Masthead() {
         <Icon name={open ? "close" : "menu"} />
       </button>
       <nav id="site-nav" aria-label="主导航" onClick={() => setOpen(false)}>
-        <Link href="/#curriculum">学习路径</Link>
-        <Link href="/playground/lesson-01-scripted/">运行回放</Link>
-        <Link href="/#cases">案例</Link>
-        <Link href="/glossary/">术语表</Link>
-        <Link href="/about/">关于</Link>
+        <Link prefetch={false} href="/#curriculum">
+          学习路径
+        </Link>
+        <Link prefetch={false} href="/playground/lesson-01-scripted/">
+          运行回放
+        </Link>
+        <Link prefetch={false} href="/#cases">
+          案例
+        </Link>
+        <Link prefetch={false} href="/glossary/">
+          术语表
+        </Link>
+        <Link prefetch={false} href="/about/">
+          关于
+        </Link>
         <a className="git" href="https://github.com/Frank-zhu2000/harness-academy" rel="noopener" target="_blank">
           GitHub <Icon name="diagonal" />
         </a>

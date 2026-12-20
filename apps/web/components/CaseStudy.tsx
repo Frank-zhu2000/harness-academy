@@ -12,7 +12,7 @@ function Evidence({ point, id }: { point: Decision; id: string }) {
     <>
       <div className="proof-head">
         <h2 id="proof-title">{point.title}</h2>
-        <Link id="inspect" href={href(point.seq)}>
+        <Link prefetch={false} id="inspect" href={href(point.seq)}>
           回放第 {two(point.seq)} 步 <Icon name="arrow" />
         </Link>
       </div>
@@ -49,7 +49,7 @@ function Evidence({ point, id }: { point: Decision; id: string }) {
         )}
         {point.links.map(l => (
           <div key={l.step} className="reference">
-            <Link href={href(l.step)}>
+            <Link prefetch={false} href={href(l.step)}>
               {l.label}
               <span>回放 · {two(l.step)} ↗</span>
             </Link>
@@ -123,9 +123,13 @@ export function CaseStudy({
       <header className="spread">
         <div className="intro">
           <div className="crumb">
-            <Link href="/#cases">案例 {hello ? "01" : "02"}</Link>
+            <Link prefetch={false} href="/#cases">
+              案例 {hello ? "01" : "02"}
+            </Link>
             <i />
-            <Link href={"/learn/" + slug + "/"}>相关课程 · 第 {two(order)} 课</Link>
+            <Link prefetch={false} href={"/learn/" + slug + "/"}>
+              相关课程 · 第 {two(order)} 课
+            </Link>
           </div>
           <h1>{title}</h1>
           <p>
@@ -221,7 +225,7 @@ export function CaseStudy({
             </p>
             <code>{current.source}</code>
           </details>
-          <Link className="link" href={replayUrl(current.id, 1)}>
+          <Link prefetch={false} className="link" href={replayUrl(current.id, 1)}>
             从头回放 <Icon name="arrow" />
           </Link>
         </div>

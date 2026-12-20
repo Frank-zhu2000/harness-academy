@@ -87,7 +87,7 @@ export function ExperimentPanel({ experiment }: { experiment: Experiment }) {
       </div>
       <div className="crosslinks">
         {option.refs.map(ref => (
-          <Link key={ref.id + ref.step} href={replayUrl(ref.id, ref.step) + "&pick=" + index}>
+          <Link prefetch={false} key={ref.id + ref.step} href={replayUrl(ref.id, ref.step) + "&pick=" + index}>
             <span>{two(ref.step)}</span>
             {ref.label} ↗
           </Link>
