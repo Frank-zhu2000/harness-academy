@@ -25,13 +25,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <span>Harness Academy</span>
           <p>读源码，检查轨迹，亲手复现。</p>
           <nav className="editorial-footer-links" aria-label="补充阅读">
-            <Link href="/#cases" className="editorial-link">
+            <Link prefetch={false} href="/#cases" className="editorial-link">
               查看案例
             </Link>
-            <Link href="/glossary/" className="editorial-link">
+            <Link prefetch={false} href="/glossary/" className="editorial-link">
               术语表
             </Link>
-            <Link href="/about/" className="editorial-link">
+            <Link prefetch={false} href="/about/" className="editorial-link">
               关于
             </Link>
           </nav>

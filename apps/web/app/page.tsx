@@ -9,6 +9,24 @@ import { required } from "../lib/experiments.js";
 import "../styles/overview.css";
 import "../styles/home.css";
 
+// 时间线以服务端 HTML 先出现。只在首次载入时暂存最后一次回放操作，
+// 监听范围仅限当前首页，React 接管后立即撤掉监听。脚本不插入任何录制数据。
+const earlyControl = `(() => {
+  const cover = document.currentScript.parentElement;
+  let pending;
+  function remember(event) {
+    const button = event.target.closest(".stage button, .comparison button");
+    if (!button || button.disabled) return;
+    event.stopPropagation();
+    pending = button;
+  }
+  cover.addEventListener("click", remember, true);
+  cover.addEventListener("academy:ready", () => {
+    cover.removeEventListener("click", remember, true);
+    if (pending && pending.isConnected) pending.click();
+  }, { once: true });
+})();`;
+
 export default async function Home() {
   const [curriculum, entries] = await Promise.all([loadCurriculum(), loadCaseIntroductions()]);
   const studies = await Promise.all(curriculum.lessons.map(loadStudyGuide));
@@ -56,7 +74,15 @@ export default async function Home() {
   );
   return (
     <div className="cover">
-      <Cover trace={first.trace} notes={first.notes.steps}>
+      <script>{earlyControl}</script>
+      <Cover
+        trace={{
+          id: first.trace.id,
+          events: first.trace.events.map(({ seq, type }) => ({ seq, type })),
+          snapshots: first.trace.snapshots.map(({ messages }) => ({ messages })),
+        }}
+        notes={first.notes.steps}
+      >
         <div className="measure">
           <SystemOverview />
         </div>

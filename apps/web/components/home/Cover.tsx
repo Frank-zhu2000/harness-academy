@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LessonNotes, PublicTrace } from "@harness/contracts";
@@ -16,10 +16,18 @@ export function Cover({
   notes,
   children,
 }: {
-  trace: PublicTrace;
+  trace: {
+    id: string;
+    events: Pick<PublicTrace["events"][number], "seq" | "type">[];
+    snapshots: Pick<PublicTrace["snapshots"][number], "messages">[];
+  };
   notes: LessonNotes["steps"];
   children: ReactNode;
 }) {
+  const hero = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    hero.current?.dispatchEvent(new Event("academy:ready", { bubbles: true }));
+  }, []);
   const [cursor, select] = useState(4);
   const [running, run] = useState(false);
   const [pair, compare] = useState(0);
@@ -42,8 +50,7 @@ export function Cover({
     const watcher = new IntersectionObserver(([target]) => {
       if (!target?.isIntersecting) run(false);
     });
-    const hero = document.querySelector(".cover-grid");
-    if (hero) watcher.observe(hero);
+    if (hero.current) watcher.observe(hero.current);
     document.addEventListener("visibilitychange", stop);
     return () => {
       watcher.disconnect();
@@ -77,16 +84,16 @@ export function Cover({
             </h1>
           </div>
           <div className="cover-actions">
-            <Link href="/learn/minimal-loop/" className="primary">
+            <Link prefetch={false} href="/learn/minimal-loop/" className="primary">
               开始第一课 <Icon name="arrow" />
             </Link>
-            <Link href="/#curriculum" className="mobile-path">
+            <Link prefetch={false} href="/#curriculum" className="mobile-path">
               学习路径 <Icon name="chevron" />
             </Link>
           </div>
         </div>
         <section className="stage" aria-label="第一课脚本回放">
-          <div className="measure cover-grid">
+          <div className="measure cover-grid" ref={hero}>
             <div className="silk" data-event={routes[cursor]}>
               {["base0", "call", "context", "return", "dust"].map(layer => (
                 <div key={layer} className={"thread " + layer}>
@@ -155,7 +162,7 @@ export function Cover({
                 <button disabled={last} aria-label="下一步" onClick={() => jump(cursor + 1)}>
                   <Icon name="arrow" />
                 </button>
-                <Link href={replayUrl(trace.id, cursor + 1)}>
+                <Link prefetch={false} href={replayUrl(trace.id, cursor + 1)}>
                   完整回放 <Icon name="diagonal" />
                 </Link>
               </div>
@@ -163,7 +170,7 @@ export function Cover({
           </div>
         </section>
         <div className="measure start-link">
-          <Link href={replayUrl(trace.id)}>
+          <Link prefetch={false} href={replayUrl(trace.id)}>
             先看一次运行 <Icon name="diagonal" />
           </Link>
         </div>
@@ -181,7 +188,7 @@ export function Cover({
               ))}
             </div>
             <p>{notes[4 + pair]?.note}</p>
-            <Link href={replayUrl(trace.id, pair + 5)}>
+            <Link prefetch={false} href={replayUrl(trace.id, pair + 5)}>
               检查第 {two(pair + 5)} 步 <Icon name="arrow" />
             </Link>
           </div>
