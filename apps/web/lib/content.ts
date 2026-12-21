@@ -13,6 +13,22 @@ export async function loadCurriculum(): Promise<Curriculum> {
   return parseCurriculum(json);
 }
 
+export function recordingOptions({ lessons, cases }: Pick<Curriculum, "lessons" | "cases">) {
+  return lessons.flatMap(l =>
+    l.traceIds.map(id => {
+      const entry = cases.find(item => id.startsWith(item.id + "-"));
+      const kind = id.endsWith("-live")
+        ? "真实录制"
+        : id.endsWith("-denied")
+          ? "拒绝"
+          : id.endsWith("-next-session")
+            ? "新会话"
+            : "脚本允许";
+      return { id, label: (entry?.title ?? l.title) + (id === l.traceIds[0] ? "" : " · " + kind) };
+    }),
+  );
+}
+
 export async function loadLesson(slug: string): Promise<{ lesson: Lesson; body: string }> {
   const curriculum = await loadCurriculum();
   const lesson = curriculum.lessons.find(entry => entry.slug === slug);

@@ -10,6 +10,7 @@ import {
   writePlayerLocation,
 } from "@harness/core/replay";
 import type { PlayerLocation } from "@harness/core/replay";
+import { rememberReplay } from "../../lib/study-progress.js";
 import { Controls } from "./Controls.js";
 import type { PlaybackSpeed } from "./Controls.js";
 import { AgentTabs } from "./AgentTabs.js";
@@ -50,9 +51,10 @@ function Playback({ trace, notes }: { trace: PublicTrace; notes: Readonly<Record
         "",
         writePlayerLocation(new URL(window.location.href), location),
       );
+      rememberReplay(trace.id, location.step + 1);
       window.dispatchEvent(new Event("academy-step"));
     }
-  }, [location]);
+  }, [location, trace.id]);
   useEffect(() => {
     if (!playing || atEnd || !location) return;
     function onHide() {

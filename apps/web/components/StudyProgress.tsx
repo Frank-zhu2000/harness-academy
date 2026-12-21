@@ -1,0 +1,113 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { lessonSections, replayUrl, two } from "../lib/edition.js";
+import {
+  clearProgress,
+  parseProgress,
+  readProgress,
+  setCompleted,
+  subscribeProgress,
+} from "../lib/study-progress.js";
+import { Icon } from "./Marks.js";
+
+function useProgress() {
+  const raw = useSyncExternalStore(subscribeProgress, readProgress, () => null);
+  return { ...parseProgress(raw), available: raw !== undefined };
+}
+
+export function FinishLesson({ slug }: { slug: string }) {
+  const { completed, available } = useProgress();
+  const [failed, setFailed] = useState(false);
+  const done = completed.includes(slug);
+  return (
+    <div className="finish-lesson">
+      {available && (
+        <button type="button" onClick={() => setFailed(!setCompleted(slug, !done))}>
+          {done ? "撤销本课完成" : "标记本课完成"}
+        </button>
+      )}
+      <span role="status">
+        {!available || failed
+          ? "此浏览器无法保存学习进度，仍可正常阅读和回放。"
+          : done
+            ? "本课已完成"
+            : "进度仅保存在此浏览器"}
+      </span>
+    </div>
+  );
+}
+
+export interface RecordingSummary {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export function StudyProgress({
+  lessons,
+  recordings,
+}: {
+  lessons: { slug: string; title: string }[];
+  recordings: RecordingSummary[];
+}) {
+  const { reading, replay, completed } = useProgress();
+  const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const lesson = lessons.find(item => item.slug === reading?.slug);
+  const section = lessonSections.find(([id]) => id === reading?.section);
+  const recording = recordings.find(item => item.id === replay?.traceId && replay.step <= item.count);
+  const count = lessons.filter(item => completed.includes(item.slug)).length;
+  if (!count && !(lesson && section) && !recording) return null;
+
+  function remove() {
+    if (!clearProgress()) {
+      setFailed(true);
+      return;
+    }
+    document.getElementById("lesson-list")?.focus();
+  }
+
+  return (
+    <section className="study-progress" aria-label="本机学习进度">
+      <div className="study-links">
+        {lesson && section && (
+          <Link prefetch={false} href={"/learn/" + lesson.slug + "/#" + section[0]}>
+            <span>继续阅读</span>
+            {lesson.title} · {section[1]} <Icon name="arrow" />
+          </Link>
+        )}
+        {recording && replay && (
+          <Link prefetch={false} href={replayUrl(recording.id, replay.step)}>
+            <span>继续回放</span>
+            {recording.label} · 第 {two(replay.step)} 步 <Icon name="arrow" />
+          </Link>
+        )}
+      </div>
+      <div className="study-state">
+        <strong>
+          已完成 {count} / {lessons.length} 课
+        </strong>
+        <div>
+          {!confirming && <span>仅此浏览器</span>}
+          <button
+            type="button"
+            onClick={() => {
+              setConfirming(!confirming);
+              setFailed(false);
+            }}
+          >
+            {confirming ? "取消" : "清空进度"}
+          </button>
+          {confirming && (
+            <button type="button" onClick={remove}>
+              确认清空
+            </button>
+          )}
+        </div>
+        {failed && <span role="alert">未能清空，请检查浏览器存储权限。</span>}
+      </div>
+    </section>
+  );
+}

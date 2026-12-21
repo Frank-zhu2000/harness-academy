@@ -768,6 +768,32 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+.finish-lesson {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 19px;
+  margin-top: 38px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.finish-lesson button {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 20px;
+  min-height: 46px;
+  border: 1px solid var(--pine);
+  border-radius: 30px;
+  background: var(--pine);
+  color: var(--paper);
+  font: 500 16px/1.5 var(--sans);
+}
+.finish-lesson button:hover {
+  background: var(--forest);
+}
+.finish-lesson + .next {
+  margin-top: 26px;
+}
 .reader .next {
   border-top: 1px solid var(--line);
   display: flex;

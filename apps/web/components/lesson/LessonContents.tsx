@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { rememberReading } from "../../lib/study-progress.js";
 import { two } from "../../lib/edition.js";
 import { Icon } from "../Marks.js";
 
-export function LessonContents({ sections }: { sections: Array<[string, string]> }) {
+export function LessonContents({ slug, sections }: { slug: string; sections: Array<[string, string]> }) {
   const [active, setActive] = useState(0);
   const [opened, setOpened] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const headings = sections.map(([id]) => document.getElementById(id));
+    let last = "";
     const update = () => {
       let index = 0;
       headings.forEach((heading, i) => {
@@ -18,6 +20,11 @@ export function LessonContents({ sections }: { sections: Array<[string, string]>
       });
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 3) index = headings.length - 1;
       setActive(index);
+      const section = sections[index]?.[0];
+      if (section && last !== section) {
+        last = section;
+        rememberReading(slug, section);
+      }
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -26,7 +33,7 @@ export function LessonContents({ sections }: { sections: Array<[string, string]>
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [sections]);
+  }, [slug, sections]);
   return (
     <div
       className="contents"

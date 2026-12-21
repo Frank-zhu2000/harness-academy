@@ -7,9 +7,10 @@ import FourthLesson from "../../../../../content/lessons/04-context-engineering.
 import FifthLesson from "../../../../../content/lessons/05-skills-hooks.mdx";
 import SixthLesson from "../../../../../content/lessons/06-subagents-memory.mdx";
 import { loadCurriculum, loadLesson, loadStudyGuide } from "../../../lib/content.js";
-import { chapterLabels, lectureNames, replayUrl, two } from "../../../lib/edition.js";
+import { chapterLabels, lectureNames, lessonSections, replayUrl, two } from "../../../lib/edition.js";
 import { lessonExperiment } from "../../../lib/experiments.js";
 import { LessonDiagram, studyComponents } from "../../../components/lesson/StudyArticle.js";
+import { FinishLesson } from "../../../components/StudyProgress.js";
 import { LessonContents } from "../../../components/lesson/LessonContents.js";
 import { ExperimentPanel } from "../../../components/lesson/ExperimentPanel.js";
 import { Icon, Plate } from "../../../components/Marks.js";
@@ -23,17 +24,6 @@ const articleBySlug: Record<string, typeof FirstLesson> = {
   "skills-hooks": FifthLesson,
   "subagents-memory": SixthLesson,
 };
-const sections: Array<[string, string]> = [
-  ["goals", "本课目标"],
-  ["changes", "新增机制"],
-  ["loop", "最小机制"],
-  ["source", "固定版本源码"],
-  ["context", "逐步回放"],
-  ["practice", "本地复现"],
-  ["limits", "失败与边界"],
-  ["exercise", "动手练习"],
-  ["answers", "答案要点"],
-];
 
 export const dynamicParams = false;
 export async function generateStaticParams() {
@@ -108,7 +98,7 @@ export default async function LessonPage({ params }: Props) {
       </div>
       <div className="paper measure">
         <aside className="rail">
-          <LessonContents key={id} sections={sections} />
+          <LessonContents key={id} slug={slug} sections={lessonSections} />
           <div className="meta">
             <span>
               {lectureNames[order - 1]} · {mode}
@@ -142,6 +132,7 @@ export default async function LessonPage({ params }: Props) {
               </p>
             )}
           </div>
+          <FinishLesson key={slug} slug={slug} />
           <nav className="next" aria-label="继续学习">
             {previous ? (
               <Link className="return" href={"/learn/" + previous.slug + "/"}>

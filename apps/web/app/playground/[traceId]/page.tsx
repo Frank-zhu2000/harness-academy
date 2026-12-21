@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadCurriculum, loadLessonTrace, loadStudyGuide } from "../../../lib/content.js";
+import { loadCurriculum, loadLessonTrace, loadStudyGuide, recordingOptions } from "../../../lib/content.js";
 import { TraceLoader } from "../../../components/player/TraceLoader.js";
 import { RecordingLinks } from "../../../components/player/RecordingLinks.js";
 import "../../../styles/player.css";
@@ -24,19 +24,7 @@ export default async function PlaygroundPage({ params }: Props) {
   const guide = lesson.traceIds[0] === traceId ? await loadStudyGuide(lesson) : null;
   const notes = Object.fromEntries(guide?.notes.steps.map(step => [step.eventId, step.note]) ?? []);
   const { capture, source } = guide?.trace ?? (await loadLessonTrace(lesson, traceId));
-  const recordings = lessons.flatMap(l =>
-    l.traceIds.map(id => {
-      const entry = cases.find(item => id.startsWith(item.id + "-"));
-      const kind = id.endsWith("-live")
-        ? "真实录制"
-        : id.endsWith("-denied")
-          ? "拒绝"
-          : id.endsWith("-next-session")
-            ? "新会话"
-            : "脚本允许";
-      return { id, label: (entry?.title ?? l.title) + (id === l.traceIds[0] ? "" : " · " + kind) };
-    }),
-  );
+  const recordings = recordingOptions({ lessons, cases });
   const lessonPath = "/learn/" + lesson.slug + "/";
   return (
     <div className="playground-page">

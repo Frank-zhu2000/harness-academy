@@ -2,7 +2,13 @@ import { SystemOverview } from "../components/SystemOverview.js";
 import { Cover } from "../components/home/Cover.js";
 import { Library } from "../components/home/Library.js";
 import { CaseShelf } from "../components/home/CaseShelf.js";
-import { loadCaseIntroductions, loadCurriculum, loadStudyGuide } from "../lib/content.js";
+import {
+  loadCaseIntroductions,
+  loadCurriculum,
+  loadStudyGuide,
+  loadLessonTrace,
+  recordingOptions,
+} from "../lib/content.js";
 import { chapterLabels } from "../lib/edition.js";
 import { caseEvidence } from "../lib/case-evidence.js";
 import { required } from "../lib/experiments.js";
@@ -72,6 +78,21 @@ export default async function Home() {
       };
     }),
   );
+  // 只把已核验的名称、编号和总步数交给首页，旧的本地记录不能生成站外链接。
+  const counts = new Map(chapters.map(chapter => [chapter.traceId, chapter.total]));
+  for (const entry of cases) {
+    for (const variant of entry.variants) counts.set(variant.id, variant.count);
+  }
+  const recordings = await Promise.all(
+    recordingOptions(curriculum).map(async option => {
+      const lesson = required(
+        curriculum.lessons.find(item => item.traceIds.includes(option.id)),
+        "回放所属课程",
+      );
+      const count = counts.get(option.id) ?? (await loadLessonTrace(lesson, option.id)).events.length;
+      return { ...option, count };
+    }),
+  );
   return (
     <div className="cover">
       <script>{earlyControl}</script>
@@ -86,7 +107,7 @@ export default async function Home() {
         <div className="measure">
           <SystemOverview />
         </div>
-        <Library chapters={chapters} />
+        <Library chapters={chapters} recordings={recordings} />
       </Cover>
       <CaseShelf cases={cases} />
       <p className="measure scope-note">
