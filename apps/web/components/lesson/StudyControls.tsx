@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { LessonNotes, Snapshot } from "@harness/contracts";
 import { Icon } from "../Marks.js";
+import { rememberReplay } from "../../lib/study-progress.js";
 import { replayUrl, two } from "../../lib/edition.js";
 
 export function CommandBlock({ children }: { children: ReactNode }) {
@@ -251,6 +252,7 @@ export function LoopDiagram({
     setPlaying(false);
     prefer("");
     setIndex(next);
+    rememberReplay(traceId, next + 1);
   };
   useEffect(() => {
     const sync = () => {
@@ -273,15 +275,16 @@ export function LoopDiagram({
       window.removeEventListener("popstate", sync);
       document.removeEventListener("visibilitychange", pause);
     };
-  }, [moments]);
+  }, [moments, traceId]);
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => {
       setIndex(index + 1);
+      rememberReplay(traceId, index + 2);
       if (index + 2 >= moments.length) setPlaying(false);
     }, 5000);
     return () => clearTimeout(timer);
-  }, [playing, index, moments.length]);
+  }, [playing, index, moments.length, traceId]);
   if (!selected) return null;
   const past = moments.slice(0, index + 1).filter(m => m.agent === selected.agent && m.type === "model.requested");
   const snapshot = snapshots.find(s => s.id === (preferred || selected.snapshotId));
@@ -340,6 +343,7 @@ export function LoopDiagram({
             onClick={() => {
               prefer("");
               if (reset) setIndex(0);
+              if (!playing) rememberReplay(traceId, reset ? 1 : index + 1);
               setPlaying(!playing);
             }}
           >

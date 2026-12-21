@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { replayUrl, two } from "../../lib/edition.js";
+import { StudyProgress } from "../StudyProgress.js";
+import type { RecordingSummary } from "../StudyProgress.js";
 import { Plate, Icon } from "../Marks.js";
 
 interface Chapter {
@@ -16,11 +18,14 @@ interface Chapter {
   art: { lead: string; alt: string; left: string; right: string };
 }
 
-export function Library({ chapters }: { chapters: Chapter[] }) {
+export function Library({ chapters, recordings }: { chapters: Chapter[]; recordings: RecordingSummary[] }) {
   const [active, setActive] = useState(0);
   return (
     <section id="curriculum" className="measure curriculum" aria-labelledby="lesson-list">
-      <h2 id="lesson-list">六课，逐步接上运行机制。</h2>
+      <h2 id="lesson-list" tabIndex={-1}>
+        六课，逐步接上运行机制。
+      </h2>
+      <StudyProgress lessons={chapters} recordings={recordings} />
       <ol className="index-list">
         {chapters.map((chapter, i) => (
           <li key={chapter.slug} className={active === i ? "current" : ""}>

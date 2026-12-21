@@ -11,6 +11,36 @@ const routes = ["input", "context", "call", "call", "return", "both", "answer", 
 const actors = [2, 0, 0, 1, 1, 2, 0, 0];
 const names = ["模型", "工具", "上下文"];
 
+// 不在首页空闲时下载课文。给键盘或鼠标短暂经过入口留出取消时间。
+function FirstLessonLink() {
+  const [prepare, setPrepare] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const cancel = () => window.clearTimeout(timer.current);
+  function waitForIntent() {
+    cancel();
+    timer.current = window.setTimeout(() => setPrepare(true), 150);
+  }
+  useEffect(() => cancel, []);
+  return (
+    <Link
+      prefetch={prepare ? null : false}
+      href="/learn/minimal-loop/"
+      className="primary"
+      onPointerEnter={e => {
+        if (e.pointerType === "mouse") waitForIntent();
+      }}
+      onPointerLeave={cancel}
+      onFocus={e => {
+        if (e.currentTarget.matches(":focus-visible")) waitForIntent();
+      }}
+      onBlur={cancel}
+      onClick={cancel}
+    >
+      开始第一课 <Icon name="arrow" />
+    </Link>
+  );
+}
+
 export function Cover({
   trace,
   notes,
@@ -84,9 +114,7 @@ export function Cover({
             </h1>
           </div>
           <div className="cover-actions">
-            <Link prefetch={false} href="/learn/minimal-loop/" className="primary">
-              开始第一课 <Icon name="arrow" />
-            </Link>
+            <FirstLessonLink />
             <Link prefetch={false} href="/#curriculum" className="mobile-path">
               学习路径 <Icon name="chevron" />
             </Link>

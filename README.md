@@ -4,7 +4,9 @@
 
 **[进入课程站](https://frank-zhu2000.github.io/harness-academy/)**　·　[从第一课开始](https://frank-zhu2000.github.io/harness-academy/learn/minimal-loop/)　·　[先看一次运行](https://frank-zhu2000.github.io/harness-academy/playground/lesson-01-scripted/?step=2)
 
-六课已经开放。沿着一次真实的工具调用，查看模型收到的请求、宿主执行的操作，以及结果如何进入下一轮上下文。浏览器可直接回放，无需 API Key。
+文件里写着「请创建一个 hello.ts 文件」，终端显示完成，目录里为什么没有新文件？打开[第一课第 5 步](https://frank-zhu2000.github.io/harness-academy/playground/lesson-01-scripted/?step=5)，对照下一步的请求，看看工具结果何时到达模型。浏览器可直接回放，无需 API Key。
+
+**[五分钟工程导读](docs/engineering-tour.md)**　用三组可以直接打开的事件讲清工具执行、写入审批和跨会话记忆。导读列出内核、运行时和静态站的分工，附六课固定版本、真实录制与验证代码的入口。
 
 | 案例 | 可以检查什么 |
 | --- | --- |
@@ -14,6 +16,8 @@
 在课程中对照工具结果、写入审批、上下文清理、钩子拦截和跨会话记忆。点击关键步骤可检查请求快照和固定版本源码。[改版验收记录](docs/verification/2026-12-18-reader-edition.md)列出交互路径与验证范围。
 
 每个案例都有脚本允许、脚本拒绝和真实模型录制三条入口。[首次发布验收](docs/verification/2026-12-13-t14-pages.md)记录了实际部署与线上检查。
+
+回到首页的六课目录，可以从上次读到的小节或最近的回放步骤继续。每课末尾可手动标记或撤销完成。记录只保存在当前浏览器，清空前会再确认一次。打开别人分享的回放时始终按链接定位。
 
 ## 项目定位
 

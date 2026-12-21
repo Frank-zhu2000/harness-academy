@@ -1,4 +1,15 @@
 export const two = (n: number) => String(n).padStart(2, "0");
+export const lessonSections: Array<[string, string]> = [
+  ["goals", "本课目标"],
+  ["changes", "新增机制"],
+  ["loop", "最小机制"],
+  ["source", "固定版本源码"],
+  ["context", "逐步回放"],
+  ["practice", "本地复现"],
+  ["limits", "失败与边界"],
+  ["exercise", "动手练习"],
+  ["answers", "答案要点"],
+];
 export const lectureNames = ["第一课", "第二课", "第三课", "第四课", "第五课", "第六课"];
 export const learnerLabels = [
   {
