@@ -10,7 +10,7 @@ export const readerRoutes = [
   "./", ...curriculum.lessons.map(l => "learn/" + l.slug + "/"),
   ...curriculum.lessons.map(l => "diff/" + l.id + "/"),
   ...curriculum.lessons.flatMap(l => l.traceIds.map(id => "playground/" + id + "/")),
-  ...cases.map(c => "cases/" + c.id + "/"), "glossary/", "about/",
+  ...cases.map(c => "cases/" + c.id + "/"), "glossary/", "about/", "practicum/",
 ];
 
 export async function expectReady(page: Page, route: string) {
@@ -19,5 +19,6 @@ export async function expectReady(page: Page, route: string) {
     await expect(page.getByTestId("step-position")).toBeVisible();
     await expect(page.getByTestId("trace-player")).toBeVisible();
   }
+  if (route === "practicum/") await expect(page.locator("#open-37")).toBeVisible();
   if (route.startsWith("diff/")) await expect(page.getByTestId("diff-content")).toContainText("diff --git");
 }

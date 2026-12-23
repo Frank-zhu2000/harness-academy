@@ -1,11 +1,11 @@
 import type { PublicTrace } from "@harness/contracts";
 import { loadLessonTrace } from "./content.js";
 import type { loadCaseIntroductions } from "./content.js";
-import { eventAt, required } from "./experiments.js";
+import { eventAt, required, targets } from "./evidence.js";
+import type { Target } from "./evidence.js";
 
 type Intro = Awaited<ReturnType<typeof loadCaseIntroductions>>[number];
 type Reference = { step: number; label: string };
-type Target = { file: string; target: string; exists: boolean };
 export type Branch = "scripted" | "denied" | "live";
 export interface Decision {
   kind: "task" | "investigate" | "plan" | "write" | "artifact" | "verify" | "deny" | "stop" | "memory";
@@ -32,26 +32,6 @@ export interface CaseRecord {
 }
 function link(step: number, label: string): Reference {
   return { step, label };
-}
-
-function targets(content: string): Target[] {
-  const value: unknown = JSON.parse(content);
-  if (!Array.isArray(value)) throw new Error("没有链接核验清单");
-  return value.map((item: unknown) => {
-    if (
-      item &&
-      typeof item === "object" &&
-      "file" in item &&
-      "target" in item &&
-      "exists" in item &&
-      typeof item.file === "string" &&
-      typeof item.target === "string" &&
-      typeof item.exists === "boolean"
-    ) {
-      return { file: item.file, target: item.target, exists: item.exists };
-    }
-    throw new Error("无法识别链接核验结果");
-  });
 }
 
 function extract(trace: PublicTrace, mode: Branch, hello: boolean): CaseRecord {

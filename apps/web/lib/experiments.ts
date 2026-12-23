@@ -1,5 +1,6 @@
-import type { Lesson, PublicTrace, TraceEvent } from "@harness/contracts";
+import type { Lesson, PublicTrace } from "@harness/contracts";
 import { selectSnapshot } from "@harness/core/replay";
+import { eventAt, required } from "./evidence.js";
 import { loadLessonTrace } from "./content.js";
 
 export type EvidenceLink = { id: string; step: number; label: string };
@@ -16,16 +17,7 @@ export interface Experiment {
   options: Observation[];
 }
 
-export function required<T>(value: T | undefined, what: string): T {
-  if (value === undefined) throw new Error("公开记录缺少" + what);
-  return value;
-}
-
-// 步骤属于固定课程版本。构建时核对事件种类，避免换版后误指相邻步骤。
-export function eventAt<K extends TraceEvent["type"]>(trace: PublicTrace, step: number, kind: K) {
-  const event = trace.events.find((e): e is Extract<TraceEvent, { type: K }> => e.seq === step && e.type === kind);
-  return required(event, trace.id + " 第 " + step + " 步 " + kind);
-}
+export { eventAt, required } from "./evidence.js";
 
 function ref(t: PublicTrace, step: number, label: string): EvidenceLink {
   if (!t.events.some(e => e.seq === step)) throw new Error(t.id + " 缺少步骤 " + step);

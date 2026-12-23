@@ -7,6 +7,7 @@ import { parseCourseBundle, parseCurriculum, parseLessonNotes, parseTrace, Relat
 import type { CourseBundle, Curriculum, Lesson, LessonNotes, PublicTrace } from "@harness/contracts";
 import { inspectMarkdown } from "./content-markdown.js";
 import type { MarkdownContent } from "./content-markdown.js";
+import { buildPracticum } from "../apps/web/lib/practicum.js";
 import { buildDiagnoses } from "../apps/web/lib/diagnoses.js";
 import { RouteIdSchema } from "../packages/contracts/src/shared.js";
 
@@ -187,7 +188,7 @@ export async function checkContent(directory: string, mode: "draft" | "release")
     try { await read("apps/web/app/" + relative); return true; }
     catch { return false; }
   }
-  for (const route of ["glossary", "about"]) if (await hasPage(route + "/page.tsx")) routes.set("/" + route + "/", "");
+  for (const route of ["glossary", "about", "practicum"]) if (await hasPage(route + "/page.tsx")) routes.set("/" + route + "/", "");
   if (await hasPage("cases/[caseId]/page.tsx")) await registerCaseGuides(read, routes, report);
   const diffPaths = new Set<string>();
   const commits = new Set<string>();
@@ -265,6 +266,16 @@ export async function checkContent(directory: string, mode: "draft" | "release")
     checkCaseTrace(entry.scriptedTraceId, "scripted");
     if (entry.liveTraceId) checkCaseTrace(entry.liveTraceId, "live");
     else (release ? report.errors : report.warnings).push("案例缺少 live 录制：" + entry.id);
+    if (entry.id === "repo-review" && entry.liveTraceId) {
+      const trace = traces.get(entry.liveTraceId);
+      if (trace) {
+        try {
+          buildPracticum(trace);
+        } catch (error) {
+          report.errors.push("综合实战证据无效：" + (error instanceof Error ? error.message : entry.liveTraceId));
+        }
+      }
+    }
   }
   if (release && (traces.size < 10 || required.size < 10)) report.errors.push("发布需要六课短演示与两个案例的独立双模式轨迹（至少十份）");
   for (const lesson of curriculum.lessons) {
