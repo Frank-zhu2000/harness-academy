@@ -7,6 +7,7 @@ import { parseCourseBundle, parseCurriculum, parseLessonNotes, parseTrace, Relat
 import type { CourseBundle, Curriculum, Lesson, LessonNotes, PublicTrace } from "@harness/contracts";
 import { inspectMarkdown } from "./content-markdown.js";
 import type { MarkdownContent } from "./content-markdown.js";
+import { buildDiagnoses } from "../apps/web/lib/diagnoses.js";
 import { RouteIdSchema } from "../packages/contracts/src/shared.js";
 
 type Report = { errors: string[]; warnings: string[] };
@@ -87,6 +88,19 @@ function checkArticle(content: MarkdownContent, lesson: Lesson, release: boolean
   if (!content.sections.some(section => /答案/u.test(section.title) && section.hasBody)) {
     incomplete.push("文章缺少实质答案内容：" + lesson.articlePath);
   }
+  const slots = content.components.filter(item => item.name === "Diagnosis");
+  if (slots.length || (release && lesson.notesPath)) {
+    const course = bundles.get(lesson.id);
+    if (slots.length !== 1 || !slots[0]?.inLimits || !course || !notes) {
+      report.errors.push("诊断练习须在失败与边界单独登记一次，并有固定源码与讲解：" + lesson.articlePath);
+    } else {
+      try {
+        buildDiagnoses(lesson, course, notes, traces);
+      } catch (error) {
+        report.errors.push("诊断练习无法核实：" + lesson.articlePath + " · " + (error instanceof Error ? error.message : "未知证据"));
+      }
+    }
+  }
   for (const component of content.components) {
     if (component.name === "TraceLink") {
       const id = component.attributes.get("traceId");
@@ -109,7 +123,7 @@ function checkArticle(content: MarkdownContent, lesson: Lesson, release: boolean
     } else if (component.name === "Exercise") {
       const id = component.attributes.get("id");
       if (!notes?.questions.some(question => question.id === id)) report.errors.push(`练习无法定位：${lesson.articlePath} → ${id ?? "缺少 id"}`);
-    } else if (component.name !== "Callout") {
+    } else if (component.name !== "Callout" && component.name !== "Diagnosis") {
       report.errors.push(`未登记的教学组件：${lesson.articlePath} → ${component.name}`);
     }
   }

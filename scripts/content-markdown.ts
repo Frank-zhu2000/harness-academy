@@ -2,7 +2,7 @@ import { createProcessor } from "@mdx-js/mdx";
 import type { Root, RootContent } from "mdast";
 
 type MarkdownNode = Root | RootContent;
-type Component = { name: string; attributes: Map<string, string> };
+type Component = { name: string; attributes: Map<string, string>; inLimits: boolean };
 type MarkdownSection = { title: string; hasBody: boolean; code: string[] };
 export interface MarkdownContent {
   headings: string[];
@@ -50,7 +50,7 @@ export function inspectMarkdown(body: string): MarkdownContent {
   const content: MarkdownContent = { headings: [], sections: [], ids: new Set(), links: [], components: [], code: [] };
   const definitions = new Map<string, string>();
   const references: string[] = [];
-  function visit(node: MarkdownNode, section?: MarkdownSection): void {
+  function visit(node: MarkdownNode, section?: MarkdownSection, topLevel = false): void {
     if (node.type === "code" || node.type === "inlineCode") { content.code.push(node.value); section?.code.push(node.value); return; }
     if (node.type === "heading") content.headings.push(textContent(node));
     if (node.type === "link" || node.type === "image") content.links.push(node.url);
@@ -69,7 +69,11 @@ export function inspectMarkdown(body: string): MarkdownContent {
       }
       const href = attributes.get("href");
       if (href) content.links.push(href);
-      if (node.name && /^[A-Z]/u.test(node.name)) content.components.push({ name: node.name, attributes });
+      if (node.name && /^[A-Z]/u.test(node.name)) {
+        const inLimits = topLevel && section?.title === "失败与边界" && node.type === "mdxJsxFlowElement" &&
+          node.attributes.length === 0 && node.children.length === 0;
+        content.components.push({ name: node.name, attributes, inLimits });
+      }
     }
     if ("children" in node) for (const child of node.children) visit(child, section);
   }
@@ -81,7 +85,7 @@ export function inspectMarkdown(body: string): MarkdownContent {
       content.sections.push(current);
     } else if (depth === 1) current = undefined;
     if (current && depth === undefined) current.hasBody ||= hasSectionBody(node);
-    visit(node, depth === undefined ? current : undefined);
+    visit(node, depth === undefined ? current : undefined, true);
   }
   for (const identifier of references) {
     const target = definitions.get(identifier);

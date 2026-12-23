@@ -2,6 +2,8 @@
 
 **[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)**　[首次发布验收](../verification/2026-12-13-t14-pages.md)记录首次签收的提交、产物与回滚依据。后续版本以 [Pages 工作流](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml)和实际站点为准。
 
+**2026-12-23 · 七道诊断练习**　每课「失败与边界」提供判断、反馈与证据，第六课有两题。见[导读入口](../engineering-tour.md#七道诊断练习)与[验收记录](../verification/2026-12-23-diagnosis.md)。静态浏览器测试在回环地址使用动态端口。
+
 **2026-12-21 · 首次导航和继续学习**　[工程导读](../engineering-tour.md)列出三组演示与源码入口。[学习路径验收](../verification/2026-12-21-study-continuity.md)记录公网采样、两套构建和六课连读。学习进度仅保存在读者浏览器，直接访问回放仍按 URL 定位。
 
 **2026-12-18 · 阅读与回放改版**　首页、六课和案例可按步骤进入播放器，旧版章节差异链接继续可用。[改版验收记录](../verification/2026-12-18-reader-edition.md)列出交互路径与验证范围。

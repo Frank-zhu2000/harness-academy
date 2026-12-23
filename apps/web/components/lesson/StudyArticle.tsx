@@ -42,7 +42,16 @@ export function LessonDiagram({ guide }: { guide: StudyGuide }) {
 }
 
 // 只有这些组件能够拿到本课的源码和回放。文章不能拼接任意文件路径。
-export function studyComponents({ course, trace, notes }: StudyGuide, experiment: ReactNode, diagram: ReactNode) {
+export function studyComponents(
+  { course, trace, notes }: StudyGuide,
+  experiment: ReactNode,
+  diagram: ReactNode,
+  diagnoses: ReactNode,
+) {
+  function Diagnosis() {
+    return diagnoses;
+  }
+
   function CodeExcerpt({ anchorId }: { anchorId: string }) {
     const excerpt = notes.excerpts.find(entry => entry.anchorId === anchorId);
     const anchor = course.anchors[anchorId];
@@ -105,5 +114,5 @@ export function studyComponents({ course, trace, notes }: StudyGuide, experiment
     return <CommandBlock>{children}</CommandBlock>;
   }
 
-  return { CodeExcerpt, TraceLink, Exercise, Callout, a: ArticleLink, pre: Terminal };
+  return { CodeExcerpt, TraceLink, Exercise, Diagnosis, Callout, a: ArticleLink, pre: Terminal };
 }

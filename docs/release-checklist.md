@@ -46,7 +46,7 @@ npm run test:e2e:pages
 
 `verify:release` 串行运行真实 Git 来源校验和 release 内容校验。两个构建都先验 draft、生成类型声明并静态导出，再检查当前产物。Windows 终端省略空字符串参数时，`--base-path` 单独使用等同于根前缀。
 
-每次成功构建保留独立快照。最新路径由 `.verification/exports/root.txt` 与 `.verification/exports/pages.txt` 指向各自目录下的 `out`。浏览器脚本按对应前缀启动和关闭本地预览，串行使用 4173 端口。保留两套报告、每页资源检查以及失败时的截图和跟踪。若复验失败，先核对构建前缀与资源，记录首次失败及修复后结果。
+每次成功构建保留独立快照。最新路径由 `.verification/exports/root.txt` 与 `.verification/exports/pages.txt` 指向各自目录下的 `out`。浏览器脚本按对应前缀启动和关闭本地预览，串行执行。服务器只监听 127.0.0.1，由系统分配空闲端口并传给 Playwright。保留两套报告、每页资源检查以及失败时的截图和跟踪。若复验失败，先核对构建前缀与资源，记录首次失败及修复后结果。
 
 ## 验收范围
 

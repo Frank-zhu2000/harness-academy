@@ -224,6 +224,8 @@ npm run cli -- run --lesson lesson-04 --workspace "$lab/changed" --model scripte
 
 <h2 id="limits">失败与边界</h2>
 
+<Diagnosis />
+
 每次准备工作集最多发起一次摘要。必要内容过大、没有可替换的旧轮次，或替换后仍超限，都会得到 `CONTEXT_LIMIT`。空摘要和非法响应会得到 `SUMMARY_FAILED`，超时对应 `MODEL_TIMEOUT`。
 
 摘要等待最多 30 秒，共享任务的取消信号。迟到的响应不能再改写时间线。若摘要刚好消耗最后一个请求名额，父循环会重新检查预算，不会再发起一次普通请求。

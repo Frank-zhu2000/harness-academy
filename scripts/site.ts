@@ -37,9 +37,12 @@ async function verifyFiles(root: string, basePath: Prefix): Promise<void> {
   if (errors.length) throw new Error("静态资源检查失败\n" + errors.join("\n"));
 }
 
-async function run(args: string[], basePath: Prefix): Promise<void> {
+async function run(args: string[], basePath: Prefix, port?: number): Promise<void> {
   const child = spawn(process.execPath, args, {
-    env: { ...process.env, NEXT_PUBLIC_BASE_PATH: basePath, HARNESS_E2E_READER_SCOPE: "integration" },
+    env: {
+      ...process.env, NEXT_PUBLIC_BASE_PATH: basePath, HARNESS_E2E_READER_SCOPE: "integration",
+      ...(port === undefined ? {} : { HARNESS_E2E_PORT: String(port) }),
+    },
     windowsHide: true, stdio: "inherit",
   });
   await new Promise<void>((resolve, reject) => {
@@ -67,10 +70,10 @@ async function main([action, target, ...rest]: string[]): Promise<void> {
   if (action !== "test") throw new Error("未知静态验收操作");
   const root = await getSiteExport(repo, basePath);
   await verifyFiles(root, basePath);
-  const server = await serveStatic({ root, basePath, port: 4173 });
+  const server = await serveStatic({ root, basePath, port: 0 });
   try {
-    process.stdout.write("正在验收 " + root + "\n");
-    await run([path.join(repo, "node_modules/@playwright/test/cli.js"), "test", ...rest], basePath);
+    process.stdout.write("正在验收 " + root + "，本机端口 " + server.port + "\n");
+    await run([path.join(repo, "node_modules/@playwright/test/cli.js"), "test", ...rest], basePath, server.port);
   } finally {
     await server.close();
     process.stdout.write("本轮静态预览已停止。\n");

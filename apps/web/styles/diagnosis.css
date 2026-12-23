@@ -1,0 +1,145 @@
+.reader .diagnosis {
+  margin-block: 28px 36px;
+  padding: clamp(18px, 3vw, 34px);
+  background: #e7ece2;
+  border-top: 2px solid var(--pine);
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: normal;
+  scroll-margin-top: 16px;
+}
+.diagnosis-label,
+.diagnosis-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.diagnosis-label span:first-child {
+  color: #745124;
+  font-weight: 600;
+}
+.diagnosis-label b {
+  font: 15px var(--mono);
+  margin-left: 4px;
+}
+.reader .diagnosis h3 {
+  margin: 12px 0 10px;
+  font-size: clamp(21px, 1.65vw, 26px);
+  text-wrap: balance;
+}
+.diagnosis .choices {
+  margin-top: 21px;
+}
+.reader .diagnosis .choices button {
+  min-height: 52px;
+  text-wrap: balance;
+}
+.diagnosis [role="status"]:not(:empty) {
+  margin-top: 10px;
+  padding: 15px 18px;
+  background: #f6f7f0;
+  border-inline-start: 3px solid var(--pine);
+}
+.diagnosis [data-pass="false"] {
+  border-inline-start-color: #95652c;
+}
+.reader .diagnosis [data-pass="false"] strong {
+  color: #794d1d;
+}
+.diagnosis [role="status"] strong {
+  margin-right: 0.35em;
+}
+.diagnosis-header {
+  margin: 25px 0 8px;
+}
+.diagnosis-header strong {
+  font-size: 16px;
+}
+.diagnosis ol {
+  list-style: none;
+}
+.diagnosis li {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: start;
+  gap: 0 16px;
+  border-top: 1px solid #bdcabb;
+  padding: 13px 0;
+}
+.reader .prose .diagnosis li > a {
+  display: inline-flex;
+  min-height: 44px;
+  margin-top: -8px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.diagnosis li svg,
+.retry-diagnosis svg {
+  width: 16px;
+}
+.diagnosis li p {
+  color: #364e43;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.reader .diagnosis-source {
+  margin: 0;
+  border-block: 1px solid #bdcabb;
+}
+.reader .diagnosis-source summary {
+  font-size: 16px;
+  padding-block: 12px;
+}
+.reader .diagnosis-source p {
+  font-size: 15px;
+}
+.reader .diagnosis-source p:first-child {
+  font: 13px/1.65 var(--mono);
+  color: var(--mute);
+}
+.diagnosis-source .source-path {
+  display: inline-block;
+  max-width: 100%;
+}
+.diagnosis-source pre {
+  background: var(--forest);
+  color: var(--paper);
+  margin: 10px 0;
+  padding: 13px 16px;
+  font: 14px/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diagnosis .diagnosis-next {
+  margin: 16px 0 5px;
+}
+.retry-diagnosis {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 640px) {
+  .reader .diagnosis {
+    padding: 18px 16px;
+    font-size: 15px;
+  }
+  .diagnosis li {
+    display: block;
+  }
+  .diagnosis [role="status"]:not(:empty) {
+    padding: 12px 14px;
+  }
+  .reader .diagnosis-source summary {
+    font-size: 15px;
+    gap: 10px;
+  }
+}
