@@ -12,6 +12,22 @@
 
 这三组证据分别回答了谁执行、谁授权、谁会在什么时间看到结果。读者可以在浏览器里逐步验证，演示过程无需模型服务。
 
+## 七道诊断练习
+
+每道题先给出现象。选一个解释，沿步骤核对录制，再展开对应版本的源码。回放在新标签页打开，回来后可以改变判断。答案只在当前页面保留。
+
+| 练习 | 先查什么 |
+| --- | --- |
+| [01 · 运行完成，文件却不在](https://frank-zhu2000.github.io/harness-academy/learn/minimal-loop/#diagnosis-scope) | 用户任务与文件里的需求 |
+| [02 · 工具读到了，模型却没看到](https://frank-zhu2000.github.io/harness-academy/learn/tools-events/#diagnosis-timing) | 调用编号与前后两份请求 |
+| [03 · 计划通过，写入仍被拒绝](https://frank-zhu2000.github.io/harness-academy/learn/permissions-planning/#diagnosis-approval) | 两次审批的对象，再对照另一份真实录制 |
+| [04 · 清理过仍然超限](https://frank-zhu2000.github.io/harness-academy/learn/context-engineering/#diagnosis-budget) | 清理前后的字符数和发出请求的用途 |
+| [05 · 最后一次允许，文件改了吗](https://frank-zhu2000.github.io/harness-academy/learn/skills-hooks/#diagnosis-hooks) | 前后两个钩子的职责与同一次工具返回 |
+| [06 · 调查完成，修复任务却失败](https://frank-zhu2000.github.io/harness-academy/learn/subagents-memory/#diagnosis-delegation) | 子任务的调查报告与主任务的第一次写入 |
+| [07 · 保存成功，当前请求里却没有记忆](https://frank-zhu2000.github.io/harness-academy/learn/subagents-memory/#diagnosis-memory) | 两次会话中的消息来源和原文 |
+
+复查自己遇到的问题时，先圈出一个具体动作，记下它所属的任务、调用编号和步骤。再分别找出动作前的请求、宿主决定、动作后的结果。最后检查下一次请求是否真的包含这份结果。只凭一条结束状态，无法还原这些细节。
+
 ## 代码如何抵达浏览器
 
 | 环节 | 工程决定 | 核查入口 |
@@ -42,7 +58,7 @@
 
 本轮首次导航、学习进度与六课连读的实测方法和限制见[学习路径验收记录](verification/2026-12-21-study-continuity.md)。
 
-在完整克隆中按 [README 的本地开发说明](../README.md#本地开发)安装依赖。两套静态站共用回环预览端口，按顺序运行。
+在完整克隆中按 [README 的本地开发说明](../README.md#本地开发)安装依赖。两套静态站各自使用本机回环端口，按顺序运行。
 
 ```sh
 npm run typecheck

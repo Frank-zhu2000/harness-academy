@@ -131,9 +131,10 @@ const candidate = await exportRecordingCandidate(run.rawPath, {
 1. `traceId` 对应本课首个 `traceIds` 条目。每个 `steps` 条目按回放顺序引用真实 `eventId`。播放器以事件 ID 查找讲解，正文用 `<TraceLink traceId="lesson-01-scripted" step="5" />` 链接到从 1 开始的步号。重录后逐项核对，不能用旧讲解覆盖新事件。
 2. `<CodeExcerpt anchorId="tool-execute" />` 从固定课程包加载源码。`excerpts` 里的 `from` 和 `to` 是含首尾的行号，必须包含锚点。`annotations` 只写讲解和行号，不复制源码。不要在正文或讲解中粘贴一份可独立漂移的实现。
 3. `<Exercise id="owner" />` 对应一道选择题。每题有唯一正确选项，每个选项提供反馈，`step` 指向验证答案的事件。`<Callout title="…">` 用于补充说明。文章内的片段链接要指向实际存在的 HTML `id`。
-4. 修改后运行两个内容检查命令，再构建静态站。第一课的浏览器测试在 `tests/e2e/content.spec.ts`，覆盖目录、源码、两次请求、答题、实验和手机布局。完整的两种路径命令见[样课验证记录](verification/2026-12-12-t11-lesson-01.md)。
+4. 每课在「失败与边界」下单独放一行 `<Diagnosis />`，不要嵌入折叠区、填写参数或写入答案正文。每课的诊断题从 [诊断证据](../apps/web/lib/diagnoses.ts) 生成，构建和内容检查核对同一份清单。记录须属于本课且来源固定。源码引用已有选段的行级讲解。跨分支和跨会话的步骤分别定位，不能混用调用编号。
+5. 修改后运行两个内容检查命令，再构建静态站。第一课的浏览器测试在 `tests/e2e/content.spec.ts`，覆盖目录、源码、两次请求、答题、实验和手机布局。完整的两种路径命令见[样课验证记录](verification/2026-12-12-t11-lesson-01.md)。
 
-## 内容完整性检查（T11 进行中）
+## 内容完整性检查
 
 ```bash
 npm run content:check -- --mode draft

@@ -232,6 +232,8 @@ npm run cli -- run --lesson lesson-05 --workspace "$lab/changed" --model scripte
 
 <h2 id="limits">失败与边界</h2>
 
+<Diagnosis />
+
 前置检查异常、超出一秒或返回无效结构时，宿主保守拒绝。后置观察异常或超时只记 `AFTER_HOOK_WARNING`，不能重放写入。取消可以结束等待，不能保证同步 JavaScript 函数立刻停下，因此只登记经过审阅的宿主代码。
 
 读取权限、写入确认和钩子检查各有职责。不能通过一份技能文件给自己添加工具，也不能因为观察阶段返回 allow 就省去权限策略。

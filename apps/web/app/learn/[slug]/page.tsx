@@ -6,8 +6,10 @@ import ThirdLesson from "../../../../../content/lessons/03-permissions-planning.
 import FourthLesson from "../../../../../content/lessons/04-context-engineering.mdx";
 import FifthLesson from "../../../../../content/lessons/05-skills-hooks.mdx";
 import SixthLesson from "../../../../../content/lessons/06-subagents-memory.mdx";
-import { loadCurriculum, loadLesson, loadStudyGuide } from "../../../lib/content.js";
+import { loadCurriculum, loadLesson, loadLessonTrace, loadStudyGuide } from "../../../lib/content.js";
 import { chapterLabels, lectureNames, lessonSections, replayUrl, two } from "../../../lib/edition.js";
+import { buildDiagnoses } from "../../../lib/diagnoses.js";
+import { DiagnosisPanel } from "../../../components/lesson/DiagnosisPanel.js";
 import { lessonExperiment } from "../../../lib/experiments.js";
 import { LessonDiagram, studyComponents } from "../../../components/lesson/StudyArticle.js";
 import { FinishLesson } from "../../../components/StudyProgress.js";
@@ -15,6 +17,7 @@ import { LessonContents } from "../../../components/lesson/LessonContents.js";
 import { ExperimentPanel } from "../../../components/lesson/ExperimentPanel.js";
 import { Icon, Plate } from "../../../components/Marks.js";
 import "../../../styles/study.css";
+import "../../../styles/diagnosis.css";
 
 const articleBySlug: Record<string, typeof FirstLesson> = {
   "minimal-loop": FirstLesson,
@@ -47,6 +50,15 @@ export default async function LessonPage({ params }: Props) {
   const previous = curriculum.lessons.find(item => item.order === order - 1);
   const next = curriculum.lessons.find(item => item.order === order + 1);
   const studyCase = curriculum.cases.find(item => item.lessonId === id);
+  const additional = await Promise.all(
+    lesson.traceIds
+      .filter(recording => recording !== trace.id)
+      .map(recording => loadLessonTrace(lesson, recording)),
+  );
+  const recordings = new Map([trace, ...additional].map(t => [t.id, t]));
+  const diagnoses = buildDiagnoses(lesson, guide.course, guide.notes, recordings).map((item, index) => (
+    <DiagnosisPanel key={item.id} item={item} number={order + index} />
+  ));
   const labels = chapterLabels(order);
   const example =
     order > 1 ? <ExperimentPanel key={id} experiment={await lessonExperiment(lesson, trace)} /> : null;
@@ -123,7 +135,10 @@ export default async function LessonPage({ params }: Props) {
         </aside>
         <article>
           <div className="prose">
-            <Article key={slug} components={studyComponents(guide, example, <LessonDiagram guide={guide} />)} />
+            <Article
+              key={slug}
+              components={studyComponents(guide, example, <LessonDiagram guide={guide} />, diagnoses)}
+            />
             {studyCase && (
               <p className="case-jump">
                 <Link href={"/cases/" + studyCase.id + "/"}>

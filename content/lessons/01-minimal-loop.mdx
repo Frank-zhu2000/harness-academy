@@ -177,6 +177,8 @@ npm run cli -- run --lesson lesson-01 --workspace "$lab/changed" --model scripte
 
 <h2 id="limits">失败与边界</h2>
 
+<Diagnosis />
+
 `completed` 描述的是本次任务。把文件里的「创建 hello.ts」看成额外授权，会让外部输入改变程序的权限。第一课的宿主只登记读取工具，真正的写入审批留到第三课。
 
 - **文件范围**　宿主检查规范化路径和真实路径，拒绝越界读取。目录检查的保护范围有限，仍应使用专用演示目录。

@@ -194,6 +194,8 @@ npm run cli -- run --lesson lesson-02 --workspace "$lab/empty" --model scripted
 
 <h2 id="limits">失败与边界</h2>
 
+<Diagnosis />
+
 未登记的工具返回 `UNKNOWN_TOOL`。参数缺失、类型错误或多出未声明字段会得到 `INVALID_ARGUMENTS`。文件检查错误和处理器异常也会保留原调用编号，不能把一次失败悄悄从历史中删掉。
 
 普通工具的输出在注册表边界受 16 KiB 的 UTF-8 字节上限约束。截断时保留标记并避免切坏多字节字符。后续课程还会引入请求上下文的字符预算，两者使用不同的单位。本课没有写文件、执行程序或任意命令能力。
