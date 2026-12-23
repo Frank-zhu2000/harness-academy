@@ -146,6 +146,13 @@ export default async function LessonPage({ params }: Props) {
                 </Link>
               </p>
             )}
+            {id === "lesson-06" && (
+              <p className="case-jump">
+                <Link prefetch={false} href="/practicum/">
+                  进入综合实战 · 两次报错，能否验收？ <Icon name="arrow" />
+                </Link>
+              </p>
+            )}
           </div>
           <FinishLesson key={slug} slug={slug} />
           <nav className="next" aria-label="继续学习">

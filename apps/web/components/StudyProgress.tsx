@@ -17,6 +17,32 @@ function useProgress() {
   return { ...parseProgress(raw), available: raw !== undefined };
 }
 
+const practicumId = "repo-review-practicum";
+
+// 复用既有完成标记和清空操作，实战不计入课程总数，也不保存引用与答案。
+export function FinishPracticum({ passed }: { passed: boolean }) {
+  const { completed, available } = useProgress();
+  const [failed, setFailed] = useState(false);
+  const done = completed.includes(practicumId);
+  if (!done && !passed) return null;
+  return (
+    <div className="mark">
+      {available && (
+        <button type="button" onClick={() => setFailed(!setCompleted(practicumId, !done))}>
+          {done ? "撤销实战完成" : "标记实战完成"}
+        </button>
+      )}
+      <span role="status">
+        {!available || failed
+          ? "此浏览器无法保存完成标记，仍可正常查证。"
+          : done
+            ? "综合实战已完成"
+            : "只在此浏览器保留完成标记"}
+      </span>
+    </div>
+  );
+}
+
 export function FinishLesson({ slug }: { slug: string }) {
   const { completed, available } = useProgress();
   const [failed, setFailed] = useState(false);
@@ -59,7 +85,8 @@ export function StudyProgress({
   const section = lessonSections.find(([id]) => id === reading?.section);
   const recording = recordings.find(item => item.id === replay?.traceId && replay.step <= item.count);
   const count = lessons.filter(item => completed.includes(item.slug)).length;
-  if (!count && !(lesson && section) && !recording) return null;
+  const practised = completed.includes(practicumId);
+  if (!practised && !count && !(lesson && section) && !recording) return null;
 
   function remove() {
     if (!clearProgress()) {
@@ -82,6 +109,11 @@ export function StudyProgress({
           <Link prefetch={false} href={replayUrl(recording.id, replay.step)}>
             <span>继续回放</span>
             {recording.label} · 第 {two(replay.step)} 步 <Icon name="arrow" />
+          </Link>
+        )}
+        {practised && (
+          <Link prefetch={false} href="/practicum/">
+            <span>综合实战已完成</span>两次报错，能否验收？ <Icon name="arrow" />
           </Link>
         )}
       </div>

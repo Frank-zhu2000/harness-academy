@@ -103,6 +103,13 @@ export default async function CasePage({ params }: PageProps) {
           </Link>
         </section>
 
+        {entry.id === "repo-review" && (
+          <p className="case-live">
+            <Link prefetch={false} href="/practicum/" className="editorial-link">
+              进入综合实战 · 两次报错，能否验收？ <span aria-hidden="true">→</span>
+            </Link>
+          </p>
+        )}
         <aside className="editorial-boundary" aria-labelledby="case-boundary">
           <h2 id="case-boundary">安全边界</h2>
           <p>{entry.boundary}</p>

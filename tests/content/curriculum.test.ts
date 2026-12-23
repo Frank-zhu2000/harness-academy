@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
+import { parseCourseBundle, parseTrace } from "@harness/contracts";
 import type { Curriculum, Lesson, PublicTrace } from "@harness/contracts";
 import { checkContent } from "../../scripts/check-content.js";
 import { makeTrace } from "../helpers/trace.js";
@@ -40,23 +41,41 @@ async function pinCourse(f: Fixture, lesson: Lesson) {
   await writeFile(path.join(f.root, "apps/web/public", lesson.diffPath), diff);
   return source;
 }
+// 第六课实战按真实事件评分。仅复制已公开的课程包、Diff 和三条相关录制到隔离夹具。
+async function copyPracticum(root: string) {
+  const directory = "apps/web/public/academy/";
+  const bundle = directory + "courses/lesson-06.json";
+  for (const file of [bundle, directory + "diffs/lesson-06.diff",
+    ...["lesson-06-scripted", "repo-review-scripted", "repo-review-live"].map(id => directory + "traces/" + id + ".json")]) {
+    await copyFile(file, path.join(root, file));
+  }
+  return parseCourseBundle(JSON.parse(await readFile(path.join(root, bundle), "utf8"))).source;
+}
 async function releaseFixture() {
   const f = await fixture();
   f.curriculum.lessons = [];
   for (let order = 1; order <= 6; order++) {
     const id = `lesson-${String(order).padStart(2, "0")}`;
-    const lesson: Lesson = { id, slug: `chapter-${order}`, title: `测试课程 ${order}`, description: "完整合成测试夹具，不代表录制", order, prerequisites: [], articlePath: `content/lessons/${order}.mdx`,
+    const lesson: Lesson = { id, slug: `chapter-${order}`, title: `测试课程 ${order}`, description: "隔离测试夹具，第六课使用已审阅的公开录制", order, prerequisites: [], articlePath: `content/lessons/${order}.mdx`,
       codeRef: { kind: "draft", files: [] }, traceIds: [`${id}-scripted`], diffPath: `academy/diffs/${id}.diff` };
-    const source = await pinCourse(f, lesson);
+    if (order === 6) {
+      lesson.codeRef = await copyPracticum(f.root);
+    } else {
+      const source = await pinCourse(f, lesson);
+      await json(f.root, `apps/web/public/academy/traces/${id}-scripted.json`, makeTrace({ id: `${id}-scripted`, lessonId: id, source }));
+    }
     f.curriculum.lessons.push(lesson);
     await writeFile(path.join(f.root, lesson.articlePath), article.replaceAll("lesson-01", id));
-    await json(f.root, `apps/web/public/academy/traces/${id}-scripted.json`, makeTrace({ id: `${id}-scripted`, lessonId: id, source }));
   }
   for (const { id, lessonId } of [{ id: "hello-workspace", lessonId: "lesson-03" }, { id: "repo-review", lessonId: "lesson-06" }]) {
     const lesson = f.curriculum.lessons.find(item => item.id === lessonId);
     if (!lesson) throw new Error("夹具缺少案例关联课程");
-    const entry = { id, title: id, description: "合成案例测试", lessonId, scriptedTraceId: id + "-scripted", liveTraceId: id + "-live" };
+    const entry = { id, title: id, description: "独立案例测试", lessonId, scriptedTraceId: id + "-scripted", liveTraceId: id + "-live" };
     f.curriculum.cases.push(entry);
+    if (id === "repo-review") {
+      lesson.traceIds.push(entry.scriptedTraceId, entry.liveTraceId);
+      continue;
+    }
     for (const mode of ["scripted", "live"]) {
       const trace = makeTrace({ id: `${id}-${mode}`, lessonId: lesson.id, source: lesson.codeRef });
       if (mode === "live") trace.capture.mode = "live";
@@ -67,6 +86,17 @@ async function releaseFixture() {
   await json(f.root, "content/curriculum.json", f.curriculum);
   return f;
 }
+
+it("实战写入审批被拒时，发布检查不能接受这次查证", async () => {
+  const f = await releaseFixture();
+  const file = "apps/web/public/academy/traces/repo-review-live.json";
+  const trace = parseTrace(JSON.parse(await readFile(path.join(f.root, file), "utf8")));
+  const event = trace.events.find(e => e.seq === 78);
+  if (event?.type !== "approval.resolved") throw new Error("缺少写入决定");
+  event.payload.decision = "deny";
+  await json(f.root, file, trace);
+  expect((await checkContent(f.root, "release")).errors.join("\n")).toMatch(/综合实战证据无效|回放校验失败：.*repo-review-live/u);
+});
 
 it("单课草稿可继续开发，发布必须具备六课和两个案例", async () => {
   const f = await fixture();
