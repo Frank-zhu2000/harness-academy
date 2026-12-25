@@ -244,3 +244,41 @@ for (const width of [1440, 390]) {
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
   });
 }
+
+test("实战保留配对的调用和申请，分别补全决定与移除无关引用", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(challenge);
+  await expect(page.locator("#sheet")).toContainText("先引用直接证据。查报错或授权时，可附上对应的调用或申请。");
+  const cite = async (n: number) => page.locator("#cite-" + n).press("Enter");
+  for (const { choice, pins } of [
+    { choice: 1, pins: [36, 37, 42, 43, 61] },
+    { choice: 2, pins: [77, 87] },
+    { choice: 0, pins: [39, 49, 97] },
+    { choice: 1, pins: [105, 106] },
+  ]) {
+    for (const n of pins) await cite(n);
+    await page.getByRole("radio").nth(choice).check();
+    await page.locator("#next").press("Enter");
+  }
+  const missing = page.locator("[data-grade=missing]");
+  const extra = page.locator("[data-grade=extra]");
+  await expect(missing.locator(".review-hint")).toContainText("审批编号");
+  await expect(missing.locator(".review-hint")).not.toContainText(/\d/u);
+  await expect(extra.locator(".review-hint")).toContainText("直接证据已齐");
+  await expect(page.getByText("标记实战完成")).toHaveCount(0);
+  await extra.getByText("查看解析", { exact: true }).press("Enter");
+  await expect(extra.locator("details")).toContainText("第 61 步没有直接回答");
+  await extra.getByRole("button", { name: "修改判断" }).press("Enter");
+  await page.locator('[data-remove="61"]').press("Enter");
+  await page.getByText("返回复盘").press("Enter");
+  await expect(page.locator("[data-grade=pass]")).toHaveCount(3);
+  await missing.getByRole("button", { name: "修改判断" }).press("Enter");
+  await cite(78);
+  await cite(88);
+  await page.getByText("返回复盘").press("Enter");
+  await expect(page.locator("[data-grade=pass]")).toHaveCount(4);
+  for (const i of [0, 1]) {
+    await expect(page.locator("#report article").nth(i).locator(".refs").first().locator("a")).toHaveCount(4);
+  }
+  await expect(page.getByText("标记实战完成")).toBeVisible();
+});

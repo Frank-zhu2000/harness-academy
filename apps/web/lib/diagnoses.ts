@@ -364,8 +364,10 @@ function delegation(t: PublicTrace, source: Diagnosis["source"]): Diagnosis {
   };
 }
 
-function memory(t: PublicTrace, next: PublicTrace, source: Diagnosis["source"]): Diagnosis {
-  const saved = eventAt(t, 36, "memory.updated").payload;
+function memory(t: PublicTrace, next: PublicTrace, source: Diagnosis["source"], notes: LessonNotes): Diagnosis {
+  const savedAt = 36;
+  check(notes.questions.find(q => q.id === "memory")?.step === savedAt, "记忆预测题应定位本次保存事件");
+  const saved = eventAt(t, savedAt, "memory.updated").payload;
   const now = snapshot(t, 38);
   const later = snapshot(next, 2);
   const tool = required(
@@ -403,7 +405,7 @@ function memory(t: PublicTrace, next: PublicTrace, source: Diagnosis["source"]):
       ),
     ],
     evidence: [
-      proof(t, 36, "memory.updated", "本次 · 保存事件", saved.status + " · " + saved.text),
+      proof(t, savedAt, "memory.updated", "本次 · 保存事件", saved.status + " · " + saved.text),
       proof(t, 38, "model.requested", "本次 · 后续请求", tool.source + " · " + tool.content),
       proof(next, 2, "model.requested", "新会话 · 首次请求", loaded.source + " · " + loaded.content),
     ],
@@ -457,7 +459,7 @@ export function buildDiagnoses(
     case 6:
       return [
         delegation(recording("repo-review-denied"), excerpt(course, notes, "delegate-collect", 42)),
-        memory(primary, recording("lesson-06-next-session"), excerpt(course, notes, "memory-save", 58)),
+        memory(primary, recording("lesson-06-next-session"), excerpt(course, notes, "memory-save", 58), notes),
       ];
     default:
       throw new Error("未登记诊断练习 " + lesson.id);

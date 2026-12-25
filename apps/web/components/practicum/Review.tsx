@@ -16,7 +16,7 @@ const labels: Record<string, string> = {
 const hints: Record<string, string> = {
   wrong: "把结论和记录逐项对照，检查它们是否指向同一次操作和同一范围。",
   missing: "逐项核对结论涉及的对象和时间，是否都有直接记录支持？",
-  extra: "试着逐条去掉引用。哪些只是背景，哪些直接回答了问题？",
+  extra: "直接证据已齐。逐条核对其余引用，移除与这项判断无关的记录。",
   blank: "请先选择一个判断。",
 };
 interface Props {
@@ -47,11 +47,15 @@ export function Review({ answers, guided, edit, reset }: Props) {
         </p>
         <FinishPracticum passed={remaining === 0} />
       </div>
-      {results.map(({ task, state, choice, pins, missing, extra, why }, i) => {
+      {results.map(({ task, state, choice, pins, missing, extra, unmatched, why }, i) => {
+        const hint = state === "missing" && unmatched.length ? task.support?.hint : hints[state];
         const explanation = (
           <>
             <p>{why}</p>
             {missing.length > 0 && <p>还需引用{missing.join("、")}。</p>}
+            {unmatched.map(([request, evidence]) => (
+              <p key={request}>第 {request} 步可保留，请补上与它配对的第 {evidence} 步。</p>
+            ))}
             {extra.length > 0 && <p>第 {extra.join("、")} 步没有直接回答此项的取证要求，可从引用中移除。</p>}
             <p>{task.proof}</p>
             <div className="refs">
@@ -87,7 +91,7 @@ export function Review({ answers, guided, edit, reset }: Props) {
                 explanation
               ) : (
                 <>
-                  {state !== "pass" && <p className="review-hint">{hints[state]}</p>}
+                  {state !== "pass" && <p className="review-hint">{hint}</p>}
                   <details>
                     <summary>查看解析</summary>
                     {explanation}

@@ -455,6 +455,11 @@
 .reader .quiz [role="status"] strong {
   margin-right: 9px;
 }
+.reader .prediction-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
 .reader .quiz [data-seek] {
   display: flex;
   align-items: center;

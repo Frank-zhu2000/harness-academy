@@ -87,3 +87,37 @@ describe("第六课综合实战", () => {
     expect(() => buildPracticum(wrong)).toThrow();
   });
 });
+
+test("读取调用和写入申请可补充对应结果，不能替代结果或用于其他判断", () => {
+  const records = buildPracticum(trace);
+  for (const { index, choice, first, second } of [
+    { index: 0, choice: 1, first: 37, second: 43 },
+    { index: 1, choice: 2, first: 78, second: 88 },
+  ]) {
+    const task = tasks[index];
+    if (!task) throw new Error("缺少判断");
+    const a = records[first - 1]?.related;
+    const b = records[second - 1]?.related;
+    if (!a || !b) throw new Error("缺少配对的调用或申请");
+    for (const pins of [[a, first, second], [first, b, second], [second, a, first, b]]) {
+      expect(review(task, { choice, pins })).toMatchObject({ state: "pass", extra: [] });
+      expect(review(task, { choice: 0, pins }).state).toBe("wrong");
+      expect(review(task, { choice, pins: [...pins, 71, 79, 108] })).toMatchObject({
+        state: "extra",
+        extra: [71, 79, 108],
+      });
+    }
+    for (const pins of [[a, b], [a, second], [b, first], [a, first, b]]) {
+      expect(review(task, { choice, pins })).toMatchObject({ state: "missing", extra: [] });
+    }
+  }
+  for (const { task, pins, extra } of [
+    { task: tasks[0], pins: [37, 43, 77], extra: [77] },
+    { task: tasks[1], pins: [78, 88, 42, 76, 86], extra: [42, 76, 86] },
+    { task: tasks[2], pins: [60, 61, 97], extra: [60] },
+    { task: tasks[3], pins: [103, 104, 106], extra: [103] },
+  ]) {
+    if (!task) throw new Error("缺少判断");
+    expect(review(task, { choice: task.answer, pins })).toMatchObject({ state: "extra", extra });
+  }
+});

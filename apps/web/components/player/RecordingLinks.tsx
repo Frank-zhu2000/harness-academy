@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { assetPath } from "../../lib/paths.js";
 import { replayUrl } from "../../lib/edition.js";
 import { Icon } from "../Marks.js";
+import { usePredictionAnchor } from "../lesson/PredictionVisit.js";
 
 interface Recording {
   id: string;
@@ -23,6 +24,7 @@ export function RecordingLinks({
   caseId?: string;
 }) {
   const base = "/learn/" + lesson.slug + "/";
+  const exercise = usePredictionAnchor(base, traceId);
 
   const [from, setFrom] = useState({ lesson: base, suffix: "" });
   const [outcome, show] = useState("");
@@ -55,9 +57,9 @@ export function RecordingLinks({
   const branch = traceId.endsWith("-live") ? "live" : traceId.endsWith("-denied") ? "denied" : "scripted";
   return (
     <div className="route-bar">
-      <Link href={from.lesson}>
+      <Link href={exercise ? base + "#" + exercise : from.lesson}>
         <Icon name="arrow" />
-        返回{lesson.order === 1 ? "第一课" : lesson.title}
+        {exercise ? "返回原题" : "返回" + (lesson.order === 1 ? "第一课" : lesson.title)}
       </Link>
       {caseId && <Link href={"/cases/" + caseId + "/?branch=" + branch + from.suffix + "#record"}>返回案例</Link>}
       <div>

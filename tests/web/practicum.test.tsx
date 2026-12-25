@@ -47,6 +47,7 @@ test("独立复盘分开诊断判断、缺证和多引，按需展开解析", ()
   expect(new Set(clues).size).toBe(3);
   expect(clues.join("")).not.toMatch(/\d/u);
   expect(clues[1]).toContain("对象和时间");
+  expect(clues[2]).not.toMatch(/调用|申请/u);
   expect(independent.replace(/<details>[\s\S]*?<\/details>/gu, "")).not.toContain("参考证据");
   expect(guided.match(/参考证据/gu)).toHaveLength(4);
 });
@@ -91,4 +92,27 @@ test("用文件路径能找到原始调用和返回，搜索不依赖引导给�
   expect(search("  DOCS/start.MD  ")).toContain(37);
   expect(search("overview.md")).toContain(43);
   expect(search("读取失败")).toEqual([]);
+});
+
+test("复盘区分可配对的申请和无关引用，收起时只提示取证方法", () => {
+  function unused() {}
+  const answers = [
+    { choice: 1, pins: [36, 37, 42, 43] },
+    { choice: 2, pins: [77, 78, 87, 71] },
+    { choice: 0, pins: [39, 49, 97] },
+    { choice: 1, pins: [105, 106] },
+  ];
+  const render = (guided: boolean) => renderToStaticMarkup(createElement(Review, {
+    answers, guided, reset: unused, edit: unused,
+  }));
+  const independent = render(false);
+  const visible = independent.replace(/<details>[\s\S]*?<\/details>/gu, "");
+  expect(visible).toContain("申请");
+  expect(visible).not.toMatch(/第 88 步|参考证据/u);
+  for (const report of [independent, render(true)]) {
+    expect([...report.matchAll(/data-grade="(\w+)"/gu)].map(m => m[1])).toEqual(["pass", "missing", "pass", "pass"]);
+    expect(report).toContain("第 87 步");
+    expect(report).toContain("第 71 步没有直接回答");
+    expect(report).not.toMatch(/第 (36|42|77|87) 步没有直接回答/u);
+  }
 });

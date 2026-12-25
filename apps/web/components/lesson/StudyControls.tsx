@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { usePredictionVisit } from "./PredictionVisit.js";
 import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { LessonNotes, Snapshot } from "@harness/contracts";
@@ -193,11 +195,57 @@ export function CodeReading({
   );
 }
 
-export function Prediction({ question, traceId }: { question: Question; traceId: string }) {
+export function Prediction({
+  question,
+  traceId,
+  nextRequest,
+}: {
+  question: Question;
+  traceId: string;
+  nextRequest: { traceId: string; step: number } | undefined;
+}) {
   const [choice, setChoice] = useState<number | null>(null);
+  const anchor = "exercise-" + question.id;
+  const lesson = usePathname();
+  const { visit, setVisit } = usePredictionVisit();
+  const panel = useRef<HTMLFieldSetElement>(null);
+  useEffect(() => {
+    if (!visit?.opened || visit.lesson !== lesson || visit.anchor !== anchor) return;
+    // 读者也能从播放器主动去看本课变化。尊重明确指定的其他锚点。
+    if (window.location.hash !== "#" + anchor) {
+      setVisit(null);
+      return;
+    }
+    setChoice(visit.choice);
+    // 浏览器后退还会恢复滚动位置并清空焦点。等它处理完锚点再聚焦。
+    const frame = requestAnimationFrame(() => {
+      setVisit(null);
+      const box = panel.current;
+      if (!box || window.location.hash !== "#" + anchor) return;
+      box.scrollIntoView({ block: "start" });
+      box.querySelectorAll("button")[visit.choice]?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [anchor, lesson, visit, setVisit]);
   const answer = choice === null ? undefined : question.options[choice];
+  function check(id: string, step: number, label: string) {
+    return (
+      <Link
+        data-seek={step}
+        href={replayUrl(id, step)}
+        onNavigate={() => {
+          if (choice === null) return;
+          // 读者可能从目录或上一题滚到这里。后退时恢复这道题，不新增历史项。
+          window.history.replaceState(window.history.state, "", "#" + anchor);
+          setVisit({ lesson, anchor, choice, traceId: id, opened: false });
+        }}
+      >
+        {label} →
+      </Link>
+    );
+  }
   return (
-    <fieldset className="prediction quiz" data-testid={"exercise-" + question.id}>
+    <fieldset ref={panel} className="prediction quiz" data-testid={anchor} id={anchor}>
       <legend>{question.prompt}</legend>
       <div className="choices">
         {question.options.map((option, index) => (
@@ -211,9 +259,14 @@ export function Prediction({ question, traceId }: { question: Question; traceId:
         {answer && (
           <>
             <strong>{answer.correct ? "答对了" : "再想一想"}</strong> {answer.feedback}
-            <Link data-seek={question.step} href={replayUrl(traceId, question.step)}>
-              去第 {question.step} 步核对 →
-            </Link>
+            <span className="prediction-links">
+              {nextRequest && check(nextRequest.traceId, nextRequest.step, "新会话加载 · 第 " + nextRequest.step + " 步")}
+              {check(
+                traceId,
+                question.step,
+                nextRequest ? "本次保存 · 第 " + question.step + " 步" : "去第 " + question.step + " 步核对",
+              )}
+            </span>
           </>
         )}
       </div>

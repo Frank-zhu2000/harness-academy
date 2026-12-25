@@ -96,6 +96,17 @@ it("上下文诊断从快照重新计数，不能复用相邻一步或把清理�
   expect(build).toThrow(/清理/);
 });
 
+it("记忆预测题必须引用保存事件，并且能与新会话的首次请求配对", async () => {
+  const { lesson, guide, recordings } = await material(6);
+  const build = () => buildDiagnoses(lesson, guide.course, guide.notes, recordings);
+  const question = required(guide.notes.questions.find(q => q.id === "memory"), "记忆预测题");
+  const proof = build().find(d => d.id === question.id)?.evidence;
+  expect(proof?.find(e => e.kind === "memory.updated")).toMatchObject({ traceId: guide.trace.id, step: question.step });
+  expect(proof?.find(e => e.traceId !== guide.trace.id)).toMatchObject({ traceId: "lesson-06-next-session", step: 2 });
+  question.step = 38;
+  expect(build).toThrow(/记忆预测题/);
+});
+
 it("拒绝错误的工具关联，以及把其他会话的记忆当成本次提议", async () => {
   const { lesson, guide, recordings } = await material(6);
   const build = () => buildDiagnoses(lesson, guide.course, guide.notes, recordings);
