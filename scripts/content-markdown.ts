@@ -2,7 +2,7 @@ import { createProcessor } from "@mdx-js/mdx";
 import type { Root, RootContent } from "mdast";
 
 type MarkdownNode = Root | RootContent;
-type Component = { name: string; attributes: Map<string, string>; inLimits: boolean };
+type Component = { name: string; attributes: Map<string, string>; inLimits: boolean; inExercise: boolean };
 type MarkdownSection = { title: string; hasBody: boolean; code: string[] };
 export interface MarkdownContent {
   headings: string[];
@@ -70,9 +70,12 @@ export function inspectMarkdown(body: string): MarkdownContent {
       const href = attributes.get("href");
       if (href) content.links.push(href);
       if (node.name && /^[A-Z]/u.test(node.name)) {
-        const inLimits = topLevel && section?.title === "失败与边界" && node.type === "mdxJsxFlowElement" &&
+        const standalone = topLevel && node.type === "mdxJsxFlowElement" &&
           node.attributes.length === 0 && node.children.length === 0;
-        content.components.push({ name: node.name, attributes, inLimits });
+        content.components.push({ name: node.name, attributes,
+          inLimits: standalone && section?.title === "失败与边界",
+          inExercise: standalone && section?.title === "动手练习",
+        });
       }
     }
     if ("children" in node) for (const child of node.children) visit(child, section);

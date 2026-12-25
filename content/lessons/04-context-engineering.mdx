@@ -232,14 +232,18 @@ npm run cli -- run --lesson lesson-04 --workspace "$lab/changed" --model scripte
 
 <h2 id="exercise">动手练习</h2>
 
-在实验副本的 `packages/runtime/src/extensions/context.ts` 中找到传给 `prepareContext` 的 `hardLimit`，临时调高到 `40_000`。重新运行实验一。先预测清理、摘要和最后的任务状态分别会怎么变化，再查看终端结果。
+<Comparison />
+
+在实验副本的 `packages/runtime/src/extensions/context.ts` 中找到传给 `prepareContext` 的 `hardLimit`。保持软阈值和资料不变，依次改成 `27_753`、`27_754` 和 `40_000`。每次保存后重跑实验一，最后还原成 `24_000` 再跑一次。
+
+分两栏记下结果。先查 `clear` 之后有没有 `模型请求：summary`，再核对最后一次 `task` 请求之后的终态。如果请求已经发出，哪个函数还会拒绝完成？
 
 <h2 id="answers">答案要点</h2>
 
 <details>
 <summary>查看练习答案</summary>
 
-软阈值没有改变，旧正文仍会被清理。清理后的 27,754 小于新的硬阈值，程序无需请求摘要。第四课脚本特意检查最后的工作集中是否出现 summary 来源，因此会拒绝给出预设的成功结论。恢复原阈值后再运行，可核对这项差异。
+软阈值不变，四次都会清理。看 `packages/core/src/context.ts` 第 81 行，清理后的 27,754 等于上限时就可以直接发出。再看 `packages/runtime/src/models/lesson-04.ts` 第 31 行，脚本要求消息中有 `summary` 来源。上限为 27,754 或 40,000 时都没有这条消息，脚本返回 `refusal`，内核将任务记为 `failed`（`MODEL_REFUSAL`）。上限为 27,753 或恢复为 24,000 时，请求先经过摘要，脚本才会完成。
 
 </details>
 

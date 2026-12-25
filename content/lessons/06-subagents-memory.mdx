@@ -313,7 +313,15 @@ done
 
 <h2 id="exercise">动手练习</h2>
 
-在实验副本的 `packages/runtime/src/extensions/delegate.ts` 中，把第 45 行工作循环的上限从 2 改成 1。用一个全新的状态目录运行短演示，比较两个 started 和 completed 在终端出现的先后顺序，再检查 `main-delegate` 对应的工具结果数组。恢复并发上限后重做一次。
+在实验副本的 `packages/runtime/src/extensions/delegate.ts` 中，把第 45 行工作循环的上限从 2 改成 1。用一个全新的状态目录运行短演示，比较两个 started 和 completed 在终端出现的先后顺序，再看终端中工具返回数组的两个 `id`。恢复并发上限后重做一次。终端没有打印这次调用的编号，要看编号与结果如何配对，可以另查[短演示第 29 步](/playground/lesson-06-scripted/?step=29)的 `main-delegate`。
+
+<Comparison />
+
+保留实验 1 和 2 使用的状态目录 A。复制实验 1 的命令，换用空目录 B，其他参数不变。PowerShell 只需把创建目录时的 `state` 改为 `state-b`。macOS 和 Linux 把三处 `$lab/state` 都替换为 `$lab/state-b`。
+
+三次终端都出现了 `MEMORY_ACCEPTED`。哪一次没有打印记忆的 `proposed` 和 `accepted` 事件？查 `packages/runtime/src/extensions/memory.ts` 第 70 行，判断这次是否发起了新的审批。
+
+要核对谁收到了记忆，在新会话回放里分别选中主任务和两个子任务的首次请求。查看消息来源，区分 `memory` 和工具回执 `tool`。若只保留了终端输出，哪些事还不能确定？
 
 <h2 id="answers">答案要点</h2>
 
@@ -321,6 +329,8 @@ done
 <summary>查看练习答案</summary>
 
 只有一个工作循环时，第二项要等第一项完成后才会启动。恢复两个工作循环后，第二项可以在第一项结束前启动。两种情况下委派结果仍按 readme、guide 排列。并行完成顺序由实际调度决定，不能要求每次都按相反顺序结束。
+
+三次终端都会显示 `MEMORY_ACCEPTED`。复用 A 时已有相同原文，无需再确认。仅看回执无法证明加载。查看 `packages/runtime/src/runtime-06.ts` 第 21 行的读取，再比较第 50 行子任务与第 72 行主任务的输入。只有复用 A 的主任务首请求含有先前的约定。
 
 </details>
 

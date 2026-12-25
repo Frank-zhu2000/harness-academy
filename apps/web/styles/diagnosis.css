@@ -143,3 +143,56 @@
     gap: 10px;
   }
 }
+
+/* 同一组条件和结果保持相邻，窄屏把结果放在各自条件下方。 */
+.reader .comparison {
+  margin: 28px 0;
+  padding: clamp(16px, 3vw, 30px);
+  background: #e7ece2;
+  border-top: 2px solid var(--pine);
+  font: 400 16px/1.75 var(--sans);
+  letter-spacing: normal;
+}
+.comparison-label {
+  color: #745124;
+  font-size: 14px;
+  font-weight: 600;
+}
+.reader .comparison h3 {
+  margin: 10px 0;
+  font-size: clamp(21px, 1.65vw, 26px);
+  text-wrap: balance;
+}
+.comparison .choices { margin-top: 18px; }
+.comparison [role="status"]:not(:empty) {
+  background: #f6f7f0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--pine);
+}
+.comparison [role="status"][data-pass="false"] { border-color: #95652c; }
+.comparison-notes { margin-top: 22px; }
+.comparison-notes dl { margin: 8px 0 16px; }
+.comparison-notes dl > div {
+  border-block-start: 1px solid #bdcabb;
+  padding: 10px 0;
+  display: flex;
+  gap: 2px 16px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.comparison-notes dt { min-width: 7em; font-weight: 600; }
+.comparison-notes dd { margin: 0; font-size: 15px; }
+.comparison-notes p + p { font-size: 15px; color: var(--mute); margin: 10px 0; }
+.comparison-refs { display: flex; flex-wrap: wrap; gap: 0 21px; }
+.reader .prose .comparison-refs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  font-size: 15px;
+}
+.comparison-refs svg { width: 16px; }
+.comparison-refs span:first-child { font: 14px var(--mono); }
+@media (max-width: 620px) {
+  .comparison-notes dl > div, .comparison-refs { flex-direction: column; align-items: flex-start; }
+}

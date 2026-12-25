@@ -8,6 +8,8 @@ import FifthLesson from "../../../../../content/lessons/05-skills-hooks.mdx";
 import SixthLesson from "../../../../../content/lessons/06-subagents-memory.mdx";
 import { loadCurriculum, loadLesson, loadLessonTrace, loadStudyGuide } from "../../../lib/content.js";
 import { chapterLabels, lectureNames, lessonSections, replayUrl, two } from "../../../lib/edition.js";
+import { buildComparison } from "../../../lib/comparison.js";
+import { ComparisonPanel } from "../../../components/lesson/ComparisonPanel.js";
 import { buildDiagnoses } from "../../../lib/diagnoses.js";
 import { DiagnosisPanel } from "../../../components/lesson/DiagnosisPanel.js";
 import { lessonExperiment } from "../../../lib/experiments.js";
@@ -59,6 +61,9 @@ export default async function LessonPage({ params }: Props) {
   const diagnoses = buildDiagnoses(lesson, guide.course, guide.notes, recordings).map((item, index) => (
     <DiagnosisPanel key={item.id} item={item} number={order + index} />
   ));
+  const comparison = (order === 4 || order === 6)
+    ? <ComparisonPanel key={id} data={buildComparison(lesson, guide.course, recordings)} />
+    : null;
   const labels = chapterLabels(order);
   const example =
     order > 1 ? <ExperimentPanel key={id} experiment={await lessonExperiment(lesson, trace)} /> : null;
@@ -137,7 +142,7 @@ export default async function LessonPage({ params }: Props) {
           <div className="prose">
             <Article
               key={slug}
-              components={studyComponents(guide, example, <LessonDiagram guide={guide} />, diagnoses)}
+              components={studyComponents(guide, example, <LessonDiagram guide={guide} />, diagnoses, comparison)}
             />
             {studyCase && (
               <p className="case-jump">
