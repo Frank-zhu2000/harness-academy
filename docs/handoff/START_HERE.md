@@ -2,6 +2,8 @@
 
 **[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)**　[首次发布验收](../verification/2026-12-13-t14-pages.md)记录首次签收的提交、产物与回滚依据。后续版本以 [Pages 工作流](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml)和实际站点为准。
 
+**2026-12-25 · 独立查证**　综合实战默认打开完整事件列表，手动切换引导可查看精选记录。见[查证与模拟记录](../verification/2026-12-25-independent-practice.md)。
+
 **2026-12-25 · 课内对照**　第四课比较摘要阈值与脚本的完成条件，第六课用三个状态目录场景核对主任务和子任务的请求。见[实验记录](../verification/2026-12-25-comparison.md)。
 
 **2026-12-23 · 综合实战**　从第六课和文档修复案例进入[实战](../engineering-tour.md#综合实战)。四项判断复用已审阅的真实录制，单独记录完成标记。见[验收记录](../verification/2026-12-23-practicum.md)。

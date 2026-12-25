@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Marks.js";
 import { two, replayUrl } from "../../lib/edition.js";
-import { practicumTrace } from "../../lib/practicum.js";
+import { practicumTrace, recordTitle } from "../../lib/practicum.js";
 import type { RecordRow } from "../../lib/practicum.js";
 
 export function Replay({ step, label }: { step: number; label?: string }) {
@@ -70,15 +70,17 @@ interface Props {
   expanded: boolean;
   pinned: boolean;
   searching: boolean;
+  guided: boolean;
   toggle: () => void;
   cite: () => void;
   jump: (n: number) => void;
 }
-export function Entry({ row, expanded, pinned, searching, toggle, cite, jump }: Props) {
+export function Entry({ row, expanded, pinned, searching, guided, toggle, cite, jump }: Props) {
   const { event, actor, title, failed, kind, text, related, snapshot } = row;
   const n = event.seq;
+  const reveal = guided || expanded;
   return (
-    <div className={failed ? "entry failed" : "entry"} id={"entry-" + n} data-seq={n}>
+    <div className={reveal && failed ? "entry failed" : "entry"} id={"entry-" + n} data-seq={n}>
       <div className="eventHead">
         <button
           className="open"
@@ -90,8 +92,8 @@ export function Entry({ row, expanded, pinned, searching, toggle, cite, jump }: 
           <span className="number">{two(n)}</span>
           <i />
           <span className="title">
-            {title}
-            {searching && failed && <small>工具报错</small>}
+            {recordTitle(row, guided)}
+            {guided && searching && failed && <small>工具报错</small>}
           </span>
           <Icon name="chevron" />
         </button>
@@ -109,7 +111,7 @@ export function Entry({ row, expanded, pinned, searching, toggle, cite, jump }: 
       <div className="eventDetail" id={"detail-" + n} hidden={!expanded}>
         <div className={failed ? "excerpt error" : "excerpt"}>
           <div className="meta">
-            {actor}
+            {!guided && expanded ? title : actor}
             <code>{kind}</code>
           </div>
           {expanded && <Excerpt text={text} />}

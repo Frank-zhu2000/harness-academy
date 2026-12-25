@@ -175,6 +175,22 @@
   padding-left: 14px;
   line-height: 1;
 }
+.practicum #toggleGuide {
+  min-height: 44px;
+  margin-block: -8px;
+  padding-inline: 12px;
+  border: 1px solid #85ab98;
+  border-radius: 2px;
+  color: #f9f4e5;
+}
+.practicum #toggleGuide:focus-visible {
+  outline-color: #ffe5a5;
+}
+.practicum #toggleGuide[aria-expanded="true"],
+.practicum #toggleGuide:enabled:hover {
+  color: #f2d69d;
+  border-color: currentColor;
+}
 .practicum .weave {
   background: center / 100% 100% no-repeat url("../app/practicum/flow.svg");
   position: relative;
@@ -686,6 +702,14 @@
 }
 .practicum article p + p {
   margin-top: 8px;
+}
+.practicum #report summary {
+  width: fit-content;
+  min-height: 44px;
+  line-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--pine);
 }
 .practicum .resultTitle h3 {
   margin: 7px 0 14px;

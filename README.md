@@ -17,7 +17,9 @@
 
 想练习排查故障，可以从[七道诊断练习](docs/engineering-tour.md#七道诊断练习)开始。例如[两个子任务都完成了，主任务为什么仍然失败](https://frank-zhu2000.github.io/harness-academy/learn/subagents-memory/#diagnosis-delegation)？先选一个解释，再对照调用、审批、工具返回和固定版本源码。每道题都可以重新判断，答案不写入学习进度。
 
-从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。在同一次真实录制中查找原始事件，给四项判断分别引用证据。提交后可逐项复查，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
+也可以对照[第四课与第六课的脚本实验](docs/verification/2026-12-25-comparison.md)，先预测预算和记忆的变化，再逐项验证。
+
+从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。先在 108 个真实事件中独立找证据，为四项判断分别引用记录。需要帮助时点「显示引导」，已有判断和引用都会保留。提交后可逐项查看解析、补证，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
 
 每个案例都有脚本允许、脚本拒绝和真实模型录制三条入口。[首次发布验收](docs/verification/2026-12-13-t14-pages.md)记录了实际部署与线上检查。
 
