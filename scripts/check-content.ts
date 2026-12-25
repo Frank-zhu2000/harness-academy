@@ -8,6 +8,7 @@ import type { CourseBundle, Curriculum, Lesson, LessonNotes, PublicTrace } from 
 import { inspectMarkdown } from "./content-markdown.js";
 import type { MarkdownContent } from "./content-markdown.js";
 import { buildPracticum } from "../apps/web/lib/practicum.js";
+import { buildSelfCheck } from "../apps/web/lib/self-check.js";
 import { buildComparison } from "../apps/web/lib/comparison.js";
 import { buildDiagnoses } from "../apps/web/lib/diagnoses.js";
 import { RouteIdSchema } from "../packages/contracts/src/shared.js";
@@ -289,6 +290,23 @@ export async function checkContent(directory: string, mode: "draft" | "release")
           report.errors.push("综合实战证据无效：" + (error instanceof Error ? error.message : entry.liveTraceId));
         }
       }
+    }
+  }
+  if (await hasPage("self-check/page.tsx")) {
+    routes.set("/self-check/", "");
+    try {
+      for (const topic of buildSelfCheck(traces)) {
+        for (const item of [topic.first, topic.second]) {
+          const lesson = curriculum.lessons.find(l => l.slug === item.lesson.slug);
+          const body = lesson && articles.get(lesson.articlePath);
+          if (!lesson || !body || !inspectMarkdown(body).ids.has(item.lesson.anchor) ||
+              item.evidence.some(ref => !lesson.traceIds.includes(ref.id))) {
+            report.errors.push("课后自测复习位置无效：" + item.lesson.label);
+          }
+        }
+      }
+    } catch (error) {
+      report.errors.push("课后自测证据无效：" + (error instanceof Error ? error.message : "版本不符"));
     }
   }
   if (release && (traces.size < 10 || required.size < 10)) report.errors.push("发布需要六课短演示与两个案例的独立双模式轨迹（至少十份）");

@@ -403,6 +403,25 @@
     gap: 10px;
   }
 }
+.check-entry {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--pine);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.check-entry strong {
+  flex: none;
+  font: 600 19px/1.45 var(--serif);
+}
+.check-entry:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
 .index-list {
   margin-top: 34px;
   position: relative;

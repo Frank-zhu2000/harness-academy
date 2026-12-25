@@ -76,6 +76,9 @@ export function Library({ chapters, recordings }: { chapters: Chapter[]; recordi
           </li>
         ))}
       </ol>
+      <Link prefetch={false} className="check-entry" href="/self-check/">
+        <strong>课后自测</strong>三道判断，换个情境再试一次 <Icon name="arrow" />
+      </Link>
     </section>
   );
 }
