@@ -13,12 +13,19 @@ const labels: Record<string, string> = {
   extra: "精简引用",
   blank: "尚未作答",
 };
+const hints: Record<string, string> = {
+  wrong: "把结论和记录逐项对照，检查它们是否指向同一次操作和同一范围。",
+  missing: "逐项核对结论涉及的对象和时间，是否都有直接记录支持？",
+  extra: "试着逐条去掉引用。哪些只是背景，哪些直接回答了问题？",
+  blank: "请先选择一个判断。",
+};
 interface Props {
+  guided: boolean;
   answers: Answer[];
   edit: (i: number) => void;
   reset: () => void;
 }
-export function Review({ answers, edit, reset }: Props) {
+export function Review({ answers, guided, edit, reset }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const results = tasks.map((task, i) => {
     const answer = answers[i];
@@ -40,29 +47,10 @@ export function Review({ answers, edit, reset }: Props) {
         </p>
         <FinishPracticum passed={remaining === 0} />
       </div>
-      {results.map(({ task, state, choice, pins, missing, extra, why }, i) => (
-        <article key={task.name} data-grade={state}>
-          <div className="resultTitle">
-            <div>
-              <small>
-                {two(i + 1)} · {labels[state]}
-              </small>
-              <h3>{task.question}</h3>
-            </div>
-            <button onClick={() => edit(i)}>
-              修改判断 <Icon name="arrow" />
-            </button>
-          </div>
-          <div>
-            <p>
-              你的判断为「{task.choices[choice]}」。{why}
-            </p>
-            <div className="refs">
-              你的引用{" "}
-              {pins.map(step => (
-                <Replay key={step} step={step} />
-              ))}
-            </div>
+      {results.map(({ task, state, choice, pins, missing, extra, why }, i) => {
+        const explanation = (
+          <>
+            <p>{why}</p>
             {missing.length > 0 && <p>还需引用{missing.join("、")}。</p>}
             {extra.length > 0 && <p>第 {extra.join("、")} 步没有直接回答此项的取证要求，可从引用中移除。</p>}
             <p>{task.proof}</p>
@@ -72,9 +60,44 @@ export function Review({ answers, edit, reset }: Props) {
                 <Replay key={step} step={step} />
               ))}
             </div>
-          </div>
-        </article>
-      ))}
+          </>
+        );
+        return (
+          <article key={task.name} data-grade={state}>
+            <div className="resultTitle">
+              <div>
+                <small>
+                  {two(i + 1)} · {labels[state]}
+                </small>
+                <h3>{task.question}</h3>
+              </div>
+              <button onClick={() => edit(i)}>
+                修改判断 <Icon name="arrow" />
+              </button>
+            </div>
+            <div>
+              <p>你的判断为「{task.choices[choice]}」。</p>
+              <div className="refs">
+                你的引用{" "}
+                {pins.map(step => (
+                  <Replay key={step} step={step} />
+                ))}
+              </div>
+              {guided ? (
+                explanation
+              ) : (
+                <>
+                  {state !== "pass" && <p className="review-hint">{hints[state]}</p>}
+                  <details>
+                    <summary>查看解析</summary>
+                    {explanation}
+                  </details>
+                </>
+              )}
+            </div>
+          </article>
+        );
+      })}
       <div className="row bottomActions">
         <button id="reset" onClick={() => dialog.current?.showModal()}>
           <Icon name="reset" />

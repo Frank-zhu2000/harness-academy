@@ -21,7 +21,11 @@ async function load(id: string, signal: AbortSignal) {
   return { records, capture: trace.capture, source: trace.source };
 }
 
-function Heading({ jump }: { jump: ((n: number) => void) | undefined }) {
+function Heading({ guided = false, toggle, jump }: {
+  guided?: boolean;
+  toggle?: () => void;
+  jump?: (n: number) => void;
+}) {
   return (
     <section className="banner" aria-labelledby="title">
       <div className="measure heading">
@@ -30,7 +34,7 @@ function Heading({ jump }: { jump: ((n: number) => void) | undefined }) {
             两次报错，<em>能否验收？</em>
           </h1>
           <p>
-            两个子任务都遇到读取错误，主任务却说链接已修好。
+            {guided ? "两个子任务都遇到读取错误，主任务却说链接已修好。" : "文档修复过程中出现两次报错，最终报告却说链接已修好。"}
             <br />
             查阅这次运行，给出四项判断，并为每一项引用证据。
           </p>
@@ -38,29 +42,47 @@ function Heading({ jump }: { jump: ((n: number) => void) | undefined }) {
             <i />
             真实录制<span>108 个事件</span>
             <span>19 份请求快照</span>
+            <button
+              id="toggleGuide"
+              aria-controls="guideLinks"
+              aria-expanded={guided}
+              onClick={toggle}
+              disabled={!toggle}
+            >
+              {guided ? "收起引导" : "显示引导"}
+            </button>
           </div>
         </div>
-        <div className="weave" aria-label="定位两次报错" role="group">
-          <button
-            data-jump="37"
-            disabled={!jump}
-            onClick={() => jump?.(37)}
-            aria-label="37 README.md，查看该子任务的报错"
-          >
-            <span>
-              <b>37</b> README.md
-            </span>
-          </button>
-          <button
-            data-jump="43"
-            disabled={!jump}
-            onClick={() => jump?.(43)}
-            aria-label="43 docs/guide.md，查看该子任务的报错"
-          >
-            <span>
-              <b>43</b> docs/guide.md
-            </span>
-          </button>
+        <div
+          className="weave"
+          id="guideLinks"
+          role={guided ? "group" : undefined}
+          aria-label={guided ? "定位两次报错" : undefined}
+        >
+          {guided && (
+            <>
+              <button
+                data-jump="37"
+                disabled={!jump}
+                onClick={() => jump?.(37)}
+                aria-label="37 README.md，查看该子任务的报错"
+              >
+                <span>
+                  <b>37</b> README.md
+                </span>
+              </button>
+              <button
+                data-jump="43"
+                disabled={!jump}
+                onClick={() => jump?.(43)}
+                aria-label="43 docs/guide.md，查看该子任务的报错"
+              >
+                <span>
+                  <b>43</b> docs/guide.md
+                </span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </section>
@@ -103,7 +125,7 @@ export function Practicum({ slug }: { slug: string }) {
         </>
       ) : (
         <>
-          <Heading jump={undefined} />
+          <Heading />
           <div className="loading measure">
             {state.kind === "error" ? (
               <>
@@ -132,17 +154,19 @@ function Workspace({ records }: { records: RecordRow[] }) {
   const [answers, setAnswers] = useState(fresh);
   const [active, setActive] = useState(0);
   const [view, setView] = useState<View>("records");
-  const [all, setAll] = useState(false);
+  const [guided, setGuided] = useState(false);
+  const [all, setAll] = useState(true);
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
-  const [opened, setOpened] = useState([37]);
+  const [opened, setOpened] = useState<number[]>([]);
   const [report, setReport] = useState(false);
   const [edited, setEdited] = useState(false);
   const [message, say] = useState("");
   const offsets = useRef({ records: 0, sheet: 0 });
   const current = required(answers[active], "实战回答");
   const task = required(tasks[active], "实战问题");
-  const filtered = findRecords(records, query, all);
+  const filtered = findRecords(records, query, all, guided);
+  const instruction = guided ? task.prompt : "只引用直接支持判断的记录，前后步骤可留作核对。";
   function setAnswer(answer: Answer) {
     setAnswers(answers.map((a, i) => (active === i ? answer : a)));
   }
@@ -165,6 +189,19 @@ function Workspace({ records }: { records: RecordRow[] }) {
     setQuery("");
     setSearch(false);
     document.getElementById("log")?.scrollTo(0, 0);
+  }
+  function toggleGuide() {
+    const show = !guided;
+    setGuided(show);
+    setView("records");
+    setOpened(show ? [37] : []);
+    filter(!show);
+    offsets.current.records = 0;
+    if (report) {
+      say(show ? "已展开全部解析，保留你的作答。" : "已收起解析，可逐题查看。保留你的作答。");
+    } else {
+      say(show ? "已显示引导和精选记录，保留你的作答。" : "已恢复独立查证，保留你的作答。");
+    }
   }
   function jump(n: number) {
     flushSync(() => {
@@ -216,8 +253,8 @@ function Workspace({ records }: { records: RecordRow[] }) {
       setActive(0);
       setEdited(false);
       setReport(false);
-      setOpened([37]);
-      filter(false);
+      setOpened(guided ? [37] : []);
+      filter(!guided);
       setView("records");
     });
     window.scrollTo(0, top());
@@ -233,12 +270,12 @@ function Workspace({ records }: { records: RecordRow[] }) {
   }
   return (
     <>
-      <Heading jump={jump} />
+      <Heading guided={guided} toggle={toggleGuide} jump={jump} />
       <div className="sr" role="status" aria-atomic="true">
         {message}
       </div>
       <div id="work" className="measure workspace" tabIndex={-1}>
-        {report && <Review answers={answers} edit={part} reset={reset} />}
+        {report && <Review answers={answers} guided={guided} edit={part} reset={reset} />}
         <nav className="switch" aria-label="实战区" hidden={report}>
           <button
             data-view="records"
@@ -266,14 +303,16 @@ function Workspace({ records }: { records: RecordRow[] }) {
                 </span>{" "}
                 {task.question}
               </div>
-              <p>{task.prompt}</p>
+              <p>{instruction}</p>
             </div>
             <div className="row tools">
               <h2 id="recordHeading">运行记录</h2>
               <div className="filters" role="group" aria-label="筛选记录">
-                <button aria-pressed={!all && !query.trim()} onClick={() => filter(false)}>
-                  精选 <span>{featured.length}</span>
-                </button>
+                {guided && (
+                  <button aria-pressed={!all && !query.trim()} onClick={() => filter(false)}>
+                    精选 <span>{featured.length}</span>
+                  </button>
+                )}
                 <button aria-pressed={all && !query.trim()} onClick={() => filter(true)}>
                   全部 <span>{records.length}</span>
                 </button>
@@ -327,6 +366,7 @@ function Workspace({ records }: { records: RecordRow[] }) {
                     key={row.event.id}
                     row={row}
                     expanded={expanded}
+                    guided={guided}
                     searching={!!query.trim()}
                     pinned={current.pins.includes(n)}
                     toggle={() => setOpened(expanded ? opened.filter(i => i !== n) : [...opened, n])}
@@ -376,13 +416,13 @@ function Workspace({ records }: { records: RecordRow[] }) {
             </fieldset>
             <div className="evidence">
               <h4>引用证据</h4>
-              <p>{task.prompt}</p>
+              <p>{instruction}</p>
               <div id="citations">
                 {current.pins.map(n => (
                   <span key={n} className="citation">
                     <button
                       onClick={() => jump(n)}
-                      aria-label={"步骤 " + two(n) + "，返回" + records[n - 1]?.title}
+                      aria-label={"步骤 " + two(n) + "，返回" + (guided ? records[n - 1]?.title : "原始记录")}
                     >
                       步骤 {two(n)}
                     </button>

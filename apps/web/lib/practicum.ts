@@ -1,5 +1,6 @@
 import type { PublicTrace, TraceEvent } from "@harness/contracts";
 import { selectSnapshot } from "@harness/core/replay";
+import { eventNames } from "../components/player/event-text.js";
 import { eventAt, required, targets } from "./evidence.js";
 
 export const practicumTrace = "repo-review-live";
@@ -367,14 +368,30 @@ export function buildPracticum(trace: PublicTrace) {
   return trace.events.map(e => describe(trace, e));
 }
 
-export function findRecords(rows: RecordRow[], query: string, all: boolean) {
+// 收起时显示和检索同一标题，独立查证不索引引导中的结论。
+export function recordTitle(row: RecordRow, guided: boolean) {
+  if (guided) return row.title;
+  const type = row.event.type;
+  // 提议和接受共用同一种事件。
+  return row.actor + " · " + (type === "memory.updated" ? "记忆更新" : eventNames[type]);
+}
+
+export function findRecords(rows: RecordRow[], query: string, all: boolean, guided = true) {
   const q = query.trim().toLowerCase();
   if (!q) return all ? rows : rows.filter(r => featured.includes(r.event.seq));
   if (/^#?\d+$/u.test(q)) return rows.filter(r => r.event.seq === Number(q.replace("#", "")));
-  return rows.filter(r =>
-    [r.event.type, r.kind, r.actor, r.title, r.text, JSON.stringify(r.event.payload)]
+  // 工具返回可能只有内容和调用编号。文件路径取自配对的调用，避免依赖引导标题。
+  const paths = new Map<number, string>();
+  for (const { event } of rows) {
+    if (event.type !== "tool.requested") continue;
+    const path = event.payload.call.arguments.path;
+    if (typeof path === "string") paths.set(event.seq, path);
+  }
+  return rows.filter(r => {
+    const path = r.related === undefined ? undefined : paths.get(r.related);
+    return [r.event.type, r.kind, r.actor, recordTitle(r, guided), path, r.text, JSON.stringify(r.event.payload)]
       .join(" ")
       .toLowerCase()
-      .includes(q),
-  );
+      .includes(q);
+  });
 }
