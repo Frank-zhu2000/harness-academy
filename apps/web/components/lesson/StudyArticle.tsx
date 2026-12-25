@@ -47,7 +47,12 @@ export function studyComponents(
   experiment: ReactNode,
   diagram: ReactNode,
   diagnoses: ReactNode,
+  comparison: ReactNode,
 ) {
+  function Comparison() {
+    return comparison;
+  }
+
   function Diagnosis() {
     return diagnoses;
   }
@@ -114,5 +119,5 @@ export function studyComponents(
     return <CommandBlock>{children}</CommandBlock>;
   }
 
-  return { CodeExcerpt, TraceLink, Exercise, Diagnosis, Callout, a: ArticleLink, pre: Terminal };
+  return { CodeExcerpt, TraceLink, Exercise, Diagnosis, Comparison, Callout, a: ArticleLink, pre: Terminal };
 }

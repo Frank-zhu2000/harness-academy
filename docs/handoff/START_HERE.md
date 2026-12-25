@@ -2,6 +2,8 @@
 
 **[课程站已上线](https://frank-zhu2000.github.io/harness-academy/)**　[首次发布验收](../verification/2026-12-13-t14-pages.md)记录首次签收的提交、产物与回滚依据。后续版本以 [Pages 工作流](https://github.com/Frank-zhu2000/harness-academy/actions/workflows/pages.yml)和实际站点为准。
 
+**2026-12-25 · 课内对照**　第四课比较摘要阈值与脚本的完成条件，第六课用三个状态目录场景核对主任务和子任务的请求。见[实验记录](../verification/2026-12-25-comparison.md)。
+
 **2026-12-23 · 综合实战**　从第六课和文档修复案例进入[实战](../engineering-tour.md#综合实战)。四项判断复用已审阅的真实录制，单独记录完成标记。见[验收记录](../verification/2026-12-23-practicum.md)。
 
 **2026-12-23 · 七道诊断练习**　每课「失败与边界」提供判断、反馈与证据，第六课有两题。见[导读入口](../engineering-tour.md#七道诊断练习)与[验收记录](../verification/2026-12-23-diagnosis.md)。静态浏览器测试在回环地址使用动态端口。

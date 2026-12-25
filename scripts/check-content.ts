@@ -8,6 +8,7 @@ import type { CourseBundle, Curriculum, Lesson, LessonNotes, PublicTrace } from 
 import { inspectMarkdown } from "./content-markdown.js";
 import type { MarkdownContent } from "./content-markdown.js";
 import { buildPracticum } from "../apps/web/lib/practicum.js";
+import { buildComparison } from "../apps/web/lib/comparison.js";
 import { buildDiagnoses } from "../apps/web/lib/diagnoses.js";
 import { RouteIdSchema } from "../packages/contracts/src/shared.js";
 
@@ -89,6 +90,19 @@ function checkArticle(content: MarkdownContent, lesson: Lesson, release: boolean
   if (!content.sections.some(section => /答案/u.test(section.title) && section.hasBody)) {
     incomplete.push("文章缺少实质答案内容：" + lesson.articlePath);
   }
+  const comparisons = content.components.filter(item => item.name === "Comparison");
+  if (comparisons.length || (release && lesson.notesPath && [4, 6].includes(lesson.order))) {
+    const course = bundles.get(lesson.id);
+    if (comparisons.length !== 1 || !comparisons[0]?.inExercise || !course || !notes) {
+      report.errors.push("对照实验须在动手练习单独登记一次，并有固定源码与讲解：" + lesson.articlePath);
+    } else {
+      try {
+        buildComparison(lesson, course, traces);
+      } catch (error) {
+        report.errors.push("对照实验无法核实：" + lesson.articlePath + " · " + (error instanceof Error ? error.message : "未知证据"));
+      }
+    }
+  }
   const slots = content.components.filter(item => item.name === "Diagnosis");
   if (slots.length || (release && lesson.notesPath)) {
     const course = bundles.get(lesson.id);
@@ -124,7 +138,7 @@ function checkArticle(content: MarkdownContent, lesson: Lesson, release: boolean
     } else if (component.name === "Exercise") {
       const id = component.attributes.get("id");
       if (!notes?.questions.some(question => question.id === id)) report.errors.push(`练习无法定位：${lesson.articlePath} → ${id ?? "缺少 id"}`);
-    } else if (component.name !== "Callout" && component.name !== "Diagnosis") {
+    } else if (component.name !== "Callout" && component.name !== "Diagnosis" && component.name !== "Comparison") {
       report.errors.push(`未登记的教学组件：${lesson.articlePath} → ${component.name}`);
     }
   }
