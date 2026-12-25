@@ -1,6 +1,5 @@
 import type { CourseBundle, Lesson, LessonNotes, PublicTrace, TraceEvent } from "@harness/contracts";
-import { selectSnapshot } from "@harness/core/replay";
-import { eventAt, required } from "./experiments.js";
+import { approvedWrite, decision, eventAt, required, snapshot } from "./evidence.js";
 
 function choice(text: string, feedback: string, correct = false) {
   return { text, feedback, correct };
@@ -13,13 +12,6 @@ function proof(t: PublicTrace, step: number, kind: TraceEvent["type"], label: st
 
 function check(condition: boolean, message: string) {
   if (!condition) throw new Error("诊断证据不符：" + message);
-}
-
-function snapshot(t: PublicTrace, step: number) {
-  const request = eventAt(t, step, "model.requested").payload;
-  const view = selectSnapshot(t, request.requestId);
-  check(view.id === request.snapshotId, "请求与快照");
-  return view;
 }
 
 // 只把教材已有讲解对应的一行交给客户端。删行、换版或缺失标注必须在构建时发现。
@@ -134,35 +126,6 @@ function timing(t: PublicTrace, source: Diagnosis["source"]): Diagnosis {
     source,
     followUp: "从第 7 步前进一步，展开工具消息。用 read-request 找正文，再用 list-root 找目录项。",
   };
-}
-
-function decision(t: PublicTrace, step: number, kind: "plan" | "tool", expected: "allow" | "deny") {
-  const ask = eventAt(t, step - 1, "approval.requested").payload.approval;
-  const answer = eventAt(t, step, "approval.resolved").payload;
-  check(
-    ask.kind === kind &&
-      ask.id === answer.approvalId &&
-      ask.digest === answer.digest &&
-      answer.decision === expected,
-    "审批对象与决定",
-  );
-  return { callId: ask.callId, decision: answer.decision };
-}
-
-function approvedWrite(t: PublicTrace, step: number, approved: boolean) {
-  const call = eventAt(t, step - 3, "tool.requested").payload.call;
-  const approval = decision(t, step - 1, "tool", approved ? "allow" : "deny");
-  const result = eventAt(t, step, "tool.finished").payload;
-  check(
-    call.name === "write_file" &&
-      call.id === approval.callId &&
-      call.id === result.callId &&
-      result.denied === !approved &&
-      result.isError === !approved &&
-      (approved || result.content.includes("APPROVAL_DENIED")),
-    "写入调用与返回",
-  );
-  return result;
 }
 
 function approval(t: PublicTrace, live: PublicTrace, source: Diagnosis["source"]): Diagnosis {

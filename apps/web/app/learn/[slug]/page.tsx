@@ -158,11 +158,18 @@ export default async function LessonPage({ params }: Props) {
               </p>
             )}
             {id === "lesson-06" && (
-              <p className="case-jump">
-                <Link prefetch={false} href="/practicum/">
-                  进入综合实战 · 两次报错，能否验收？ <Icon name="arrow" />
-                </Link>
-              </p>
+              <>
+                <p className="case-jump">
+                  <Link prefetch={false} href="/self-check/">
+                    课后自测 · 你能从记录里确定什么？ <Icon name="arrow" />
+                  </Link>
+                </p>
+                <p className="case-jump">
+                  <Link prefetch={false} href="/practicum/">
+                    进入综合实战 · 两次报错，能否验收？ <Icon name="arrow" />
+                  </Link>
+                </p>
+              </>
             )}
           </div>
           <FinishLesson key={slug} slug={slug} />

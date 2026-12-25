@@ -87,6 +87,14 @@ async function releaseFixture() {
   return f;
 }
 
+it("导出自测页时，不能把无关的短演示当作六题对应的证据", async () => {
+  const f = await releaseFixture();
+  const dir = path.join(f.root, "apps/web/app/self-check");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "page.tsx"), "export default function Page() { return null; }");
+  expect((await checkContent(f.root, "release")).errors.join("\n")).toContain("课后自测");
+});
+
 it("实战写入审批被拒时，发布检查不能接受这次查证", async () => {
   const f = await releaseFixture();
   const file = "apps/web/public/academy/traces/repo-review-live.json";
