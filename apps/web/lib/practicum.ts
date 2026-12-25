@@ -13,6 +13,8 @@ interface Task {
   answer: number;
   // 每项要求可用一组或多组等价证据证明，每组内的步骤必须齐全。
   requirements: number[][][];
+  // 只在录制已逐一核对的调用和审批上，允许附带相应的请求。
+  support?: { pairs: [request: number, evidence: number][]; hint: string };
   why: string[];
   proof: string;
   notes: string[];
@@ -23,10 +25,14 @@ export const tasks: Task[] = [
   {
     name: "报错",
     question: "两次报错发生在哪个环节？",
-    prompt: "引用两条带有报错信息的工具返回。",
+    prompt: "引用两条报错的工具返回，可附上对应的调用。",
     choices: ["写入两份文档时", "读取旧链接指向的文件时", "复查修复后的链接时"],
     answer: 1,
     requirements: [[[37]], [[43]]],
+    support: {
+      pairs: [[36, 37], [42, 43]],
+      hint: "调用说明尝试了什么。按调用编号查找对应的工具返回，把结果也引进来。",
+    },
     why: [
       "写入发生在第 79 和 89 步，工具都返回了写入字节数。",
       "两次失败都来自只读调查，调用的工具是 read_file。",
@@ -40,10 +46,14 @@ export const tasks: Task[] = [
   {
     name: "授权",
     question: "谁批准了两次文件写入？",
-    prompt: "引用两个文件各自的审批决定。",
+    prompt: "引用两个文件各自的审批决定，可附上对应的写入申请。",
     choices: ["计划获批时一并授权", "两个只读子任务分别授权", "用户逐次确认了两次写入"],
     answer: 2,
     requirements: [[[78]], [[88]]],
+    support: {
+      pairs: [[77, 78], [87, 88]],
+      hint: "申请只说明要做什么。按审批编号查找对应的决定，把结果也引进来。",
+    },
     why: [
       "第 73 步明确说明计划获批时还没有批准任何写入。",
       "子任务只汇报调查结果。两次写入申请都由主任务提出。",
@@ -106,7 +116,9 @@ export function review(task: Task, { choice, pins }: Answer) {
     (_, i) => !task.requirements[i]?.some(group => group.every(n => pins.includes(n))),
   );
   const valid = task.requirements.flat(2);
-  const extra = pins.filter(n => !valid.includes(n));
+  const support = task.support?.pairs ?? [];
+  const unmatched = support.filter(([request, evidence]) => pins.includes(request) && !pins.includes(evidence));
+  const extra = pins.filter(n => !valid.includes(n) && !support.some(([request]) => request === n));
   const state =
     choice === null
       ? "blank"
@@ -117,7 +129,7 @@ export function review(task: Task, { choice, pins }: Answer) {
           : extra.length
             ? "extra"
             : "pass";
-  return { state, missing, extra, why: choice === null ? "尚未选择判断。" : task.why[choice] };
+  return { state, missing, extra, unmatched, why: choice === null ? "尚未选择判断。" : task.why[choice] };
 }
 
 function check(ok: boolean, where: string) {

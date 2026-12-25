@@ -48,6 +48,7 @@ export function studyComponents(
   diagram: ReactNode,
   diagnoses: ReactNode,
   comparison: ReactNode,
+  nextRequest?: { traceId: string; step: number },
 ) {
   function Comparison() {
     return comparison;
@@ -83,9 +84,14 @@ export function studyComponents(
   function Exercise({ id }: { id: string }) {
     const question = notes.questions.find(entry => entry.id === id);
     if (!question) throw new Error(`未登记练习：${id}`);
+    if (id === "memory" && !nextRequest) throw new Error("记忆预测题缺少新会话请求");
     return (
       <>
-        <Prediction question={question} traceId={trace.id} />
+        <Prediction
+          question={question}
+          traceId={trace.id}
+          nextRequest={id === "memory" ? nextRequest : undefined}
+        />
         {question === notes.questions[0] ? experiment : diagram}
       </>
     );

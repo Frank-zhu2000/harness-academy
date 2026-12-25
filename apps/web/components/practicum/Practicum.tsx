@@ -166,7 +166,7 @@ function Workspace({ records }: { records: RecordRow[] }) {
   const current = required(answers[active], "实战回答");
   const task = required(tasks[active], "实战问题");
   const filtered = findRecords(records, query, all, guided);
-  const instruction = guided ? task.prompt : "只引用直接支持判断的记录，前后步骤可留作核对。";
+  const instruction = guided ? task.prompt : "先引用直接证据。查报错或授权时，可附上对应的调用或申请。";
   function setAnswer(answer: Answer) {
     setAnswers(answers.map((a, i) => (active === i ? answer : a)));
   }

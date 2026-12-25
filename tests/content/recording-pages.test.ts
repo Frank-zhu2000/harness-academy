@@ -26,6 +26,8 @@ it("构建时按每份回放标明录制方式、模型、日期与对应版本"
       expect(page).toContain(trace.capture.recordedAt);
       expect(page).toContain(trace.source.tag);
       expect(page).toContain(trace.source.commit.slice(0, 8));
+      expect(page).not.toContain("返回原题");
+      expect(page).toContain("返回" + (lesson.order === 1 ? "第一课" : lesson.title));
     }
   }
 }, 20_000);

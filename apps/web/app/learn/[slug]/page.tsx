@@ -58,7 +58,11 @@ export default async function LessonPage({ params }: Props) {
       .map(recording => loadLessonTrace(lesson, recording)),
   );
   const recordings = new Map([trace, ...additional].map(t => [t.id, t]));
-  const diagnoses = buildDiagnoses(lesson, guide.course, guide.notes, recordings).map((item, index) => (
+  const problems = buildDiagnoses(lesson, guide.course, guide.notes, recordings);
+  const nextRequest = problems
+    .find(item => item.id === "memory")
+    ?.evidence.find(e => e.kind === "model.requested" && e.traceId !== trace.id);
+  const diagnoses = problems.map((item, index) => (
     <DiagnosisPanel key={item.id} item={item} number={order + index} />
   ));
   const comparison = (order === 4 || order === 6)
@@ -142,7 +146,9 @@ export default async function LessonPage({ params }: Props) {
           <div className="prose">
             <Article
               key={slug}
-              components={studyComponents(guide, example, <LessonDiagram guide={guide} />, diagnoses, comparison)}
+              components={studyComponents(
+                guide, example, <LessonDiagram guide={guide} />, diagnoses, comparison, nextRequest,
+              )}
             />
             {studyCase && (
               <p className="case-jump">

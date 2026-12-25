@@ -15,6 +15,8 @@
 
 在课程中对照工具结果、写入审批、上下文清理、钩子拦截和跨会话记忆。点击关键步骤可检查请求快照和固定版本源码。[改版验收记录](docs/verification/2026-12-18-reader-edition.md)列出交互路径与验证范围。
 
+六课的 12 道预测题都能带着选择去查回放。点「返回原题」可继续看刚才的判断和反馈。试试[第六课记忆题](https://frank-zhu2000.github.io/harness-academy/learn/subagents-memory/#exercise-memory)，对照本次保存和新会话加载。选择只在当前标签页查证期间暂存，分享链接中没有答案。
+
 想练习排查故障，可以从[七道诊断练习](docs/engineering-tour.md#七道诊断练习)开始。例如[两个子任务都完成了，主任务为什么仍然失败](https://frank-zhu2000.github.io/harness-academy/learn/subagents-memory/#diagnosis-delegation)？先选一个解释，再对照调用、审批、工具返回和固定版本源码。每道题都可以重新判断，答案不写入学习进度。
 
 也可以对照[第四课与第六课的脚本实验](docs/verification/2026-12-25-comparison.md)，先预测预算和记忆的变化，再逐项验证。

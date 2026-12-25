@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PredictionVisit } from "../components/lesson/PredictionVisit.js";
 import { Masthead } from "../components/Masthead.js";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           跳到正文
         </a>
         <Masthead />
-        <main id="main">{children}</main>
+        <main id="main">
+          <PredictionVisit>{children}</PredictionVisit>
+        </main>
         <footer className="site-footer measure">
           <span>Harness Academy</span>
           <p>读源码，检查轨迹，亲手复现。</p>
