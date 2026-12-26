@@ -23,13 +23,13 @@ export function TracePlayer({ trace, notes }: { trace: PublicTrace; notes: Reado
   return <Playback key={trace.id} trace={trace} notes={notes} />;
 }
 function Playback({ trace, notes }: { trace: PublicTrace; notes: Readonly<Record<string, string>> }) {
-  const [location, setLocation] = useState<PlayerLocation | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // TraceLoader 只在浏览器读完录制后挂载播放器。首次绘制前就定位，避免先加载第 1 步的插图。
+  const [location, setLocation] = useState<PlayerLocation>(() => readPlayerLocation(new URL(window.location.href), trace));
+  const [notice, setNotice] = useState(() => getPlayerLocationNotice(new URL(window.location.href), trace));
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
   const [mobilePanel, setMobilePanel] = useState<"events" | "context" | "code">("events");
-  const step = location?.step ?? 0;
-  const agentId = location?.agentId ?? "";
+  const { step, agentId } = location;
   const state = projectTrace(trace, step, agentId);
   const current = trace.events[state.step];
   const atEnd = state.step === trace.events.length - 1;
@@ -40,23 +40,20 @@ function Playback({ trace, notes }: { trace: PublicTrace; notes: Readonly<Record
       setNotice(getPlayerLocationNotice(url, trace));
       setPlaying(false);
     };
-    restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [trace]);
   useEffect(() => {
-    if (location) {
-      window.history.replaceState(
-        window.history.state,
-        "",
-        writePlayerLocation(new URL(window.location.href), location),
-      );
-      rememberReplay(trace.id, location.step + 1);
-      window.dispatchEvent(new Event("academy-step"));
-    }
+    window.history.replaceState(
+      window.history.state,
+      "",
+      writePlayerLocation(new URL(window.location.href), location),
+    );
+    rememberReplay(trace.id, location.step + 1);
+    window.dispatchEvent(new Event("academy-step"));
   }, [location, trace.id]);
   useEffect(() => {
-    if (!playing || atEnd || !location) return;
+    if (!playing || atEnd) return;
     function onHide() {
       if (document.hidden) setPlaying(false);
     }

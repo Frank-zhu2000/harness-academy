@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { readFileSync } from "node:fs";
-import { act, createElement } from "react";
+import { act, createElement, Profiler } from "react";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
@@ -52,6 +52,32 @@ afterEach(async () => {
   await update(() => { for (const item of mounted.splice(0)) { item.root.unmount(); item.container.remove(); } });
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it("首次呈现就使用链接指定的步骤，浏览器历史切换仍按地址恢复", async () => {
+  const trace = makeToolTrace();
+  window.history.replaceState(null, "", "/playground/test-trace/?step=5&agent=main");
+  const steps: string[] = [];
+  const { container } = await mount(createElement(Profiler, {
+    id: "player",
+    onRender() {
+      const label = document.querySelector('[data-testid="step-position"]')?.textContent;
+      if (label) steps.push(label);
+    },
+  }, createElement(TracePlayer, { trace, notes: {} })));
+  expect(steps[0]).toBe(`5 / ${trace.events.length}`);
+  expect(button(container, "main（主任务）").getAttribute("aria-pressed")).toBe("true");
+  const restore = (search: string) => update(() => {
+    window.history.replaceState(null, "", "/playground/test-trace/" + search);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await restore("?step=wrong&agent=main");
+  expect(container.querySelector(".player-notice")?.textContent).toContain("URL 步骤无效");
+  await restore("?step=2");
+  expect(position(container)).toBe(`2 / ${trace.events.length}`);
+  expect(button(container, "全部 Agent").getAttribute("aria-pressed")).toBe("true");
+  expect(container.querySelector(".player-notice")).toBeNull();
+  expect(new URL(window.location.href).searchParams.has("agent")).toBe(false);
 });
 
 it("读取 URL 步骤并写回跳步，重置后停止且回到初始状态", async () => {

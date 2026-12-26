@@ -3,6 +3,33 @@ import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { parseCourseBundle } from "@harness/contracts";
 
+for (const width of [1440, 390]) {
+  test(`${width}px 下直达自测所用的第 6 步，首次加载与刷新只请求该步插图`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const pictures: string[] = [];
+    page.on("request", request => {
+      const path = new URL(request.url()).pathname;
+      if (path.includes("/illustrations/route-")) pictures.push(path);
+    });
+    // 禁用缓存，使刷新也能独立核对请求的插图。
+    await page.route("**/illustrations/route-*.webp", route => route.continue());
+    const path = sitePath("./playground/lesson-01-scripted/?step=6");
+    for (const reload of [false, true]) {
+      pictures.length = 0;
+      const picture = page.waitForResponse("**/illustrations/route-request.webp");
+      if (reload) await page.reload();
+      else await page.goto(path);
+      await expect(page.getByTestId("step-position")).toHaveText("6 / 8");
+      await expect(page.getByTestId("snapshot-id")).toHaveText("main-request-2-snapshot");
+      const response = await picture;
+      expect(response.status()).toBe(200);
+      expect(await response.finished()).toBeNull();
+      await page.waitForLoadState("networkidle");
+      expect(pictures).toEqual([sitePath("./illustrations/route-request.webp")]);
+    }
+  });
+}
+
 test("深链接刷新保持步骤，暂停后不会继续跳动", async ({ page }) => {
   await page.goto(sitePath("./playground/lesson-01-scripted/?step=2&agent=main"));
   await expect(page.getByTestId("step-position")).toHaveText("2 / 8");
