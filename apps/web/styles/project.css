@@ -217,6 +217,23 @@
 .project-verify details { border-top: 1px solid var(--line); margin-top: 8px; }
 .project-verify a { margin-top: 9px; font-weight: 600; }
 .project-notice { color: var(--mute); margin-bottom: 56px; font-size: 14px; max-width: 75em; }
+.project-adapter {
+  border-block: 1px solid #aebdaf;
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+.project-adapter summary { min-height: 68px; font-weight: 600; }
+.project-adapter summary svg { color: var(--gold); }
+.adapter-exercise {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  column-gap: 10%;
+  row-gap: 26px;
+  padding-block: 12px 28px;
+}
+.adapter-exercise h2 { font-size: clamp(24px, 2vw, 32px); margin-bottom: 14px; }
+.adapter-exercise p { color: #3f574c; line-height: 1.9; }
+.adapter-exercise .primary { margin-top: 20px; }
+.adapter-note { color: var(--mute); font-size: 14px; padding-bottom: 24px; }
 @media (max-width: 1050px) {
   .project-thread { margin-left: 6%; }
   .project-thread span { font-size: 12px; top: 65%; }
@@ -262,6 +279,7 @@
   .project-verify { display: block; padding-block: 32px; }
   .project-verify ol { margin-top: 24px; }
   .project-notice { margin-bottom: 32px; }
+  .adapter-exercise { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 355px) {
   .project-links { gap: 8px 12px; }
