@@ -1,3 +1,4 @@
+import type { Tool } from "../exercises/first-harness/adapter/protocol.ts";
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
 import { checks } from "../exercises/first-harness/adapter/checks.ts";
@@ -87,4 +88,62 @@ test("仓库里的基础练习有意未完成，进阶检查应给出可执行�
   const proc = spawnSync(process.execPath, ["exercises/first-harness/adapter/check.ts"], { encoding: "utf8" });
   expect(proc.status).toBe(1);
   expect(proc.stdout + proc.stderr).toContain("readAll");
+});
+
+// 这些实现对正常的一对一输入都能生成正确的消息。
+// 只在结果缺失或多出时，才能看出长度保护是否真的生效。
+const withoutGuard: Link = (assistant, rows) => [assistant, ...rows.map(({ id, ok, text }): Tool => ({
+  role: "tool", tool_call_id: id, content: JSON.stringify({ text, ok }, null, 2),
+}))];
+
+test("自检分别拦住少回执、多回执和意外异常，真实模式在读取配置前停止", async () => {
+  const faults: Link[] = [
+    withoutGuard,
+    (a, rows) => rows.length > a.tool_calls.length ? withoutGuard(a, rows) : bridge(a, rows),
+    (a, rows) => rows.length < a.tool_calls.length ? withoutGuard(a, rows) : bridge(a, rows),
+    (a, rows) => {
+      if (rows.length !== a.tool_calls.length) throw new Error("private details");
+      return bridge(a, rows);
+    },
+  ];
+  let connects = 0;
+  for (const fault of faults) {
+    const report = await checks(fault, readAll);
+    expect(report.total).toBe(6);
+    expect(report.hint).toContain("MISSING_RESULT");
+    expect(report.hint).not.toContain("private");
+    const result = await run(["live", "--confirm"], fault, readAll, () => { connects++; return unavailable(); });
+    expect(result.exit).toBe(1);
+    expect(result.text).toContain("未发起真实请求");
+  }
+  expect(connects).toBe(0);
+});
+
+test("回填只处理前两条的实现不能通过混合批次检查", async () => {
+  const result = await checks((a, rows) => {
+    const [assistant, ...messages] = bridge(a, rows);
+    return [assistant, ...messages.slice(0, 2)];
+  }, readAll);
+  expect(result.total).toBe(6);
+  expect(result.hint).toContain("第三条");
+});
+
+test("返回的历史正确也不能改动调用方的输入", async () => {
+  const faults: Link[] = [
+    (a, rows) => { const history = bridge(structuredClone(a), rows); a.tool_calls.pop(); return history; },
+    (a, rows) => { const history = bridge(a, rows); Object.assign(rows, { length: 0 }); return history; },
+  ];
+  for (const fault of faults) {
+    const report = await checks(fault, readAll);
+    expect(report.hint).toContain("输入");
+    expect(report.passed).toBeLessThan(6);
+  }
+});
+
+test("等价的消息副本、不同键顺序与 JSON 缩进都可以通过六项", async () => {
+  const report = await checks((a, rows) => {
+    if (rows.length !== a.tool_calls.length) throw new Error("MISSING_RESULT");
+    return withoutGuard(structuredClone(a), rows);
+  }, readAll);
+  expect(report).toEqual({ passed: 6, total: 6, hint: "" });
 });

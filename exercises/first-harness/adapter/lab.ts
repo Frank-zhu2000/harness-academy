@@ -36,7 +36,11 @@ function execute(call: ToolCall, text: string, readAll: Options["readAll"]): Res
 
 // 在本机检查即将发送的消息。遗漏或改错回执时，不浪费第二次付费请求。
 function validate(link: Link, assistant: Assistant, results: Result[]): History {
-  const draft = link(structuredClone(assistant), structuredClone(results));
+  const input = structuredClone(assistant);
+  const rows = structuredClone(results);
+  const draft = link(input, rows);
+  // 即使返回了正确的副本，原始调用和回执也应保留，供后续复核。
+  if (!isDeepStrictEqual(input, assistant) || !isDeepStrictEqual(rows, results)) throw new Error("MISSING_RESULT");
   const [original, ...messages] = draft;
   if (!isDeepStrictEqual(original, assistant) || messages.length !== results.length) throw new Error("MISSING_RESULT");
   for (const [index, message] of messages.entries()) {
