@@ -25,6 +25,8 @@
 
 想亲手实现一次，可以从[第一个 Harness 练习](exercises/first-harness/README.md)开始。用 Node.js 22.22.2 运行固定脚本，补完一个 TypeScript 文件，逐步让问候助手读需求、申请写入、核对交付并跨会话带入约定。六步共 32 项检查，无需安装依赖或配置密钥。
 
+也可以领取[三个离线开发挑战](exercises/first-harness/challenges/README.md)。用[连做起始包](exercises/first-harness/challenges/downloads/My-Harness-Starter.zip)在同一份 `harness.ts` 中补全文件查询、写入审批和记忆加载。三题共 23 项检查，每题也可单独练习。
+
 做完后可以选做[接入真实模型](exercises/first-harness/adapter/README.md)。[进阶包](apps/web/public/downloads/First-Harness-Adapter.zip)带有六步参考实现，也可以换入自己的 `harness.ts`。先修好调用编号与结果的配对，再把请求预算降到一次，比较执行器和模型分别看到了什么。离线检查无需密钥，真实调用需本机手动开启，可能收费。
 
 从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。先在 108 个真实事件中独立找证据，为四项判断分别引用记录。需要帮助时点「显示引导」，已有判断和引用都会保留。提交后可逐项查看解析、补证，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
