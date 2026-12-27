@@ -1,3 +1,4 @@
+import { CommandBlock } from "../../components/lesson/StudyControls.js";
 import { Icon } from "../../components/Marks.js";
 import { Thread } from "../../components/project/Thread.js";
 import { Workshop } from "../../components/project/Workshop.js";
@@ -55,7 +56,25 @@ export default function FirstHarnessPage() {
           </details>
         </div>
       </section>
-      <p className="project-notice">练习用脚本模拟模型和审批，文件只在内存里读写。新会话指同一进程内再次运行，退出后记忆清空。网页不读取本机代码或终端结果。</p>
+      <p className="project-notice">六步练习用脚本模拟模型和审批，文件只在内存里读写。新会话指同一进程内再次运行，退出后记忆清空。网页不读取本机代码或终端结果。</p>
+      <details id="model-adapter" className="project-adapter">
+        <summary>选做 · 接入真实模型 <Icon name="add" /></summary>
+        <div className="adapter-exercise">
+          <div>
+            <h2>换了模型，怎样确认它收到了需求？</h2>
+            <p>先离线练习，无需密钥。把进阶包解压到新目录。已完成六步的话，可以用自己的 <code>harness.ts</code> 替换新目录中的同名文件，保留原项目。</p>
+            <a className="primary" download href={assetPath("/downloads/First-Harness-Adapter.zip")}>
+              下载进阶练习包 <Icon name="diagonal" />
+            </a>
+          </div>
+          <div>
+            <p>在新目录运行以下命令。工具已读到需求，为什么第二次请求还没发出？</p>
+            <CommandBlock>{"node adapter/demo.ts\nnode adapter/check.ts"}</CommandBlock>
+            <p>只改 <code>adapter/bridge.ts</code>，试着用调用编号把结果配回去。检查通过后，运行 <code>node adapter/demo.ts once</code>。只允许一次请求时，谁看到了正文？</p>
+          </div>
+        </div>
+        <p className="adapter-note">真实调用仅在本机终端手动开启，每次运行最多发出两次请求，不自动重试，可能产生费用。网页不读取密钥或代码。详见包内的 <code>adapter/README.md</code>。</p>
+      </details>
     </div>
   );
 }
