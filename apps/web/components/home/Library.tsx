@@ -79,6 +79,9 @@ export function Library({ chapters, recordings }: { chapters: Chapter[]; recordi
       <Link prefetch={false} className="check-entry" href="/self-check/">
         <strong>课后自测</strong>三道判断，换个情境再试一次 <Icon name="arrow" />
       </Link>
+      <Link prefetch={false} className="check-entry" href="/first-harness/">
+        <strong>毕业项目</strong>亲手搭建第一个 Harness <Icon name="arrow" />
+      </Link>
     </section>
   );
 }

@@ -1,0 +1,270 @@
+.project {
+  max-width: 1230px;
+  overflow-wrap: anywhere;
+}
+.project-cover {
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: center;
+  padding-block: clamp(45px, 4.2vw, 74px) clamp(44px, 4.5vw, 78px);
+}
+.project-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  letter-spacing: 0.07em;
+  color: var(--gold);
+}
+.project-kicker span {
+  width: 38px;
+  border-top: 1px solid #ad8958;
+}
+.project-cover h1 {
+  color: var(--forest);
+  font: 590 clamp(40px, 4.55vw, 72px)/1.24 var(--serif);
+  letter-spacing: -0.045em;
+  margin: 19px 0;
+}
+.project-cover em {
+  display: inline-block;
+  font: 480 1.22em/0.94 var(--roman);
+  letter-spacing: -0.065em;
+  color: var(--pine);
+  transform: translateY(0.065em);
+}
+.project-lead {
+  color: #3c574c;
+  max-width: 27em;
+  text-wrap: pretty;
+  font-size: clamp(16px, 1.22vw, 18px);
+  line-height: 1.9;
+}
+.project-links, .step-actions, .project-saving button,
+.project .sample > div, .project .sample button, .project .task-file, .task-file > span,
+.project summary, .workshop-head, .workshop dialog > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.project-links {
+  gap: 28px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+.project-links a:not(.primary), .project-verify a, .task-lesson {
+  min-height: 44px;
+  gap: 9px;
+  font-weight: 520;
+  font-size: 15px;
+}
+.project-links .primary { gap: 10px; }
+.project-links a:not(.primary) svg { transform: rotate(90deg); }
+.project a:not(.primary):hover, .project summary:hover, .project-saving button:hover,
+.project .sample button:hover, .workshop dialog button:not(.primary):hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.project-thread {
+  position: relative;
+  margin-inline: 2% -1.5%;
+  color: var(--pine);
+  font: 14px var(--mono);
+}
+.project-thread svg { width: 100%; height: auto; }
+.project-thread span { position: absolute; left: 1%; top: 61%; }
+.project-thread span:last-child { left: auto; right: 2%; top: 34%; }
+.project-setup {
+  border-block: 1px solid #aebdaf;
+  padding-block: 19px;
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3vw, 52px);
+  font-size: 15px;
+}
+.project-setup strong {
+  font: 610 19px/1.6 var(--serif);
+  color: var(--pine);
+  flex: none;
+}
+.project-setup code { white-space: nowrap; }
+.project-setup span {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--mute);
+  flex: none;
+}
+.workshop {
+  display: grid;
+  grid-template-columns: minmax(248px, 30%) minmax(0, 1fr);
+  grid-template-rows: max-content repeat(6, max-content) minmax(120px, 1fr);
+  column-gap: clamp(42px, 7vw, 110px);
+  margin-block: clamp(46px, 5vw, 80px);
+}
+.workshop-head, .task-file, .project .sample > div, .step-actions, .project summary {
+  justify-content: space-between;
+}
+.workshop-head { padding: 0 0 19px; }
+.workshop-head h2 { font-size: 26px; color: var(--forest); }
+.workshop-head > span, .task-file, .task-file span { color: var(--gold); font-size: 14px; }
+.workshop-step { display: contents; }
+.step-select {
+  display: flex;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  align-items: center;
+  font-size: 17px;
+  min-height: 69px;
+  padding-inline: 4px 12px;
+  text-align: left;
+  color: #304b40;
+}
+.step-select > svg { margin-left: auto; opacity: 0; }
+.step-select[aria-expanded="true"] {
+  font-weight: 600;
+  color: var(--pine);
+  background-color: #e0e9df;
+  box-shadow: inset 3px 0 var(--pine);
+}
+.step-select[aria-expanded="true"] > svg, .step-select:hover > svg { opacity: 1; }
+.step-select:hover { color: var(--pine); background-color: #e4ebe0; }
+.step-index { width: 2.2em; text-align: center; font: 18px var(--mono); color: var(--gold); }
+.step-done { color: var(--pine); }
+.step-done svg { width: 18px; }
+.workshop article {
+  grid-column: 2;
+  grid-row: 1 / 9;
+  min-width: 0;
+  line-height: 1.85;
+}
+.project .task-file { flex-wrap: wrap; }
+.task-file > span:first-child { font-family: var(--mono); }
+.task-file b { font-weight: 400; }
+.workshop article h3 {
+  color: var(--forest);
+  font-size: clamp(25px, 2.3vw, 36px);
+  margin: 14px 0 10px;
+}
+.task-goal, .task-expected { color: #3b5448; }
+.project .sample {
+  margin: 20px 0 16px;
+  position: relative;
+  background: var(--night);
+  color: var(--cream);
+  border-radius: 3px;
+}
+.project .sample > div {
+  padding-inline: 24px 18px;
+  border-bottom: 1px solid #3a594d;
+  font-size: 14px;
+  color: #c7d9cc;
+}
+.project .sample button { min-height: 44px; padding-inline: 6px; color: var(--cream); }
+.project .sample button svg { width: 16px; }
+.project .sample :focus-visible { outline-color: #edbe7d; outline-offset: -3px; }
+.project .sample pre {
+  padding: 16px 24px 19px;
+  line-height: 1.8;
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+.project .sample small { position: absolute; right: 110px; top: 9px; color: var(--reed); }
+.task-expected { font-size: 15px; }
+.workshop h4 { font: 620 21px/1.5 var(--serif); margin: 26px 0 10px; }
+.workshop ul { padding-left: 1.2em; }
+.workshop li { padding-left: 0.25em; }
+.workshop li + li { margin-top: 8px; }
+.workshop li::marker, .project-verify li::marker { color: var(--gold); }
+.project summary { list-style: none; cursor: pointer; min-height: 52px; font-size: 16px; color: var(--pine); }
+.project summary::-webkit-details-marker { display: none; }
+.project details[open] > summary svg { transform: rotate(45deg); }
+.project .task-clue { margin: 24px 0 6px; border-block: 1px solid var(--line); }
+.project .task-clue p { color: #395344; padding: 2px 0 16px; }
+.project .task-clue details { border-top: 1px solid var(--line); padding-left: 18px; }
+.step-actions { margin-top: 20px; flex-wrap: wrap; }
+.step-actions .primary { margin-left: auto; }
+.step-mark { display: flex; align-items: center; gap: 11px; min-height: 44px; }
+.step-mark span { border: 1px solid var(--pine); width: 20px; height: 20px; border-radius: 2px; }
+.step-mark .checked { color: var(--paper); background: var(--pine); }
+.step-mark:hover span { box-shadow: 0 0 0 3px #ccdacf; }
+.project-saving { border-top: 1px solid var(--line); padding-top: 18px; font-size: 14px; color: var(--mute); }
+.project-saving button { min-height: 44px; gap: 6px; color: var(--pine); }
+.project-saving p + p { margin-top: 12px; color: var(--pine); }
+.workshop dialog {
+  color: var(--ink);
+  background: var(--paper);
+  padding: 32px;
+  border: 1px solid var(--line);
+  width: min(440px, 92vw);
+}
+.workshop dialog::backdrop { background: rgb(6 32 24 / 48%); }
+.workshop dialog h3 { font-size: 24px; }
+.workshop dialog p { margin: 14px 0 26px; }
+.workshop dialog > div { gap: 28px; justify-content: flex-end; }
+.workshop dialog button { min-height: 44px; }
+.project-verify {
+  border-top: 1px solid #aebdaf;
+  padding-block: 48px;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 10%;
+}
+.project-verify h2 { font-size: clamp(26px, 2.2vw, 36px); margin: 12px 0 16px; }
+.project-verify p:not(.project-kicker) { color: #3f574c; line-height: 1.9; }
+.project-verify ol { padding-left: 1.9em; list-style: decimal-leading-zero; }
+.project-verify li { padding: 0 0 13px 8px; }
+.project-verify li::marker { font-family: var(--mono); font-size: 14px; }
+.project-verify details { border-top: 1px solid var(--line); margin-top: 8px; }
+.project-verify a { margin-top: 9px; font-weight: 600; }
+.project-notice { color: var(--mute); margin-bottom: 56px; font-size: 14px; max-width: 75em; }
+@media (max-width: 1050px) {
+  .project-thread { margin-left: 6%; }
+  .project-thread span { font-size: 12px; top: 65%; }
+  .project-thread span:last-child { top: 29%; }
+  .project-setup { display: grid; grid-template-columns: max-content 1fr; gap: 0 25px; }
+  .project-setup strong { grid-row: span 2; }
+  .project-setup span { margin-left: 0; }
+  .project-links { gap: 20px; }
+  .step-select { gap: 9px; }
+}
+@media (max-width: 800px) {
+  .project-cover { display: flex; flex-direction: column; align-items: stretch; padding-block: 34px 20px; }
+  .project-cover > div { display: contents; }
+  .project-kicker { font-size: 13px; }
+  .project-cover h1 { margin-block: 15px; font-size: clamp(36px, 8.65vw, 49px); }
+  .project-lead { font-size: 16px; line-height: 1.75; max-width: 34em; }
+  .project-thread { margin: 15px auto 4px; width: min(100%, 460px); }
+  .project-thread span { font-size: 12px; left: 0; top: 71%; }
+  .project-thread span:last-child { right: 0; top: 21%; }
+  .project-links { order: 1; margin-top: 10px; gap: 8px 20px; }
+  .project-links a:not(.primary) { font-size: 14px; gap: 3px; }
+  .project-links .primary, .step-actions .primary { padding-inline: 14px; gap: 6px; }
+  .project-setup { display: block; border-bottom: none; padding-block: 18px 0; font-size: 14px; }
+  .project-setup strong { display: none; }
+  .project-setup span { display: inline; }
+  .project-setup span::after { content: "。"; }
+  .project-setup p { display: inline; }
+  .workshop { display: block; margin: 33px 0; }
+  .workshop-head { padding-bottom: 15px; }
+  .workshop-head h2 { font-size: 23px; }
+  .step-select { width: 100%; min-height: 58px; padding-right: 14px; }
+  .step-select > svg { opacity: 1; transform: rotate(90deg); width: 16px; }
+  .step-select[aria-expanded="true"] > svg { transform: rotate(-90deg); }
+  .workshop article { padding-block: 24px 30px; }
+  .workshop article h3 { font-size: 24px; margin-top: 10px; }
+  .project-verify li { text-wrap: balance; }
+  .task-file span { font-size: 13px; }
+  .task-file span:first-child { flex-wrap: wrap; gap: 7px; }
+  .task-file svg { display: none; }
+  .project .sample pre { padding: 13px 16px 16px; font-size: 14px; }
+  .project .sample > div { padding-inline: 16px 10px; }
+  .project .sample small { top: 9px; right: 90px; }
+  .project-verify { display: block; padding-block: 32px; }
+  .project-verify ol { margin-top: 24px; }
+  .project-notice { margin-bottom: 32px; }
+}
+@media (max-width: 355px) {
+  .project-links { gap: 8px 12px; }
+  .step-actions button, .step-actions .primary { font-size: 14px; }
+  .project .sample:has(small:not(:empty)) > div > span { opacity: 0; }
+}

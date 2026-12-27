@@ -3,8 +3,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
   clearProgress,
+  clearProjectProgress,
   parseProgress,
   progressKey,
+  projectStepKey,
   readProgress,
   rememberReading,
   rememberReplay,
@@ -29,6 +31,48 @@ it("只保留小节、全局步骤和去重的完成课目，不保留消息与�
     replay: { traceId: "repo-review-live", step: 103 },
     completed: ["tools-events"],
   });
+});
+
+it("毕业项目逐步记录，撤销单步保留其他步骤且只存标识", () => {
+  for (const step of [1, 2, 3, 4, 5, 6]) expect(setCompleted(projectStepKey(step), true)).toBe(true);
+  expect(parseProgress(readProgress()).completed).toContain("first-harness-step-3");
+  expect(setCompleted(projectStepKey(3), false)).toBe(true);
+  expect(JSON.parse(readProgress() ?? "{}")).toEqual({
+    reading: null,
+    replay: null,
+    completed: [
+      "first-harness-step-1",
+      "first-harness-step-2",
+      "first-harness-step-4",
+      "first-harness-step-5",
+      "first-harness-step-6",
+    ],
+  });
+});
+
+it("越界和非整数步骤不能生成毕业项目标记", () => {
+  for (const step of [0, 7, 2.5, NaN]) expect(() => projectStepKey(step)).toThrow(RangeError);
+});
+
+it("一次清空毕业项目六步并通知订阅者，保留阅读、回放、课程、实战和其他标记", () => {
+  rememberReading("tools-events", "source");
+  rememberReplay("repo-review-live", 103);
+  const other = ["minimal-loop", "repo-review-practicum", "first-harness-step-7"];
+  for (const marker of other) setCompleted(marker, true);
+  for (const step of [1, 2, 3, 4, 5, 6]) setCompleted("first-harness-step-" + step, true);
+  const updates: string[][] = [];
+  const stop = subscribeProgress(() => updates.push(parseProgress(readProgress()).completed));
+  try {
+    expect(clearProjectProgress()).toBe(true);
+    expect(updates).toEqual([other]);
+    expect(parseProgress(readProgress())).toEqual({
+      reading: { slug: "tools-events", section: "source" },
+      replay: { traceId: "repo-review-live", step: 103 },
+      completed: other,
+    });
+  } finally {
+    stop();
+  }
 });
 
 it("无记录、过长、损坏和旧格式数据安全回退", () => {
@@ -75,6 +119,7 @@ it("两个页面交替更新时合并其余字段，清空仅影响课程进度"
 
 it("写入超额或删除失败不报告成功，也不破坏已有记录", () => {
   rememberReplay("lesson-01-scripted", 6);
+  setCompleted("first-harness-step-1", true);
   const original = readProgress();
   const fail = () => {
     throw new DOMException("quota", "QuotaExceededError");
@@ -89,6 +134,7 @@ it("写入超额或删除失败不报告成功，也不破坏已有记录", () =
     length: 1,
   } satisfies Storage);
   expect(setCompleted("minimal-loop", true)).toBe(false);
+  expect(clearProjectProgress()).toBe(false);
   expect(clearProgress()).toBe(false);
   expect(readProgress()).toBe(original);
 });

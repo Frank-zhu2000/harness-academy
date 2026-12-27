@@ -6,13 +6,14 @@ import { lessonSections, replayUrl, two } from "../lib/edition.js";
 import {
   clearProgress,
   parseProgress,
+  projectStepKeys,
   readProgress,
   setCompleted,
   subscribeProgress,
 } from "../lib/study-progress.js";
 import { Icon } from "./Marks.js";
 
-function useProgress() {
+export function useProgress() {
   const raw = useSyncExternalStore(subscribeProgress, readProgress, () => null);
   return { ...parseProgress(raw), available: raw !== undefined };
 }
@@ -86,7 +87,8 @@ export function StudyProgress({
   const recording = recordings.find(item => item.id === replay?.traceId && replay.step <= item.count);
   const count = lessons.filter(item => completed.includes(item.slug)).length;
   const practised = completed.includes(practicumId);
-  if (!practised && !count && !(lesson && section) && !recording) return null;
+  const steps = projectStepKeys.filter(key => completed.includes(key)).length;
+  if (!steps && !practised && !count && !(lesson && section) && !recording) return null;
 
   function remove() {
     if (!clearProgress()) {
@@ -121,6 +123,11 @@ export function StudyProgress({
         <strong>
           已完成 {count} / {lessons.length} 课
         </strong>
+        {steps > 0 && (
+          <span className="project-count" id="project-count">
+            {confirming ? "也会清空毕业项目标记" : "毕业项目自记 " + steps + " / " + projectStepKeys.length + " 步"}
+          </span>
+        )}
         <div>
           {!confirming && <span>仅此浏览器</span>}
           <button
@@ -133,7 +140,7 @@ export function StudyProgress({
             {confirming ? "取消" : "清空进度"}
           </button>
           {confirming && (
-            <button type="button" onClick={remove}>
+            <button type="button" onClick={remove} aria-describedby={steps ? "project-count" : undefined}>
               确认清空
             </button>
           )}

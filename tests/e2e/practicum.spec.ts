@@ -101,6 +101,7 @@ for (const width of [1440, 390]) {
     await view("sheet");
     await page.getByText("返回复盘").click();
     await expect(page.locator("[data-grade=pass]")).toHaveCount(4);
+    await expect(page.getByRole("link", { name: /毕业项目/u })).toHaveAttribute("href", sitePath("./first-harness/"));
     await page.getByText("标记实战完成").click();
     await expect(page.getByText("撤销实战完成")).toBeVisible();
     expect(

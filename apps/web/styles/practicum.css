@@ -744,6 +744,8 @@
   color: var(--pine);
 }
 .practicum .bottomActions {
+  flex-wrap: wrap;
+  gap: 8px 22px;
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
