@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CommandBlock } from "../../components/lesson/StudyControls.js";
 import { Icon } from "../../components/Marks.js";
 import { Thread } from "../../components/project/Thread.js";
@@ -42,6 +43,7 @@ export default function FirstHarnessPage() {
           <p className="project-kicker">最终验收</p>
           <h2 id="verify-title">你的助手做到了吗？</h2>
           <p>运行 <code>node check.ts</code>。看到「通过 {total} / {total} 项」后，再运行 <code>node demo.ts 6 allow save</code>，用这次输出回答三个问题。</p>
+          <Link prefetch={false} href="/challenges/">继续做三道开发挑战 <Icon name="arrow" /></Link>
         </div>
         <div>
           <ol>

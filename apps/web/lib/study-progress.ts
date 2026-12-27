@@ -104,10 +104,26 @@ export function projectStepKey(step: number): string {
   return key;
 }
 
-export function clearProjectProgress(): boolean {
+export const challengeKeys: readonly string[] = [1, 2, 3].map(id => "first-harness-challenge-" + id);
+
+export function challengeKey(id: number): string {
+  const key = challengeKeys[id - 1];
+  if (!key) throw new RangeError("开发挑战题号必须是 1 到 3 的整数");
+  return key;
+}
+
+function clearMarkers(keys: readonly string[]): boolean {
   return change(progress => {
-    progress.completed = progress.completed.filter(key => !projectStepKeys.includes(key));
+    progress.completed = progress.completed.filter(key => !keys.includes(key));
   });
+}
+
+export function clearProjectProgress(): boolean {
+  return clearMarkers(projectStepKeys);
+}
+
+export function clearChallengeProgress(): boolean {
+  return clearMarkers(challengeKeys);
 }
 
 export function clearProgress() {

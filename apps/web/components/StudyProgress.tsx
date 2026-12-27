@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { lessonSections, replayUrl, two } from "../lib/edition.js";
 import {
+  challengeKeys,
   clearProgress,
   parseProgress,
   projectStepKeys,
@@ -88,7 +89,9 @@ export function StudyProgress({
   const count = lessons.filter(item => completed.includes(item.slug)).length;
   const practised = completed.includes(practicumId);
   const steps = projectStepKeys.filter(key => completed.includes(key)).length;
-  if (!steps && !practised && !count && !(lesson && section) && !recording) return null;
+  const challenges = challengeKeys.filter(key => completed.includes(key)).length;
+  const clearDescriptions = [steps && "project-count", challenges && "challenge-count"].filter(Boolean).join(" ");
+  if (!steps && !challenges && !practised && !count && !(lesson && section) && !recording) return null;
 
   function remove() {
     if (!clearProgress()) {
@@ -128,6 +131,11 @@ export function StudyProgress({
             {confirming ? "也会清空毕业项目标记" : "毕业项目自记 " + steps + " / " + projectStepKeys.length + " 步"}
           </span>
         )}
+        {challenges > 0 && (
+          <span className="project-count" id="challenge-count">
+            {confirming ? "也会清空开发挑战标记" : "开发挑战自记 " + challenges + " / " + challengeKeys.length + " 题"}
+          </span>
+        )}
         <div>
           {!confirming && <span>仅此浏览器</span>}
           <button
@@ -140,7 +148,7 @@ export function StudyProgress({
             {confirming ? "取消" : "清空进度"}
           </button>
           {confirming && (
-            <button type="button" onClick={remove} aria-describedby={steps ? "project-count" : undefined}>
+            <button type="button" onClick={remove} aria-describedby={clearDescriptions || undefined}>
               确认清空
             </button>
           )}
