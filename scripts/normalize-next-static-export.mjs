@@ -1,4 +1,5 @@
-import { copyFile, readdir, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, lstat, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 
@@ -38,3 +39,27 @@ for (const filename of expected) {
   if (!await stat(filename).then(() => true).catch(() => false)) throw new Error(`静态导出缺少扁平 RSC 分段文件：${filename}`);
 }
 process.stdout.write(`静态导出分段校正完成：新增 ${copied} 个扁平文件。\n`);
+
+// 只发布已经验收的七个练习包，和离线项目复用同一份 ZIP。
+const source = path.resolve(import.meta.dirname, "../exercises/first-harness/challenges/downloads");
+const downloads = path.join(output, "downloads");
+const archives = [
+  "My-Harness-Starter.zip",
+  ...["01", "02", "03"].flatMap(id => ["Starter", "Reference"].map(kind => `First-Harness-Challenge-${id}-${kind}.zip`)),
+];
+for (const dir of [source, downloads]) {
+  if (!(await lstat(dir)).isDirectory()) throw new Error("下载目录必须是普通目录：" + dir);
+}
+for (const name of archives) {
+  const file = path.join(source, name);
+  if (!(await lstat(file)).isFile()) throw new Error("挑战包必须是普通文件：" + name);
+  const target = path.join(downloads, name);
+  if (files.includes(target)) {
+    const info = await lstat(target);
+    if (!info.isFile() || info.nlink !== 1 || !(await readFile(target)).equals(await readFile(file))) {
+      throw new Error("静态导出中已存在不同或无效的挑战包：" + name);
+    }
+    continue;
+  }
+  await copyFile(file, target, constants.COPYFILE_EXCL);
+}
