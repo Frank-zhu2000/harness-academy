@@ -96,6 +96,20 @@ export function setCompleted(slug: string, done: boolean) {
   });
 }
 
+export const projectStepKeys: readonly string[] = [1, 2, 3, 4, 5, 6].map(step => "first-harness-step-" + step);
+
+export function projectStepKey(step: number): string {
+  const key = projectStepKeys[step - 1];
+  if (!key) throw new RangeError("毕业项目步骤必须是 1 到 6 的整数");
+  return key;
+}
+
+export function clearProjectProgress(): boolean {
+  return change(progress => {
+    progress.completed = progress.completed.filter(key => !projectStepKeys.includes(key));
+  });
+}
+
 export function clearProgress() {
   try {
     window.localStorage.removeItem(progressKey);

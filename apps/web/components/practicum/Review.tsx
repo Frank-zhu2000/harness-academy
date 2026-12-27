@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useRef } from "react";
 import { Icon } from "../Marks.js";
 import { FinishPracticum } from "../StudyProgress.js";
@@ -108,6 +109,9 @@ export function Review({ answers, guided, edit, reset }: Props) {
           重新开始
         </button>
         <Replay step={108} label="核对最终报告" />
+        {remaining === 0 && (
+          <Link prefetch={false} href="/first-harness/">毕业项目 · 搭建第一个 Harness <Icon name="arrow" /></Link>
+        )}
       </div>
       <dialog ref={dialog} aria-labelledby="resetTitle" aria-describedby="resetPrompt">
         <h2 id="resetTitle">重新开始这次实战？</h2>

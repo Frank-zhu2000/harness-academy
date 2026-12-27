@@ -368,6 +368,10 @@
   color: var(--mute);
   font-size: 14px;
 }
+.study-state .project-count {
+  font-size: 14px;
+  color: var(--pine);
+}
 .study-state button {
   font: inherit;
   text-decoration: underline;
@@ -413,6 +417,9 @@
   color: var(--pine);
   font-size: 15px;
   line-height: 1.55;
+}
+.check-entry + .check-entry {
+  margin-top: 4px;
 }
 .check-entry strong {
   flex: none;
