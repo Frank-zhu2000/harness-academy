@@ -27,6 +27,8 @@
 
 已经跑通过六步，可以试试[三道开发挑战](https://frank-zhu2000.github.io/harness-academy/challenges/)。在[连做起始包](exercises/first-harness/challenges/downloads/My-Harness-Starter.zip)的同一份 `harness.ts` 中修复文件查询、写入审批和记忆加载。每题都有渐进提示、错因解释和回放入口，也可以[单独练习](exercises/first-harness/challenges/README.md)。网页只保存手动标记，23 项检查在本机运行。[查看验收记录](docs/verification/2026-12-27-challenge-site.md)。
 
+三道题做完后，试试[独立构建挑战](https://frank-zhu2000.github.io/harness-academy/handoff/)。交班前，如何把服务记录和告警整理成经人批准、可读回核对的交接单？[下载起始包](apps/web/public/downloads/Shift-Handoff-Starter.zip)，阅读[任务书](exercises/shift-handoff/README.md)，在 `harness.ts` 里独立实现 `runShift`。用 `node check.ts` 检查 20 个场景，模型、审批和工作区均在本机模拟。网页不接收代码或终端成绩。
+
 做完后可以选做[接入真实模型](exercises/first-harness/adapter/README.md)。[进阶包](apps/web/public/downloads/First-Harness-Adapter.zip)带有六步参考实现，也可以换入自己的 `harness.ts`。先修好调用编号与结果的配对，再把请求预算降到一次，比较执行器和模型分别看到了什么。离线检查无需密钥，真实调用需本机手动开启，可能收费。
 
 从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。先在 108 个真实事件中独立找证据，为四项判断分别引用记录。需要帮助时点「显示引导」，已有判断和引用都会保留。提交后可逐项查看解析、补证，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
