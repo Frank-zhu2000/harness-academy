@@ -158,6 +158,49 @@ test("无效题号回到第一题，禁用存储后仍可选择和下载", async
   await expect(page.locator("#challenge-1")).toHaveAttribute("aria-expanded", "true");
 });
 
+for (const width of [1440, 390]) {
+  test.describe(width + "px 挑战页首次作答", () => {
+    const touch = width === 390;
+    test.use({ viewport: { width, height: 844 }, hasTouch: touch, reducedMotion: "reduce" });
+    test("脚本就绪前只保留当前题最后一次选择，改选和切题不记分", async ({ page }) => {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>(resolve => { release = resolve; });
+      let held = 0;
+      await page.route("**/_next/static/chunks/**/*.js", async route => {
+        held++;
+        await gate;
+        await route.continue();
+      });
+      const group = page.locator("#task-1").getByRole("group");
+      const options = group.getByRole("button");
+      try {
+        await page.goto(path, { waitUntil: "commit" });
+        if (touch) {
+          await options.first().tap();
+          await options.nth(1).press("Enter");
+        } else {
+          await options.first().locator("span").click();
+        }
+        expect(held).toBeGreaterThan(0);
+      } finally {
+        release();
+      }
+      await expect(options.nth(touch ? 1 : 0)).toHaveAttribute("aria-pressed", "true");
+      await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(group.getByRole("status")).toContainText(touch ? "判断正确" : "再想一想");
+      await options.last().press("Space");
+      await expect(options.last()).toHaveAttribute("aria-pressed", "true");
+      await expect(group.getByRole("status")).toContainText("再想一想");
+      await page.locator("#challenge-2").click();
+      await expect(page.locator("#task-2").getByRole("group").getByRole("status")).toBeEmpty();
+      await page.locator("#challenge-1").click();
+      await expect(group.getByRole("status")).toBeEmpty();
+      await expect(page.getByText("自记 0 / 3", { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    });
+  });
+}
+
 test("窄屏函数名完整，连做包与单题包各有明确目录", async ({ page }) => {
   for (const width of [320, 390, 801]) {
     await page.setViewportSize({ width, height: 800 });
