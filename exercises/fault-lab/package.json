@@ -1,0 +1,6 @@
+{
+  "name": "fault-lab",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.22.2 || ^24.0.0 || >=26.0.0" }
+}

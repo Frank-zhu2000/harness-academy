@@ -88,6 +88,9 @@ export function Library({ chapters, recordings }: { chapters: Chapter[]; recordi
       <Link prefetch={false} className="check-entry" href="/handoff/">
         <strong>独立构建挑战</strong>写一个值班交接助手 <Icon name="arrow" />
       </Link>
+      <Link prefetch={false} className="check-entry" href="/fault-lab/">
+        <strong>故障注入实验室</strong>预判六类故障，对照修复前后 <Icon name="arrow" />
+      </Link>
     </section>
   );
 }
