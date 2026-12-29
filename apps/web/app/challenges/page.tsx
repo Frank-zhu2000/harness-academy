@@ -44,6 +44,23 @@ function Flow() {
   );
 }
 
+// 静态页面先显示第一题。只暂存读者最后点选的按钮，交给同一题后立即撤掉监听。
+const earlyAnswer = `(() => {
+  const page = document.currentScript.parentElement;
+  let pending;
+  function remember(event) {
+    const button = event.target.closest(".challenge-check button");
+    if (!button || button.disabled) return;
+    event.stopPropagation();
+    pending = button;
+  }
+  page.addEventListener("click", remember, true);
+  page.addEventListener("academy:question-ready", event => {
+    page.removeEventListener("click", remember, true);
+    if (pending && event.target.contains(pending)) pending.click();
+  }, { once: true });
+})();`;
+
 export default function ChallengePage() {
   return (
     <div className="measure project challenges">
@@ -65,6 +82,7 @@ export default function ChallengePage() {
         <p>解压后进入 <code>my-harness</code>，用 Node.js 22.22.2 运行。首次检查失败是预期现象。</p>
         <span>无需安装依赖或配置密钥</span>
       </div>
+      <script>{earlyAnswer}</script>
       <Workshop challenges={challenges} />
       <section className="project-verify" id="verification" aria-labelledby="challenge-finish">
         <div>

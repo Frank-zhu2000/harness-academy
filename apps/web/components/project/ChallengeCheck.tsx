@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Challenge } from "../../lib/challenges.js";
 import { replayUrl, two } from "../../lib/edition.js";
 import { assetPath } from "../../lib/paths.js";
@@ -22,11 +22,15 @@ export function SingleDownload({ step }: { step: Challenge }) {
 export function ChallengeCheck({ step }: { step: Challenge }) {
   // 只在当前题目保留选择，切题即清空。作答与手动标记相互独立。
   const [choice, choose] = useState<Challenge["options"][number]>();
+  const question = useRef<HTMLFieldSetElement>(null);
+  useEffect(() => {
+    question.current?.dispatchEvent(new Event("academy:question-ready", { bubbles: true }));
+  }, []);
   return (
     <>
       <h4>改完后，读一次运行记录</h4>
       <p className="challenge-probe">本题检查通过后，运行 <code>{step.probe}</code>。</p>
-      <fieldset className="challenge-check">
+      <fieldset className="challenge-check" ref={question}>
         <legend>{step.prompt}</legend>
         {step.options.map((option, index) => (
           <button type="button" key={option.label} aria-pressed={choice === option} onClick={() => choose(option)}>
