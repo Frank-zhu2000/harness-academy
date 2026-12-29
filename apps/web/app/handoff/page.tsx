@@ -116,6 +116,9 @@ export default function HandoffPage() {
           <a className="editorial-link" download href={assetPath("/downloads/Shift-Handoff-Reference.zip")}>下载参考解 <Icon name="diagonal" /></a>
         </details>
       </section>
+      <Link className="editorial-link" href="/fault-lab/" prefetch={false}>
+        进入故障注入实验室，试试写入超时 <Icon name="arrow" />
+      </Link>
       <p className="project-notice">模型和审批均由本机脚本模拟。工作区与记忆只在本次进程内有效。网页不接收你的代码或终端成绩。</p>
     </div>
   );
