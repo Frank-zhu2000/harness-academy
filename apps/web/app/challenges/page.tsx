@@ -88,6 +88,7 @@ export default function ChallengePage() {
         <div>
           <h2 id="challenge-finish">把三处修改放在一起检查</h2>
           <p>在连做包根目录运行 <code>node check.ts</code>。检查会在第一道未通过的题目停下。三题全部通过时，终端会显示 <strong>23 / 23</strong>。</p>
+          <p><Link prefetch={false} href="/handoff/">独立构建挑战 · 值班交接助手 <Icon name="arrow" /></Link></p>
           <Link prefetch={false} href="/first-harness/">回到毕业项目 <Icon name="arrow" /></Link>
         </div>
         <ol>

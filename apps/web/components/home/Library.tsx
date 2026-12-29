@@ -85,6 +85,9 @@ export function Library({ chapters, recordings }: { chapters: Chapter[]; recordi
       <Link prefetch={false} className="check-entry" href="/challenges/">
         <strong>开发挑战</strong>修好查询、审批和记忆加载 <Icon name="arrow" />
       </Link>
+      <Link prefetch={false} className="check-entry" href="/handoff/">
+        <strong>独立构建挑战</strong>写一个值班交接助手 <Icon name="arrow" />
+      </Link>
     </section>
   );
 }

@@ -1,0 +1,63 @@
+.handoff .project-cover { grid-template-columns: 45% 55%; }
+.handoff .project-cover h1 { margin-top: 14px; }
+.shift-flow {
+  position: relative;
+  font: 15px/1.35 var(--mono);
+  color: var(--pine);
+}
+.shift-flow svg { width: 100%; height: auto; }
+.shift-flow span {
+  position: absolute;
+  white-space: nowrap;
+  padding: 2px 4px;
+  background: var(--paper);
+}
+.shift-flow span:nth-of-type(1) { left: 2%; top: 33%; }
+.shift-flow span:nth-of-type(2) { left: 2%; bottom: 33%; color: var(--gold); }
+.shift-flow span:nth-of-type(3) { left: 47.7%; top: 8%; transform: translate(-50%, -50%); color: var(--gold); }
+.shift-flow span:last-child { bottom: 72%; right: 3%; }
+.shift-desk,
+.shift-finish {
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 115px);
+  padding-block: clamp(36px, 4vw, 64px);
+  border-top: 1px solid #aebdaf;
+  line-height: 1.88;
+}
+.handoff h2 {
+  font-size: clamp(25px, 2.2vw, 33px);
+  color: var(--forest);
+  margin-bottom: 14px;
+}
+.shift-desk p + p { margin-top: 14px; }
+.handoff p { text-wrap: pretty; }
+.handoff strong { white-space: nowrap; }
+.handoff code { color: var(--pine); }
+.handoff details { border-top: 1px solid var(--line); }
+.handoff #evidence > p { margin-bottom: 20px; }
+.handoff summary { font-size: 17px; font-weight: 550; padding-block: 15px; }
+.handoff summary code { display: block; font: 14px/1.5 var(--mono); color: var(--gold); margin-top: 3px; }
+.handoff details > p { color: var(--mute); }
+.handoff details a { margin-bottom: 10px; }
+.handoff .shift-finish { padding-block: 34px; align-items: start; }
+.shift-finish details { border-bottom: 1px solid var(--line); }
+@media (max-width: 1050px) {
+  .shift-flow { font-size: 13px; }
+  .handoff .project-cover h1 { font-size: clamp(34px, 4.65vw, 49px); }
+}
+@media (max-width: 800px) {
+  .handoff .project-cover { padding-bottom: 22px; }
+  .handoff .project-cover h1 { font-size: clamp(33px, 9.5vw, 47px); }
+  .shift-flow { width: min(100%, 510px); margin: 28px auto 0; }
+  .shift-desk, .shift-finish { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .shift-desk { padding-block: 31px 18px; }
+  .handoff .shift-finish { padding-block: 26px; gap: 22px; }
+  .handoff summary { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .handoff .project-links { gap: 10px; }
+  .handoff .primary { padding-inline: 14px; }
+  .shift-flow { font-size: 12px; }
+  .shift-flow span:last-child { bottom: 75%; }
+}
