@@ -31,7 +31,9 @@
 
 前一个助手能交班了，写入后却没有收到回执。该再写一次吗？进入[故障注入实验室](https://frank-zhu2000.github.io/harness-academy/fault-lab/)，先预测再对照三种模拟记录。[下载起始包](apps/web/public/downloads/Fault-Lab-Starter.zip)后，按[实验说明](exercises/fault-lab/README.md)在解压目录运行 `node lab-cli.ts lost-ack`。只改 `policy.ts` 的六处判断，把一次正常交班和 23 个故障与边界场景一起跑通。
 
-故障修好了，总分上升，能放行吗？在[离线评测练习](exercises/evaluation/README.md)对同一组场景运行两个版本，找出总分掩盖的审批回归。只改 `gate.ts`，通过 8 项门槛检查，再给评测集补一条组合场景。此练习目前仅提供本地源码和运行命令。
+故障修好了，总分上升，能放行吗？在[离线评测练习](exercises/evaluation/README.md)对同一组场景运行两个版本，找出总分掩盖的审批回归。只改 `gate.ts`，通过 8 项门槛检查，再给评测集补一条组合场景。仓库内也提供[评测起始包](apps/web/public/downloads/Harness-Evaluation-Starter.zip)。
+
+一次运行明明花了 41 秒，报告怎么会加出 63 秒？在[可观测性与运行分析](exercises/observability/README.md)中，先运行 `node observe.ts report`，再修正并行时间、重复工具和输入增长的统计。用两份已审核的录制完成 12 项离线检查，无需模型密钥。
 
 做完后可以选做[接入真实模型](exercises/first-harness/adapter/README.md)。[进阶包](apps/web/public/downloads/First-Harness-Adapter.zip)带有六步参考实现，也可以换入自己的 `harness.ts`。先修好调用编号与结果的配对，再把请求预算降到一次，比较执行器和模型分别看到了什么。离线检查无需密钥，真实调用需本机手动开启，可能收费。
 
