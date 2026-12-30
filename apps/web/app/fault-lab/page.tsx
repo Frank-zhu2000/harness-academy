@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon } from "../../components/Marks.js";
 import { CommandBlock } from "../../components/lesson/StudyControls.js";
 import { FaultLab } from "../../components/FaultLab.js";
@@ -74,6 +75,9 @@ export default function FaultPage() {
           <p>先观察正常班次，再让回执丢失，最后验收全部场景。起始策略预计通过 <strong>9 / 24</strong>，修复目标为 <strong>24 / 24</strong>。程序退出 1 表示还有待修项。</p>
         </div>
       </section>
+      <Link className="editorial-link fault-evaluation-entry" href="/evaluation/" prefetch={false}>
+        继续练习 · 评测与回归 <Icon name="arrow" />
+      </Link>
       <p className="project-notice">网页展示本地脚本的模拟记录。审批、工具和记忆仅在单次实验内生效。网页不保存答题成绩，也不接收代码或终端输出。</p>
     </div>
   );
