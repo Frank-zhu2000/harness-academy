@@ -31,6 +31,8 @@
 
 前一个助手能交班了，写入后却没有收到回执。该再写一次吗？进入[故障注入实验室](https://frank-zhu2000.github.io/harness-academy/fault-lab/)，先预测再对照三种模拟记录。[下载起始包](apps/web/public/downloads/Fault-Lab-Starter.zip)后，按[实验说明](exercises/fault-lab/README.md)在解压目录运行 `node lab-cli.ts lost-ack`。只改 `policy.ts` 的六处判断，把一次正常交班和 23 个故障与边界场景一起跑通。
 
+故障修好了，总分上升，能放行吗？在[离线评测练习](exercises/evaluation/README.md)对同一组场景运行两个版本，找出总分掩盖的审批回归。只改 `gate.ts`，通过 8 项门槛检查，再给评测集补一条组合场景。此练习目前仅提供本地源码和运行命令。
+
 做完后可以选做[接入真实模型](exercises/first-harness/adapter/README.md)。[进阶包](apps/web/public/downloads/First-Harness-Adapter.zip)带有六步参考实现，也可以换入自己的 `harness.ts`。先修好调用编号与结果的配对，再把请求预算降到一次，比较执行器和模型分别看到了什么。离线检查无需密钥，真实调用需本机手动开启，可能收费。
 
 从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。先在 108 个真实事件中独立找证据，为四项判断分别引用记录。需要帮助时点「显示引导」，已有判断和引用都会保留。提交后可逐项查看解析、补证，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
