@@ -10,7 +10,7 @@ export const readerRoutes = [
   "./", ...curriculum.lessons.map(l => "learn/" + l.slug + "/"),
   ...curriculum.lessons.map(l => "diff/" + l.id + "/"),
   ...curriculum.lessons.flatMap(l => l.traceIds.map(id => "playground/" + id + "/")),
-  ...cases.map(c => "cases/" + c.id + "/"), "glossary/", "about/", "practicum/", "self-check/", "first-harness/", "challenges/", "handoff/", "fault-lab/", "evaluation/",
+  ...cases.map(c => "cases/" + c.id + "/"), "glossary/", "about/", "practicum/", "self-check/", "first-harness/", "challenges/", "handoff/", "fault-lab/", "evaluation/", "observability/",
 ];
 
 export async function expectReady(page: Page, route: string) {
@@ -23,6 +23,7 @@ export async function expectReady(page: Page, route: string) {
   if (route === "first-harness/" || route === "challenges/") await expect(page.locator("[data-project-task]:visible pre")).toBeVisible();
   if (route === "fault-lab/") await expect(page.locator("[data-fault-option]")).toHaveCount(3);
   if (route === "evaluation/") await expect(page.getByRole("radio")).toHaveCount(2);
+  if (route === "observability/") await expect(page.getByRole("button", { name: "合并去重" })).toBeVisible();
   if (route === "handoff/") await expect(page.locator("#evidence summary")).toHaveCount(4);
   if (route === "self-check/") await expect(page.locator("main h2").first()).toBeVisible();
   if (route.startsWith("diff/")) await expect(page.getByTestId("diff-content")).toContainText("diff --git");

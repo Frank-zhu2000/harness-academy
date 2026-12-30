@@ -70,6 +70,9 @@ export default function EvaluationPage() {
           <p>起始包的 <code>check</code> 预计通过 <strong>2/8</strong>，并以状态码 1 退出。改好后应通过 <strong>8/8</strong>。这时再运行 <code>gate</code>，退出 1 表示成功拦截这个候选。</p>
         </div>
       </section>
+      <Link className="editorial-link" href="/observability/" prefetch={false}>
+        继续练习 · 可观测性与运行分析 <Icon name="arrow" />
+      </Link>
       <p className="project-notice">页面展示固定模拟结果，不调用模型、不保存作答，也不接收代码或终端输出。<Link href="/fault-lab/" prefetch={false}>回到故障注入实验室</Link></p>
     </div>
   );

@@ -203,7 +203,7 @@ export async function checkContent(directory: string, mode: "draft" | "release")
     try { await read("apps/web/app/" + relative); return true; }
     catch { return false; }
   }
-  for (const route of ["glossary", "about", "practicum", "first-harness", "challenges", "handoff", "fault-lab", "evaluation"]) if (await hasPage(route + "/page.tsx")) routes.set("/" + route + "/", "");
+  for (const route of ["glossary", "about", "practicum", "first-harness", "challenges", "handoff", "fault-lab", "evaluation", "observability"]) if (await hasPage(route + "/page.tsx")) routes.set("/" + route + "/", "");
   if (await hasPage("cases/[caseId]/page.tsx")) await registerCaseGuides(read, routes, report);
   const diffPaths = new Set<string>();
   const commits = new Set<string>();
