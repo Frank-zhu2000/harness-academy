@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BudgetLab } from "../../components/BudgetLab.js";
+import { BudgetRecovery } from "../../components/BudgetRecovery.js";
 import { Icon } from "../../components/Marks.js";
 import { CommandBlock } from "../../components/lesson/StudyControls.js";
 import { assetPath } from "../../lib/paths.js";
@@ -81,6 +82,25 @@ export default function ResourceBudgetPage() {
         <div>
           <CommandBlock>{"node budget.ts run parallel\nnode budget.ts run serial\nnode budget.ts check"}</CommandBlock>
           <p>起始代码会错误地放行两笔并行请求，自检预计 <strong>3/18</strong>，退出 1。修好后应为 <strong>18/18</strong>，退出 0。模拟能正常跑完，只说明命令执行成功。</p>
+        </div>
+      </section>
+      <section className="budget-section budget-recovery" id="recovery" aria-labelledby="recovery-heading">
+        <p className="project-kicker"><span />04 · 降级与恢复</p>
+        <h2 id="recovery-heading">预算拦下来之后，下一班能接着做吗？</h2>
+        <p className="budget-recovery-intro">沿用 36 点的并行排程。第 5 毫秒，指南页被拦下来，介绍页还在等回执。下一班要先分清哪些成果可以交付，再判断指南页能否启动。</p>
+        <BudgetRecovery />
+        <div className="budget-grid budget-recovery-download">
+          <div>
+            <h3>把判断写进自己的执行器</h3>
+            <p>只改 <code>policy.ts</code> 的交接和恢复判断。首次自检预计 <strong>3/17</strong>，退出 1。两步修好后应为 <strong>17/17</strong>，退出 0。</p>
+            <a className="primary" download href={assetPath("/downloads/Harness-Budget-Recovery-Starter.zip")}>下载恢复起始包 <Icon name="diagonal" /></a>
+            <details>
+              <summary>查看恢复参考解 <Icon name="add" /></summary>
+              <p>在另一目录解压，先核对用量缺失、超额回执和截止时间三种失败。</p>
+              <a className="editorial-link" download href={assetPath("/downloads/Harness-Budget-Recovery-Reference.zip")}>下载恢复参考解 <Icon name="diagonal" /></a>
+            </details>
+          </div>
+          <CommandBlock>{"node recovery.ts inspect paused\nnode recovery.ts inspect settled approve-guide\nnode --test policy.test.ts cli.test.ts"}</CommandBlock>
         </div>
       </section>
       <Link className="editorial-link" prefetch={false} href="/observability/#timing">回看真实运行的并行耗时 <Icon name="arrow" /></Link>

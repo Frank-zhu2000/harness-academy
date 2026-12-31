@@ -73,7 +73,7 @@ test("资源预算 · 停止前的结算不被当作迟到回执，展开图标�
   await expect(book).not.toContainText("停止后");
   for (const summary of await page.locator("main details summary").all()) await summary.click();
   const sizes = await page.locator("main details[open]").evaluateAll(items => items.map(el => el.scrollWidth - el.clientWidth));
-  expect(sizes).toEqual([0, 0, 0, 0]);
+  expect(sizes).toEqual([0, 0, 0, 0, 0]);
 });
 
 test("资源预算 · 键盘跨过两种排程各自的最低点数，边界正确且可复位", async ({ page }) => {
