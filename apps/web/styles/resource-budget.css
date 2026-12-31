@@ -110,3 +110,39 @@
   .budget-threads span:last-child { bottom: 2%; }
   .budget-book-name h3 { font-size: 18px; }
 }
+
+.budget-recovery { scroll-margin-top: 98px; }
+.budget-recovery-intro { max-width: 48em; }
+.budget-recovery-question { margin-top: 24px; }
+.budget-recovery-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.budget-recovery :is(.budget-recovery-options, .budget-recovery-stages) button,
+.budget-recovery .budget-recovery-approve {
+  min-height: 46px; padding: 8px 15px; border: 1px solid var(--pine); color: var(--pine); font-size: 15px;
+}
+.budget-recovery :is(.budget-recovery-options, .budget-recovery-stages, .budget-recovery-result) button[aria-pressed="true"] {
+  background: var(--pine); color: var(--cream);
+}
+.budget-recovery .budget-recovery-feedback:not(:empty) { margin-top: 12px; color: var(--pine); min-height: 28px; }
+.budget-recovery-grid { margin-block: 22px 0; gap: clamp(20px, 4vw, 64px); }
+.budget-recovery-stages { display: grid; gap: 8px; margin-bottom: 14px; }
+.budget-recovery-stages button { display: grid; grid-template-columns: minmax(65px, auto) 1fr; align-items: baseline; gap: 10px; text-align: left; }
+.budget-recovery-stages span { font: 14px/1.4 var(--mono); white-space: nowrap; }
+.budget-recovery-result { background: var(--neutral); padding: clamp(15px, 2.6vw, 30px); border-top: 2px solid var(--gold); }
+.budget-recovery-result h3 { margin: 0 0 12px; font-size: clamp(19px, 2vw, 24px); }
+.budget-recovery :is(.budget-recovery-items, .budget-recovery-ledger) { display: grid; gap: 8px; margin: 0; }
+.budget-recovery-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.budget-recovery .budget-recovery-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--budget-rule); }
+.budget-recovery-result dt { font-size: 14px; }
+.budget-recovery-result dd { font-weight: 580; margin: 3px 0 0; }
+.budget-recovery-decision { margin-block: 10px; overflow-wrap: anywhere; }
+.budget-recovery .budget-recovery-approve:disabled { cursor: default; background: transparent; color: var(--mute); border-color: var(--budget-rule); }
+.budget-recovery-download { margin-top: 24px; }
+.budget-recovery-download h3 { font-size: clamp(19px, 2vw, 24px); margin-bottom: 8px; }
+.budget-recovery-download .primary { margin-block: 14px 8px; }
+.budget-recovery-download summary { min-height: 44px; gap: 12px; }
+@media (max-width: 800px) {
+  .budget-recovery { scroll-margin-top: 78px; }
+  .budget-recovery-options { align-items: stretch; }
+  .budget-recovery-options button { width: 100%; text-align: left; }
+}
+@media (scripting: none) { .budget-recovery-interaction { display: none; } }

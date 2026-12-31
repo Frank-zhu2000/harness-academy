@@ -37,6 +37,8 @@
 
 同一笔预算能同时答应两个子任务吗？从运行分析页末尾进入「资源预算与成本控制」，先判断 36 点够不够，再切换排程逐笔查账。[下载预算起始包](apps/web/public/downloads/Harness-Resource-Budget-Starter.zip)，按[练习说明](exercises/resource-budget/README.md)运行 `node budget.ts check`。只改 `policy.ts` 的三个函数，完成 18 项自检。点数和回执均为离线模拟。
 
+预算撞线后，哪些成果能先交付？在[降级与恢复练习](exercises/budget-recovery/README.md)中，对照同一排程的两个时点，区分正文核对、回执结算和新的批准。[恢复起始包](apps/web/public/downloads/Harness-Budget-Recovery-Starter.zip)无需安装依赖，只改两个判断函数，完成 17 项自检。
+
 做完后可以选做[接入真实模型](exercises/first-harness/adapter/README.md)。[进阶包](apps/web/public/downloads/First-Harness-Adapter.zip)带有六步参考实现，也可以换入自己的 `harness.ts`。先修好调用编号与结果的配对，再把请求预算降到一次，比较执行器和模型分别看到了什么。离线检查无需密钥，真实调用需本机手动开启，可能收费。
 
 从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。先在 108 个真实事件中独立找证据，为四项判断分别引用记录。需要帮助时点「显示引导」，已有判断和引用都会保留。提交后可逐项查看解析、补证，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
