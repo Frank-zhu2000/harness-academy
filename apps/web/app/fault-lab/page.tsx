@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "../../components/Marks.js";
 import { CommandBlock } from "../../components/lesson/StudyControls.js";
 import { FaultLab } from "../../components/FaultLab.js";
+import { RetryIdempotency } from "../../components/RetryIdempotency.js";
 import { assetPath } from "../../lib/paths.js";
 import "../../styles/project.css";
 import "../../styles/fault-lab.css";
@@ -73,6 +74,29 @@ export default function FaultPage() {
         <div>
           <CommandBlock>{"node lab-cli.ts\nnode lab-cli.ts lost-ack\nnode lab-cli.ts check"}</CommandBlock>
           <p>先观察正常班次，再让回执丢失，最后验收全部场景。起始策略预计通过 <strong>9 / 24</strong>，修复目标为 <strong>24 / 24</strong>。程序退出 1 表示还有待修项。</p>
+        </div>
+      </section>
+      <section className="fault-retry" id="retry-idempotency" aria-labelledby="retry-heading">
+        <p className="project-kicker"><span />进阶实验 · 故障重试与幂等</p>
+        <h2 id="retry-heading">超时之后，这一笔能重发吗？</h2>
+        <p className="retry-intro">换成只能追加的交接板。每追加一条扣 4 个模拟点。每次发送有自己的尝试编号，同一笔追加一直用业务键 <code>K17</code>。先根据超时时能查到的证据选下一步。</p>
+        <noscript><p>网页作答需要 JavaScript。你仍可以下载起始包，在终端对照回执与账本。</p></noscript>
+        <RetryIdempotency />
+        <div className="retry-grid retry-downloads">
+          <div>
+            <h3>给你的执行器加上重试策略</h3>
+            <p>解压后进入 <code>Harness-Retry-Idempotency</code>，用 Node.js 22.22.2 运行。只改 <code>policy.ts</code>，先修工具端防重，再修执行器的重试判断。自检从 <strong>9/31</strong> 到 <strong>17/31</strong>，两处都修好后应为 <strong>31/31</strong>。</p>
+            <a className="primary" download href={assetPath("/downloads/Harness-Retry-Idempotency-Starter.zip")}>下载重试起始包 <Icon name="diagonal" /></a>
+            <details>
+              <summary>查看重试参考解 <Icon name="add" /></summary>
+              <p>另选目录解压。<code>NOTES.md</code> 解释为什么成功回执仍要与最终账本对照。</p>
+              <a className="editorial-link" download href={assetPath("/downloads/Harness-Retry-Idempotency-Reference.zip")}>下载重试参考解 <Icon name="diagonal" /></a>
+            </details>
+          </div>
+          <div>
+            <CommandBlock>{"node retry.ts run late\nnode retry.ts compare\nnode --test policy.test.ts simulation.test.ts cli.test.ts"}</CommandBlock>
+            <p>首次自检退出 1 是预期结果，修好后退出 0。练习在内存里模拟追加和扣点，无需联网、安装依赖或配置密钥。</p>
+          </div>
         </div>
       </section>
       <Link className="editorial-link fault-evaluation-entry" href="/evaluation/" prefetch={false}>
