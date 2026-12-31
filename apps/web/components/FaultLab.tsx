@@ -153,7 +153,7 @@ export function FaultLab() {
   useEffect(() => {
     function follow() {
       const hash = location.hash.slice(1);
-      if (hash === "practice" || hash === "experiments" || hash === "main") return;
+      if (hash === "practice" || hash === "retry-idempotency" || hash === "experiments" || hash === "main") return;
       const id = faults.findIndex(q => q.id === hash);
       setIndex(Math.max(0, id));
       if (id >= 0) requestAnimationFrame(() => {

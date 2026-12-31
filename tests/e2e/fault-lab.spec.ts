@@ -100,7 +100,7 @@ test("关闭脚本后能下载原始练习与参考实现", async ({ browser, ba
       const link = page.locator('a[download][href$="' + name + '"]').first();
       if (kind === "Reference") {
         await expect(link).toBeHidden();
-        await page.locator("summary").filter({ hasText: "参考解" }).click();
+        await page.locator("#practice summary").filter({ hasText: "参考解" }).click();
       }
       await expect(link).toHaveAttribute("href", sitePath("./downloads/" + name));
       const pending = page.waitForEvent("download");

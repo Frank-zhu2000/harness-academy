@@ -103,6 +103,7 @@ export default function ResourceBudgetPage() {
           <CommandBlock>{"node recovery.ts inspect paused\nnode recovery.ts inspect settled approve-guide\nnode --test policy.test.ts cli.test.ts"}</CommandBlock>
         </div>
       </section>
+      <Link className="editorial-link" prefetch={false} href="/fault-lab/#retry-idempotency">继续练习 · 故障重试与幂等 <Icon name="arrow" /></Link>
       <Link className="editorial-link" prefetch={false} href="/observability/#timing">回看真实运行的并行耗时 <Icon name="arrow" /></Link>
       <p className="project-notice">本页使用教学模拟，点数与真实账单无关。不调用模型，不上传代码，不保存作答。</p>
     </div>
