@@ -74,7 +74,10 @@ export default function ObservabilityPage() {
           <p>初次检查预计通过 <strong>3/12</strong>，退出码 1。修好后应通过 <strong>12/12</strong>，退出码 0。换到问候文件案例后，第 4、28 步都在读文件，为什么同参调用是 0 对？</p>
         </div>
       </section>
-      <Link className="editorial-link" prefetch={false} href="/evaluation/">回到评测与回归 <Icon name="arrow" /></Link>
+      <div className="obs-next">
+        <Link className="editorial-link" prefetch={false} href="/evaluation/">回到评测与回归 <Icon name="arrow" /></Link>
+        <Link className="editorial-link" prefetch={false} href="/resource-budget/">继续练习 · 资源预算与成本控制 <Icon name="arrow" /></Link>
+      </div>
       <p className="project-notice">本页使用 <code>{lab.source.tag}</code> 的脱敏录制。单次记录只能解释这次运行。分析不调用模型，不上传代码，不保存选择。</p>
     </div>
   );

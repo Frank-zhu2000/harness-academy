@@ -35,6 +35,8 @@
 
 一次运行明明花了 41 秒，报告怎么会加出 63 秒？在[可观测性与运行分析](exercises/observability/README.md)中，先运行 `node observe.ts report`，再修正并行时间、重复工具和输入增长的统计。用两份已审核的录制完成 12 项离线检查，无需模型密钥。从评测页末尾进入运行分析实验室，切换计时方式、核对同参调用，再对照请求快照。仓库内也提供[运行分析起始包](apps/web/public/downloads/Harness-Observability-Starter.zip)。
 
+同一笔预算能同时答应两个子任务吗？从运行分析页末尾进入「资源预算与成本控制」，先判断 36 点够不够，再切换排程逐笔查账。[下载预算起始包](apps/web/public/downloads/Harness-Resource-Budget-Starter.zip)，按[练习说明](exercises/resource-budget/README.md)运行 `node budget.ts check`。只改 `policy.ts` 的三个函数，完成 18 项自检。点数和回执均为离线模拟。
+
 做完后可以选做[接入真实模型](exercises/first-harness/adapter/README.md)。[进阶包](apps/web/public/downloads/First-Harness-Adapter.zip)带有六步参考实现，也可以换入自己的 `harness.ts`。先修好调用编号与结果的配对，再把请求预算降到一次，比较执行器和模型分别看到了什么。离线检查无需密钥，真实调用需本机手动开启，可能收费。
 
 从第六课或文档修复案例进入[综合实战「两次报错，能否验收？」](https://frank-zhu2000.github.io/harness-academy/practicum/)。先在 108 个真实事件中独立找证据，为四项判断分别引用记录。需要帮助时点「显示引导」，已有判断和引用都会保留。提交后可逐项查看解析、补证，通过后可单独标记完成。判断与引用只保留在当前页面，实战不计入六课完成数。
