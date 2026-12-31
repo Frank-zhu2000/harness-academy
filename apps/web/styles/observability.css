@@ -80,6 +80,8 @@
 .obs-tokens > div:first-child .obs-meter i { background: #986a32; }
 .obs-page #practice .primary { margin-block: 20px; }
 .obs-page #practice .sample { margin-top: 0; }
+.obs-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.obs-next a { min-height: 44px; }
 .obs-page .project-notice { margin-top: 10px; }
 @media (max-width: 1024px) {
   .obs-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 30px; }

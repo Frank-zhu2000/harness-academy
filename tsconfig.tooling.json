@@ -15,5 +15,5 @@
     { "path": "apps/cli" },
     { "path": "apps/web" }
   ],
-  "include": ["apps/web/types/mdx-react.d.ts", "tests/**/*.ts", "tests/**/*.tsx", "scripts/**/*.ts", "exercises/first-harness/**/*.ts", "exercises/shift-handoff/**/*.ts", "exercises/fault-lab/**/*.ts", "exercises/evaluation/**/*.ts", "exercises/observability/**/*.ts", "vitest.config.ts", "playwright.config.ts"]
+  "include": ["apps/web/types/mdx-react.d.ts", "tests/**/*.ts", "tests/**/*.tsx", "scripts/**/*.ts", "exercises/first-harness/**/*.ts", "exercises/shift-handoff/**/*.ts", "exercises/fault-lab/**/*.ts", "exercises/evaluation/**/*.ts", "exercises/observability/**/*.ts", "exercises/resource-budget/**/*.ts", "vitest.config.ts", "playwright.config.ts"]
 }
